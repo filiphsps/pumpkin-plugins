@@ -45,6 +45,7 @@ Browse the [public documentation site](https://filiphsps.github.io/pumpkin-plugi
 
 | Package | Description | License |
 | --- | --- | --- |
+| [@pumpkin-plugins/distant-horizons-support-api](tools/apis/distant-horizons-support-api) | Set world and player LOD policies in Distant Horizons Support | MIT |
 | [@pumpkin-plugins/pumpkin-pie-api](tools/apis/pumpkin-pie-api) | PumpkinPIE client for protocol checks and placeholder expansion | MIT |
 | [@pumpkin-plugins/upnpumpkin-api](tools/apis/upnpumpkin-api) | Request and release router port mappings through UPnPumpkin | MIT |
 | [@pumpkin-plugins/build](tools/build) | Shared build tool for the plugins | MIT |
