@@ -1373,14 +1373,16 @@ describe('DH sessions', () => {
         expect(close.short()).toBe(1);
         expect(close.string()).not.toContain('RangeError');
     });
-    it('resets pending requests on a world change and closes malformed sessions', () => {
+    it('moves the session on a world change without closing it, and closes malformed sessions', () => {
         const f = fixture();
         f.sessions.receive(f.peer, f.request());
         f.peer.level = 'world_nether';
         f.peer.dimension = 'minecraft:the_nether';
         f.sessions.tick(f.peers);
-        expect(f.ids()).toEqual([1, 2, 4]);
+        // A close would end the client's DH session until it reconnects; reject the old world's request instead.
+        expect(f.ids()).toEqual([6, 2, 4]);
         expect(f.sessions.status()).toContain('0 pending');
+        expect(f.sessions.hasClient('Alice')).toBe(true);
         f.sent.length = 0;
         f.sessions.receive(f.peer, new Uint8Array([0]));
         expect(f.ids()).toEqual([1]);

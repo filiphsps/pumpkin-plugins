@@ -127,8 +127,10 @@ export function receiveMessage(state: SessionState, peer: Peer, bytes: Uint8Arra
 }
 
 /**
- * Starts the player's DH session in their current world, or restarts it after a world change, and
- * sends the level and session configuration. Closes the session when the world height is unknown.
+ * Starts the player's DH session in their current world, or moves it after a world change, and sends
+ * the level and session configuration. A world change rejects the open requests and queued responses
+ * of the old world instead of closing the session, because the DH client ignores every message after
+ * a close until it reconnects. Closes the session when the world height is unknown.
  */
 export function announce(state: SessionState, peer: Peer): void {
     if (peer.terrain.height <= 0) {
@@ -149,7 +151,7 @@ export function announce(state: SessionState, peer: Peer): void {
         return;
     }
     if (existing) {
-        peer.send(closeSession('World changed; restarting the Distant Horizons session.'));
+        rejectOpenWork(state, peer, existing, 'World changed');
         state.removeClient(peer.name);
     }
     const config = serverConfiguration(state);
@@ -165,6 +167,25 @@ export function announce(state: SessionState, peer: Peer): void {
     state.log.debug(
         `Established DH session with ${ansi.named.name(peer.name)} in ${ansi.named.identifier(peer.dimension)} / ${ansi.named.identifier(peer.level)} (generation distance ${ansi.named.number(config.generationDistance)} chunks at ${ansi.named.number(config.generationRate)}/s, sync distance ${ansi.named.number(config.syncDistance)} chunks at ${ansi.named.number(config.syncRate)}/s).`,
     );
+}
+
+/**
+ * Rejects every pending request and queued response of a player and stops their background
+ * refreshes, so no terrain is captured, cached or sent for work the player can no longer use.
+ */
+function rejectOpenWork(state: SessionState, peer: Peer, client: Client, reason: string): void {
+    for (const request of state.requests.filter((pending) => pending.name === peer.name)) {
+        state.rejected++;
+        state.lastFailure = reason;
+        peer.send(reject(request.tracker, reason, 2));
+        state.drop(request);
+    }
+    for (const response of [...client.packets]) {
+        cancelQueuedResponse(client, response.lod.tracker);
+        peer.send(reject(response.lod.tracker, reason, 2));
+    }
+    for (const [key, refresh] of state.refreshes) if (refresh.name === peer.name) state.refreshes.delete(key);
+    for (const key of state.revisions.keys()) state.clearRevisionIfUnused(key);
 }
 
 function rejectPendingRequestClass(state: SessionState, peer: Peer, sync: boolean): void {
