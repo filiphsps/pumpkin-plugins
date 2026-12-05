@@ -1,3 +1,4 @@
+import type { ResolvedPolicy } from '@pumpkin-plugins/distant-horizons-support-api';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { ByteCredit } from '../flow/byte-credit.ts';
 import { sectionKey } from '../lod/generation.ts';
@@ -19,12 +20,15 @@ import type { Peer } from './peer.ts';
 import type { Client, SessionState } from './state.ts';
 import { cancelQueuedResponse, setBandwidth } from './transfer.ts';
 
+const POLICY_DISABLED = 'LOD requests disabled by server policy';
+
 /**
  * Decodes one DH message from a Java player and applies it. A malformed packet or another protocol
  * version closes the session; otherwise it starts, configures or closes the session, cancels a
  * request or queued response, or queues a validated LOD request.
  */
 export function receiveMessage(state: SessionState, peer: Peer, bytes: Uint8Array): void {
+    if (bytes.length >= 2) state.dhProtocols.set(peer.name, (bytes[0] ?? 0) * 256 + (bytes[1] ?? 0));
     let message: Message;
     try {
         message = decode(bytes);
@@ -60,12 +64,9 @@ export function receiveMessage(state: SessionState, peer: Peer, bytes: Uint8Arra
     const client = state.clients.get(peer.name);
     if (!client) return;
     if (message.type === 'config') {
-        const config = negotiateConfiguration(state, message.config);
-        client.config = config;
-        setBandwidth(state, client, config.bandwidthKbps);
-        if (config.generationPlan === 3) rejectPendingRequestClass(state, peer, false);
-        if (!config.syncEnabled) rejectPendingRequestClass(state, peer, true);
-        peer.send(sessionConfig(config));
+        client.requested = message.config;
+        const config = negotiateConfiguration(serverConfiguration(state, client.policy), message.config);
+        applyConfiguration(state, peer, client, config, 'LOD requests disabled by client');
         state.log.debug(
             `${ansi.named.name(peer.name)} configured DH requests: generation ${config.generationPlan === 3 ? 'disabled' : 'enabled'} (${ansi.named.number(config.generationDistance)} chunks, ${ansi.named.number(config.generationRate)}/s), sync ${config.syncEnabled ? 'enabled' : 'disabled'} (${ansi.named.number(config.syncDistance)} chunks, ${ansi.named.number(config.syncRate)}/s), bandwidth ${config.bandwidthKbps === 0 ? 'unlimited' : `${ansi.named.number(config.bandwidthKbps)} KB/s`}.`,
         );
@@ -128,20 +129,15 @@ export function receiveMessage(state: SessionState, peer: Peer, bytes: Uint8Arra
 
 /**
  * Starts the player's DH session in their current world, or moves it after a world change, and sends
- * the level and session configuration. A world change rejects the open requests and queued responses
- * of the old world instead of closing the session, because the DH client ignores every message after
- * a close until it reconnects. Closes the session when the world height is unknown.
+ * the level and the session configuration for that world's policy. A world change rejects the open
+ * requests and queued responses of the old world instead of closing the session, because the DH
+ * client ignores every message after a close until it reconnects. Closes the session when LODs are
+ * served in a world of unknown height.
  */
 export function announce(state: SessionState, peer: Peer): void {
-    if (peer.terrain.height <= 0) {
-        if (!state.heightWarnings.has(peer.level)) {
-            state.heightWarnings.add(peer.level);
-            state.log.warn(
-                `World ${ansi.named.identifier(peer.level)} (${ansi.named.identifier(peer.dimension)}) has no known height, so DH sessions there are closed. Set height under [worlds."${peer.level}"] in config.toml.`,
-            );
-        }
-        peer.send(closeSession(`${PLUGIN_NAME}: no world height is configured for ${peer.level}.`));
-        state.removeClient(peer.name);
+    const resolved = state.policies.resolve(peer.level, peer.dimension, peer.name);
+    if (resolved.serving && peer.terrain.height <= 0) {
+        closeForMissingHeight(state, peer);
         return;
     }
     const existing = state.clients.get(peer.name);
@@ -150,23 +146,82 @@ export function announce(state: SessionState, peer: Peer): void {
         peer.send(sessionConfig(existing.config));
         return;
     }
+    const requested = existing?.requested;
     if (existing) {
         rejectOpenWork(state, peer, existing, 'World changed');
         state.removeClient(peer.name);
     }
-    const config = serverConfiguration(state);
+    const server = serverConfiguration(state, resolved);
+    const config = requested ? negotiateConfiguration(server, requested) : server;
     state.clients.set(peer.name, {
         level: peer.level,
         dimension: peer.dimension,
         config,
+        policy: resolved,
+        policyRevision: state.policies.revision,
+        requested,
         byteCredit: new ByteCredit(config.bandwidthKbps, state.now()),
         packets: [],
     });
     peer.send(levelInit(peer.dimension, state.settings.server_key, peer.level, state.now()));
     peer.send(sessionConfig(config));
     state.log.debug(
-        `Established DH session with ${ansi.named.name(peer.name)} in ${ansi.named.identifier(peer.dimension)} / ${ansi.named.identifier(peer.level)} (generation distance ${ansi.named.number(config.generationDistance)} chunks at ${ansi.named.number(config.generationRate)}/s, sync distance ${ansi.named.number(config.syncDistance)} chunks at ${ansi.named.number(config.syncRate)}/s).`,
+        `${existing ? 'Moved' : 'Established'} DH session with ${ansi.named.name(peer.name)} in ${ansi.named.identifier(peer.dimension)} / ${ansi.named.identifier(peer.level)} (${describePolicy(resolved, config)}).`,
     );
+}
+
+/**
+ * Applies the current policy to a session again when the runtime policies changed, sending the new
+ * configuration only when the resolved policy differs.
+ */
+export function applyPolicy(state: SessionState, peer: Peer, client: Client): void {
+    if (client.policyRevision === state.policies.revision) return;
+    client.policyRevision = state.policies.revision;
+    const resolved = state.policies.resolve(client.level, client.dimension, peer.name);
+    if (JSON.stringify(resolved) === JSON.stringify(client.policy)) return;
+    if (resolved.serving && peer.terrain.height <= 0) {
+        closeForMissingHeight(state, peer);
+        return;
+    }
+    client.policy = resolved;
+    const server = serverConfiguration(state, resolved);
+    const config = client.requested ? negotiateConfiguration(server, client.requested) : server;
+    if (!resolved.serving) rejectOpenWork(state, peer, client, POLICY_DISABLED);
+    applyConfiguration(state, peer, client, config, POLICY_DISABLED);
+    state.log.debug(
+        `Applied a new LOD policy to ${ansi.named.name(peer.name)} in ${ansi.named.identifier(client.level)} (${describePolicy(resolved, config)}).`,
+    );
+}
+
+function describePolicy(resolved: ResolvedPolicy, config: SessionConfiguration): string {
+    if (!resolved.serving) return 'LODs disabled by policy';
+    return `generation ${config.generationPlan === 3 ? 'off' : `within ${ansi.named.number(config.generationDistance)} chunks at ${ansi.named.number(config.generationRate)}/s`}, sync ${config.syncEnabled ? `within ${ansi.named.number(config.syncDistance)} chunks at ${ansi.named.number(config.syncRate)}/s` : 'off'}`;
+}
+
+function closeForMissingHeight(state: SessionState, peer: Peer): void {
+    if (!state.heightWarnings.has(peer.level)) {
+        state.heightWarnings.add(peer.level);
+        state.log.warn(
+            `World ${ansi.named.identifier(peer.level)} (${ansi.named.identifier(peer.dimension)}) has no known height, so DH sessions there are closed. Set height under [worlds."${peer.level}"] in config.toml.`,
+        );
+    }
+    peer.send(closeSession(`${PLUGIN_NAME}: no world height is configured for ${peer.level}.`));
+    state.removeClient(peer.name);
+}
+
+/** Stores and sends negotiated settings, dropping pending requests of any class they turn off. */
+function applyConfiguration(
+    state: SessionState,
+    peer: Peer,
+    client: Client,
+    config: SessionConfiguration,
+    reason: string,
+): void {
+    client.config = config;
+    setBandwidth(state, client, config.bandwidthKbps);
+    if (config.generationPlan === 3) rejectPendingRequestClass(state, peer, false, reason);
+    if (!config.syncEnabled) rejectPendingRequestClass(state, peer, true, reason);
+    peer.send(sessionConfig(config));
 }
 
 /**
@@ -188,12 +243,12 @@ function rejectOpenWork(state: SessionState, peer: Peer, client: Client, reason:
     for (const key of state.revisions.keys()) state.clearRevisionIfUnused(key);
 }
 
-function rejectPendingRequestClass(state: SessionState, peer: Peer, sync: boolean): void {
+function rejectPendingRequestClass(state: SessionState, peer: Peer, sync: boolean, reason: string): void {
     for (let i = state.requests.length - 1; i >= 0; i--) {
         const request = state.requests[i];
         if (!request || request.name !== peer.name || (request.timestamp !== undefined) !== sync) continue;
         state.rejected++;
-        state.lastFailure = 'LOD requests disabled by client';
+        state.lastFailure = reason;
         peer.send(reject(request.tracker, state.lastFailure, 2));
         state.drop(request);
     }
@@ -206,24 +261,27 @@ function pendingWorkCount(state: SessionState): number {
     );
 }
 
-function serverConfiguration(state: SessionState): SessionConfiguration {
+/** The most a client may request under a policy; a policy that serves nothing turns every request class off. */
+function serverConfiguration(state: SessionState, resolved: ResolvedPolicy): SessionConfiguration {
+    const { policy, serving } = resolved;
+    const generation = serving && policy.generation;
+    const sync = serving && policy.sync;
     return {
-        generationPlan: 2,
-        generationDistance: state.settings.render_distance,
+        generationPlan: generation ? 2 : 3,
+        generationDistance: generation ? policy.render_distance : 0,
         generationRate: Math.min(state.settings.generation_requests_per_second, state.settings.pending_requests),
         realTimeUpdates: false,
         realTimeDistance: 0,
-        syncEnabled: true,
-        syncDistance: state.settings.render_distance,
+        syncEnabled: sync,
+        syncDistance: sync ? policy.render_distance : 0,
         syncRate: Math.min(state.settings.sync_requests_per_second, state.settings.pending_requests),
         bandwidthKbps: 0,
     };
 }
 
-function negotiateConfiguration(state: SessionState, request: SessionConfiguration): SessionConfiguration {
-    const server = serverConfiguration(state);
+function negotiateConfiguration(server: SessionConfiguration, request: SessionConfiguration): SessionConfiguration {
     return {
-        generationPlan: request.generationPlan,
+        generationPlan: server.generationPlan === 3 ? 3 : request.generationPlan,
         generationDistance: Math.min(request.generationDistance, server.generationDistance),
         generationRate: Math.min(request.generationRate, server.generationRate),
         realTimeUpdates: false,
@@ -251,6 +309,8 @@ export function validate(
 ): { reason: string; kind: number } | undefined {
     if (request.level !== peer.level || client.level !== peer.level) return { reason: 'Wrong world', kind: 2 };
     const sync = request.timestamp !== undefined;
+    const { policy, serving } = client.policy;
+    if (!serving || !(sync ? policy.sync : policy.generation)) return { reason: POLICY_DISABLED, kind: 2 };
     const enabled = sync ? client.config.syncEnabled : client.config.generationPlan !== 3;
     if (!enabled) return { reason: 'LOD requests disabled by client', kind: 2 };
     if (request.section.detail !== SECTION_DETAIL) return { reason: 'Request block-detail sections', kind: 3 };

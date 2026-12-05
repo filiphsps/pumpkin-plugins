@@ -1,3 +1,4 @@
+import type { PlayerInfo } from '@pumpkin-plugins/distant-horizons-support-api';
 import type { Logger } from '@pumpkin-plugins/plugin-kit/logger';
 import type { Settings } from './config/schema.ts';
 import type { LodCache } from './lod/cache.ts';
@@ -8,10 +9,11 @@ import {
     type ForcedLodStart,
 } from './lod/force-generation.ts';
 import { sectionKey } from './lod/generation.ts';
+import { LodPolicies } from './policy/policies.ts';
 import { SECTION_SIZE_BLOCKS } from './protocol/constants.ts';
 import { pruneTerrainRetries, stepRequests } from './session/capture.ts';
 import type { Peer, Peers } from './session/peer.ts';
-import { announce, receiveMessage } from './session/protocol.ts';
+import { announce, applyPolicy, receiveMessage } from './session/protocol.ts';
 import { refreshOne } from './session/refresh.ts';
 import { SessionState } from './session/state.ts';
 import { describeStatus, type SessionPlaceholderSnapshot, sessionSnapshot } from './session/status.ts';
@@ -24,8 +26,21 @@ export type { SessionPlaceholderSnapshot } from './session/status.ts';
 export class Sessions {
     private readonly state: SessionState;
     private readonly forcedGeneration: ForcedLodGeneration;
-    constructor(settings: Settings, cache: LodCache, log: Logger, now = Date.now, measureNow = Date.now) {
-        this.state = new SessionState(settings, cache, log, now, measureNow);
+    /**
+     * Creates the sessions of one plugin load.
+     * @param now - Wall-clock milliseconds, announced to clients and stored with cached LODs.
+     * @param measureNow - Monotonic milliseconds for work budgets.
+     * @param policies - World and player LOD policies; by default only the configured ones.
+     */
+    constructor(
+        settings: Settings,
+        cache: LodCache,
+        log: Logger,
+        now = Date.now,
+        measureNow = Date.now,
+        policies = new LodPolicies(settings, measureNow),
+    ) {
+        this.state = new SessionState(settings, cache, log, now, measureNow, policies);
         this.forcedGeneration = new ForcedLodGeneration(cache, log, now, measureNow);
     }
     /** Starts a cache-refreshing capture that takes priority over ordinary DH work. */
@@ -44,6 +59,21 @@ export class Sessions {
     hasClient(name: string): boolean {
         return this.state.clients.has(name);
     }
+    /** What the plugin knows about one player's DH client, and the policy their session follows. */
+    playerInfo(name: string): PlayerInfo {
+        const client = this.state.clients.get(name);
+        return {
+            player: name,
+            dh: {
+                detected: this.state.dhProtocols.has(name),
+                protocol: this.state.dhProtocols.get(name) ?? null,
+                session: client !== undefined,
+            },
+            world: client?.level ?? null,
+            dimension: client?.dimension ?? null,
+            resolved: client ? this.state.policies.resolve(client.level, client.dimension, name) : null,
+        };
+    }
     /** Accepts and validates a DH packet from a Java player. */
     receive(peer: Peer, bytes: Uint8Array): void {
         receiveMessage(this.state, peer, bytes);
@@ -53,12 +83,14 @@ export class Sessions {
         const handlerStarted = this.state.measureNow();
         this.state.ticks++;
         pruneTerrainRetries(this.state);
-        const refreshesAtStart = [...this.state.refreshes.values()];
+        this.state.policies.tick();
         for (const [name, client] of this.state.clients) {
             this.state.withSessionPeer(peers, name, (peer) => {
                 if (peer.level !== client.level || peer.dimension !== client.dimension) announce(this.state, peer);
+                else applyPolicy(this.state, peer, client);
             });
         }
+        const refreshesAtStart = [...this.state.refreshes.values()];
         const forcedWork = this.forcedGeneration.tick(
             { withPeer: (name, use) => peers.withTerrain(name, use) },
             serverMspt,
@@ -86,6 +118,7 @@ export class Sessions {
     playerLeft(name: string): void {
         this.forcedGeneration.left(name);
         this.state.protocolWarnings.delete(name);
+        this.state.dhProtocols.delete(name);
         this.state.removeClient(name);
     }
     /** Invalidates a known changed section so pending captures of it start again. */

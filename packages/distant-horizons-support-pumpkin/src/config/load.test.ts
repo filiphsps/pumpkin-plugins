@@ -91,4 +91,62 @@ describe('DH settings', () => {
         expect(files.text('config.toml')).toBe(original);
         expect(log.of('warn').join('\n')).toContain('Use at most 128 letters, digits, underscores or hyphens.');
     });
+    it('keeps an existing config working and adds the policy API settings without world policies', () => {
+        const files = new MemoryFiles(),
+            log = new MemoryLogger();
+        files.put('config.toml', '[support]\nrender_distance = 256\n[worlds.custom]\nheight = 512\n');
+
+        const settings = readSettings(files, log);
+
+        expect(settings.render_distance).toBe(256);
+        expect(settings.world_policies).toEqual({});
+        expect(settings.api).toEqual({ enabled: true, allowed: ['*'], max_entries_per_plugin: 256 });
+        expect(files.text('config.toml')).toContain('[api]');
+        expect(files.text('config.toml')).toContain('height = 512');
+        expect(log.of('warn')).toHaveLength(0);
+    });
+    it('loads world policies with patterns and a zero distance that the global setting refuses', () => {
+        const files = new MemoryFiles(),
+            log = new MemoryLogger();
+        const text = [
+            '[world_policies.lobby]',
+            'enabled = false',
+            '[world_policies.arenas]',
+            'world = "arena_*"',
+            'dimension = "minecraft:*"',
+            'render_distance = 0',
+            'generation = false',
+            'sync = true',
+            '[api]',
+            'allowed = ["ArenaPlugin"]',
+            '',
+        ].join('\n');
+        files.put('config.toml', text);
+
+        const settings = readSettings(files, log);
+
+        expect(settings.world_policies).toEqual({
+            lobby: { enabled: false },
+            arenas: { world: 'arena_*', dimension: 'minecraft:*', render_distance: 0, generation: false, sync: true },
+        });
+        expect(settings.api.allowed).toEqual(['ArenaPlugin']);
+        expect(log.of('warn')).toHaveLength(0);
+
+        files.put('config.toml', '[support]\nrender_distance = 0\n');
+        expect(readSettings(files, log).render_distance).toBe(128);
+        expect(log.of('warn')).toHaveLength(1);
+    });
+    it('leaves the file untouched when a world policy is invalid', () => {
+        const files = new MemoryFiles(),
+            log = new MemoryLogger(),
+            original =
+                '[world_policies.bad]\nworld = "arena 1"\ndimension = "Minecraft:Overworld"\nrender_distance = 5000\n';
+        files.put('config.toml', original);
+
+        const settings = readSettings(files, log);
+
+        expect(settings.world_policies.bad).toEqual({});
+        expect(files.text('config.toml')).toBe(original);
+        expect(log.of('warn')).toHaveLength(3);
+    });
 });

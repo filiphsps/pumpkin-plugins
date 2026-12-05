@@ -1,3 +1,4 @@
+import type { ResolvedPolicy } from '@pumpkin-plugins/distant-horizons-support-api';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import type { Logger } from '@pumpkin-plugins/plugin-kit/logger';
 import { AdaptiveWorkBudget } from '@pumpkin-plugins/terrain';
@@ -6,6 +7,7 @@ import type { ByteCredit } from '../flow/byte-credit.ts';
 import type { TransferCursor } from '../flow/transfer-cursor.ts';
 import type { LodBuilder } from '../lod/builder.ts';
 import type { CachedLod, LodCache } from '../lod/cache.ts';
+import type { LodPolicies } from '../policy/policies.ts';
 import type { Section, SessionConfiguration } from '../protocol/messages.ts';
 import type { Peer, Peers } from './peer.ts';
 
@@ -13,10 +15,17 @@ import type { Peer, Peers } from './peer.ts';
 export interface Client {
     activeTransfer?: QueuedPacket;
     byteCredit: ByteCredit;
+    /** The negotiated settings last sent to the client. */
     config: SessionConfiguration;
     dimension: string;
     level: string;
     packets: QueuedPacket[];
+    /** The policy the negotiated settings follow. */
+    policy: ResolvedPolicy;
+    /** The policy revision `policy` was resolved at. */
+    policyRevision: number;
+    /** The settings the client last asked for, if it sent any. */
+    requested?: SessionConfiguration;
 }
 /** A response waiting to be sent, with the LOD details its log line reports. */
 export interface QueuedPacket {
@@ -75,6 +84,8 @@ export class SessionState {
     readonly revisions = new Map<string, number>();
     readonly protocolWarnings = new Set<string>();
     readonly heightWarnings = new Set<string>();
+    /** The DH network protocol each player's client spoke in its latest message. */
+    readonly dhProtocols = new Map<string, number>();
     readonly workBudget = new AdaptiveWorkBudget({ initialUnits: 8192 });
     buffer = 1;
     sendCursor = 0;
@@ -94,6 +105,7 @@ export class SessionState {
         readonly log: Logger,
         readonly now: () => number,
         readonly measureNow: () => number,
+        readonly policies: LodPolicies,
     ) {}
     /** Ends a player's DH protocol session and drops its requests and queued responses. */
     endSession(name: string): void {

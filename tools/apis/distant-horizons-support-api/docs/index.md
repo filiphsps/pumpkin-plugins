@@ -6,6 +6,9 @@ serves, for a world or for one player, while your plugin runs. Requests travel a
 messages, so plugins in any language can use the [message format](#message-format) below; the
 package provides the format, a client and a keeper for TypeScript plugins.
 
+Read [World and player LOD policies](../../../../packages/distant-horizons-support-pumpkin/docs/world-policies.md)
+first: it explains how policies combine and what the Distant Horizons client sees.
+
 ## Keep a policy in force
 
 A policy expires unless your plugin renews it, so a plugin that crashes or is removed leaves

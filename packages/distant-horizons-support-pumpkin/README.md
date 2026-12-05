@@ -82,6 +82,15 @@ Settings live in `plugins/data/DistantHorizonsSupportPumpkin/config.toml`. The p
 | `support.refresh_seconds` | integer | `30` | Rebuild cached sections after this age when all their chunks are loaded. |
 | `worlds."<world>".height` | integer | none | World height in blocks above its minimum Y. |
 | `worlds."<world>".sample_biomes_3d` | boolean | `false` | Sample the biome at every captured height instead of using the surface biome for the whole column. Adds one world lookup per sampled block. |
+| `world_policies."<policy>".world` | string | none | World name pattern. Defaults to the entry name. |
+| `world_policies."<policy>".dimension` | string | none | Dimension pattern. Defaults to every dimension. |
+| `world_policies."<policy>".enabled` | boolean | none | Serve LODs in matching worlds. |
+| `world_policies."<policy>".render_distance` | integer | none | Request radius in chunks for matching worlds, replacing support.render_distance. 0 means no LODs. |
+| `world_policies."<policy>".generation` | boolean | none | Accept requests for terrain the client hasn't received before. |
+| `world_policies."<policy>".sync` | boolean | none | Accept requests that refresh LODs the client already has. |
+| `api.enabled` | boolean | `true` | Accept policy requests from other plugins. |
+| `api.allowed` | string[] | `["*"]` | Plugins that may set and read policies. "*" allows every plugin. |
+| `api.max_entries_per_plugin` | integer | `256` | How many world and player policies each plugin may keep at once. |
 
 <details>
 <summary>A fresh install gets this file:</summary>
@@ -146,6 +155,31 @@ refresh_seconds = 30
 # [worlds."world"]
 # height = 384  # World height in blocks above its minimum Y.
 # sample_biomes_3d = false  # Sample the biome at every captured height instead of using the surface biome for the whole column. Adds one world lookup per sampled block.
+
+# LOD policies for matching worlds. An entry matches worlds whose name matches `world` (default: the
+# entry name) and whose dimension matches `dimension` (default: any). Patterns are case-sensitive;
+# `*` matches any run of characters and `?` one character. Settings left out keep the [support]
+# value; when several entries match, the most restrictive value of each setting wins.
+#
+# [world_policies."lobby"]
+# world = "lobby"  # World name pattern. Defaults to the entry name.
+# dimension = "minecraft:overworld"  # Dimension pattern. Defaults to every dimension.
+# enabled = false  # Serve LODs in matching worlds.
+# render_distance = 16  # Request radius in chunks for matching worlds, replacing support.render_distance. 0 means no LODs.
+# generation = true  # Accept requests for terrain the client hasn't received before.
+# sync = true  # Accept requests that refresh LODs the client already has.
+
+# World and player LOD policies requested by other plugins. They can only restrict LODs.
+[api]
+
+# Accept policy requests from other plugins.
+enabled = true
+
+# Plugins that may set and read policies. "*" allows every plugin.
+allowed = ["*"]
+
+# How many world and player policies each plugin may keep at once.
+max_entries_per_plugin = 256
 ```
 </details>
 <!-- docs:end config -->
@@ -175,6 +209,8 @@ chunk-loading tool have brought it into range.
 - [Setup guide](docs/setup.md): client compatibility, installation and first start.
 - [Manage the LOD cache](docs/cache.md): the cache map, capturing an area ahead of time, rebuilding
   a wrong section and clearing the cache.
+- [World and player LOD policies](docs/world-policies.md): turn LODs off or cap them in some worlds,
+  and let other plugins restrict them at runtime for a world or one player.
 - [Troubleshooting](docs/troubleshooting.md): disconnects, pending requests, old terrain and reading
   `/dhs status`.
 - [PumpkinPIE placeholders](docs/placeholders.md): DH session and cache values for scoreboards and

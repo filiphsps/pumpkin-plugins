@@ -1,13 +1,16 @@
 import type { Context } from 'pumpkin:plugin/context@0.1.0';
 import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import { decodeReply, encodeRequest } from '@pumpkin-plugins/distant-horizons-support-api';
 import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Reader } from './protocol/bytes.ts';
 import { CHANNEL, encodeSection, packet } from './protocol/messages.ts';
 
 // Only the host is fake here: Pumpkin's lifecycle base, WIT imports, the data folder and command
 // registration. Sessions, the cache, settings and the PumpkinPIE service are the real modules.
 
 interface LoadedPlugin {
+    handleIpcMessage(sender: string, message: Uint8Array): Uint8Array;
     onPluginLoad(context: Context): void;
     onPluginUnload(context: Context): void;
 }
@@ -92,6 +95,7 @@ function tickEnd(tickServer = server): void {
 /** Java players in one loaded overworld, counting server lookups and the host handles still open. */
 function javaPlayers(names: readonly string[]) {
     const lookups = new Map<string, number>();
+    const payloads: { name: string; data: Uint8Array }[] = [];
     let open = 0;
     const handle = <T extends object>(value: T): T => {
         open++;
@@ -101,7 +105,8 @@ function javaPlayers(names: readonly string[]) {
         handle({
             getName: () => name,
             getPosition: () => [0, 64, 0],
-            asJava: () => handle({ sendCustomPayload: () => {} }),
+            asJava: () =>
+                handle({ sendCustomPayload: (_channel: string, data: Uint8Array) => payloads.push({ name, data }) }),
             getWorld: () =>
                 handle({
                     getName: () => 'world',
@@ -133,7 +138,7 @@ function javaPlayers(names: readonly string[]) {
         lookups.clear();
         open = 0;
     };
-    return { server, lookups, send, reset, open: () => open };
+    return { server, lookups, payloads, send, reset, open: () => open };
 }
 
 function lodRequest(tracker: number, x: number, z: number): Uint8Array {
@@ -204,6 +209,33 @@ describe('DistantHorizonsSupportPumpkin lifecycle', () => {
 
         expect(Object.fromEntries(players.lookups)).toEqual({ Alice: 1, Bob: 1, Carol: 1 });
         expect(players.open()).toBe(0);
+        plugin.onPluginUnload(context);
+    });
+
+    it('routes PumpkinPIE callbacks to placeholders and other plugins to the policy API', () => {
+        const plugin = loadedPlugin();
+        plugin.onPluginLoad(context);
+        const players = javaPlayers(['Alice']);
+        players.send('Alice', packet(3).string('minecraft:overworld').finish());
+        const hello = encodeRequest({ op: 'hello' });
+
+        expect(decodeReply(plugin.handleIpcMessage('ArenaPlugin', hello))).toMatchObject({
+            ok: true,
+            plugin: 'DistantHorizonsSupportPumpkin',
+        });
+        expect(new TextDecoder().decode(plugin.handleIpcMessage('PumpkinPIE', hello))).toContain(
+            'Expansion callback refused',
+        );
+
+        const set = encodeRequest({ op: 'set_world_policy', world: 'world', policy: { enabled: false } });
+        expect(decodeReply(plugin.handleIpcMessage('ArenaPlugin', set))).toMatchObject({ ok: true });
+        players.payloads.length = 0;
+        tickEnd(players.server);
+
+        const configs = players.payloads.filter(({ data }) => new Reader(data.subarray(2)).short() === 4);
+        expect(configs).toHaveLength(1);
+        const config = new Reader(configs[0]?.data.subarray(4) ?? new Uint8Array());
+        expect(config.byte()).toBe(3);
         plugin.onPluginUnload(context);
     });
 
