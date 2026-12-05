@@ -16,6 +16,7 @@ import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
 import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import { PIE_PROVIDER } from '@pumpkin-plugins/pumpkin-pie-api';
 import { commandHandlers } from './commands/handlers.ts';
 import { commands } from './commands/spec.ts';
 import { readSettings } from './config/load.ts';
@@ -25,6 +26,8 @@ import { PLUGIN_NAME } from './name.ts';
 import { DistantHorizonsPlaceholderService } from './placeholders/service.ts';
 import { serverPeers, withPlayer } from './platform/peers.ts';
 import { invalidateBlockGrow, invalidateBlockSpread } from './platform/world-mutations.ts';
+import { PolicyApi } from './policy/api.ts';
+import { LodPolicies } from './policy/policies.ts';
 import { CHANNEL, PROTOCOL } from './protocol/messages.ts';
 import { Sessions } from './session.ts';
 
@@ -34,6 +37,7 @@ const log = taggedLogger(ansi.named.name(PLUGIN_NAME), hostLogger);
 class DistantHorizonsSupportPumpkin extends PluginBase {
     private dataDir: WasiDataDir | undefined;
     private placeholders: DistantHorizonsPlaceholderService | undefined;
+    private policyApi: PolicyApi | undefined;
 
     constructor() {
         super(info, __PLUGIN_VERSION__);
@@ -60,7 +64,15 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
             settings.disk_cache_entries,
             settings.memory_cache_mb * 1024 * 1024,
         );
-        const sessions = new Sessions(settings, cache, log, Date.now, monotonicMs);
+        const policies = new LodPolicies(settings, monotonicMs);
+        const sessions = new Sessions(settings, cache, log, Date.now, monotonicMs, policies);
+        this.policyApi = new PolicyApi({
+            settings,
+            policies,
+            log,
+            version: __PLUGIN_VERSION__,
+            playerInfo: (name) => sessions.playerInfo(name),
+        });
         this.placeholders = new DistantHorizonsPlaceholderService({
             sessions,
             cache,
@@ -124,6 +136,7 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
     }
 
     protected override onPluginUnload(_ctx: Context): void {
+        this.policyApi = undefined;
         this.stopPlaceholders();
         this.disposeDataDir();
     }
@@ -139,12 +152,19 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
         }
     }
 
-    /** Routes authenticated provider callbacks to the active expansion router. */
+    /**
+     * Routes PumpkinPIE provider callbacks to the expansion router and every other plugin's message to
+     * the LOD policy API. Pumpkin supplies the sender, so a plugin cannot pose as PumpkinPIE.
+     */
     override handleIpcMessage(sender: PluginId, message: IpcMessage): IpcMessage {
-        const placeholders = this.placeholders;
-        return placeholders === undefined
-            ? super.handleIpcMessage(sender, message)
-            : placeholders.handleIpcMessage(sender, message);
+        if (sender === PIE_PROVIDER) {
+            const placeholders = this.placeholders;
+            return placeholders === undefined
+                ? super.handleIpcMessage(sender, message)
+                : placeholders.handleIpcMessage(sender, message);
+        }
+        const policyApi = this.policyApi;
+        return policyApi === undefined ? super.handleIpcMessage(sender, message) : policyApi.handle(sender, message);
     }
 
     private disposeDataDir(): void {

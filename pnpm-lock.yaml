@@ -438,6 +438,9 @@ importers:
       '@pumpkin-plugins/config':
         specifier: workspace:*
         version: link:../../tools/config
+      '@pumpkin-plugins/distant-horizons-support-api':
+        specifier: workspace:*
+        version: link:../../tools/apis/distant-horizons-support-api
       '@pumpkin-plugins/docs':
         specifier: workspace:*
         version: link:../../tools/docs

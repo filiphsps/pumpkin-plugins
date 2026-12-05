@@ -11,6 +11,7 @@ import {
     table,
 } from '@pumpkin-plugins/config';
 import { PLUGIN_NAME } from '../name.ts';
+import { dimensionPattern, pluginNames, worldPattern } from './fields.ts';
 
 /** Settings for bounded LOD requests and the identity announced to DH clients. */
 export const schema = defineConfig(PLUGIN_NAME, {
@@ -126,9 +127,53 @@ export const schema = defineConfig(PLUGIN_NAME, {
             }),
         },
     }),
+    world_policies: table({
+        description:
+            'LOD policies for matching worlds. An entry matches worlds whose name matches `world` (default: the entry name) and whose dimension matches `dimension` (default: any). Patterns are case-sensitive; `*` matches any run of characters and `?` one character. Settings left out keep the [support] value; when several entries match, the most restrictive value of each setting wins.',
+        entryName: 'policy',
+        exampleKey: 'lobby',
+        fields: {
+            world: worldPattern('World name pattern. Defaults to the entry name.', 'lobby'),
+            dimension: dimensionPattern('Dimension pattern. Defaults to every dimension.', 'minecraft:overworld'),
+            enabled: bool({ description: 'Serve LODs in matching worlds.', example: false }),
+            render_distance: int({
+                description:
+                    'Request radius in chunks for matching worlds, replacing support.render_distance. 0 means no LODs.',
+                example: 16,
+                min: 0,
+                max: 4096,
+            }),
+            generation: bool({
+                description: "Accept requests for terrain the client hasn't received before.",
+                example: true,
+            }),
+            sync: bool({ description: 'Accept requests that refresh LODs the client already has.', example: true }),
+        },
+    }),
+    api: section({
+        description: 'World and player LOD policies requested by other plugins. They can only restrict LODs.',
+        fields: {
+            enabled: bool({ description: 'Accept policy requests from other plugins.', default: true }),
+            allowed: pluginNames({
+                description: 'Plugins that may set and read policies. "*" allows every plugin.',
+                default: ['*'],
+            }),
+            max_entries_per_plugin: int({
+                description: 'How many world and player policies each plugin may keep at once.',
+                default: 256,
+                min: 1,
+                max: 4096,
+            }),
+        },
+    }),
 });
+type Values = ConfigValues<typeof schema>;
 /** Typed plugin settings. */
-export type Settings = ConfigValues<typeof schema>['support'] & { worlds: ConfigValues<typeof schema>['worlds'] };
+export type Settings = Values['support'] & {
+    worlds: Values['worlds'];
+    world_policies: Values['world_policies'];
+    api: Values['api'];
+};
 /** README and default-file options, shared by the config loader. */
 export const renderOptions = { note: 'Changes apply after a server restart. Invalid files are left untouched.' };
 /** Generated documentation for the installed settings file. */

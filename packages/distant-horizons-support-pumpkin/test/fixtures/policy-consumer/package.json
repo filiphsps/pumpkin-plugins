@@ -1,0 +1,22 @@
+{
+    "name": "dhs-policy-consumer-fixture",
+    "version": "0.0.0",
+    "private": true,
+    "keywords": [
+        "pumpkin",
+        "distant-horizons",
+        "plugin",
+        "test-fixture"
+    ],
+    "type": "module",
+    "dependencies": {
+        "@pumpkin-plugins/distant-horizons-support-api": "workspace:*",
+        "@pumpkin-plugins/pumpkin-api": "catalog:"
+    },
+    "pumpkinPlugin": {
+        "entry": "src/plugin.ts",
+        "output": "dhs-policy-consumer-fixture.wasm",
+        "engine": "quickjs",
+        "wasi": []
+    }
+}

@@ -15,5 +15,6 @@ export function readSettings(files: DataFiles, log: Logger): Settings {
         renderOptions,
     );
     for (const warning of result.warnings) log.warn(warning);
-    return { ...result.values.support, worlds: result.values.worlds };
+    const { support, worlds, world_policies, api } = result.values;
+    return { ...support, worlds, world_policies, api };
 }

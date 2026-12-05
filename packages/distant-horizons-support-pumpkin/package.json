@@ -49,6 +49,7 @@
     },
     "dependencies": {
         "@pumpkin-plugins/config": "workspace:*",
+        "@pumpkin-plugins/distant-horizons-support-api": "workspace:*",
         "@pumpkin-plugins/docs": "workspace:*",
         "@pumpkin-plugins/minecraft-colors": "workspace:*",
         "@pumpkin-plugins/plugin-kit": "workspace:*",

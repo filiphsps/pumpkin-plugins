@@ -13,7 +13,7 @@ type Handle = Parameters<typeof disposeWasiResource>[0];
 type JavaPlayer = NonNullable<ReturnType<Player['asJava']>>;
 
 /** Creates DH session access for a Java player, returning false for players without a Java handle. */
-export function withPlayer(player: Player, settings: Settings, use: (peer: Peer) => void): boolean {
+export function withPlayer(player: Player, settings: Pick<Settings, 'worlds'>, use: (peer: Peer) => void): boolean {
     const java = player.asJava();
     if (!java) return false;
     try {
@@ -25,7 +25,11 @@ export function withPlayer(player: Player, settings: Settings, use: (peer: Peer)
 }
 
 /** Creates terrain and chat access for any player, and releases every acquired resource. */
-export function withPlayerTerrain(player: Player, settings: Settings, use: (peer: PlayerTerrain) => void): void {
+export function withPlayerTerrain(
+    player: Player,
+    settings: Pick<Settings, 'worlds'>,
+    use: (peer: PlayerTerrain) => void,
+): void {
     const handles: Handle[] = [];
     try {
         use(openPlayerTerrain(player, settings, handles));
@@ -35,7 +39,7 @@ export function withPlayerTerrain(player: Player, settings: Settings, use: (peer
 }
 
 /** Builds terrain and chat access for a player, adding each world handle it acquires to `handles`. */
-function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]): PlayerTerrain {
+function openPlayerTerrain(player: Player, settings: Pick<Settings, 'worlds'>, handles: Handle[]): PlayerTerrain {
     const world = held(handles, player.getWorld());
     const level = world.getName(),
         dimension = world.getDimension(),
@@ -172,7 +176,7 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
  * handles; later calls reuse them until the peers are disposed, so one tick looks each player up
  * once. Callback errors reach the caller.
  */
-export function serverPeers(server: Server, settings: Settings): Peers & Disposable {
+export function serverPeers(server: Server, settings: Pick<Settings, 'worlds'>): Peers & Disposable {
     const handles: Handle[] = [];
     const players = new Map<string, Player | undefined>();
     const terrains = new Map<string, PlayerTerrain>();
