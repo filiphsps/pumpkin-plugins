@@ -2,18 +2,21 @@ import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { readSettings } from './config/load.ts';
 import { LodCache } from './lod/cache.ts';
+import { LodPolicies } from './policy/policies.ts';
 import { Reader, Writer } from './protocol/bytes.ts';
 import { encodeSection, packet } from './protocol/messages.ts';
 import { type Peer, Sessions } from './session.ts';
 
-function fixture(measureNow = () => 1000, now = () => 1000) {
+function fixture(measureNow = () => 1000, now = () => 1000, config = '') {
     const files = new MemoryFiles(),
         log = new MemoryLogger();
+    if (config) files.put('config.toml', config);
     const settings = readSettings(files, log);
     settings.blocks_per_tick = 16384;
     settings.packets_per_tick = 16;
+    const policies = new LodPolicies(settings, measureNow);
     const cache = new LodCache(files, settings.memory_cache_entries, settings.disk_cache_entries),
-        sessions = new Sessions(settings, cache, log, now, measureNow);
+        sessions = new Sessions(settings, cache, log, now, measureNow, policies);
     const sent: Uint8Array[] = [];
     const reports: string[] = [];
     let reads = 0;
@@ -60,7 +63,21 @@ function fixture(measureNow = () => 1000, now = () => 1000) {
             r.short();
             return r.short();
         });
-    return { files, settings, cache, sessions, peer, peers, sent, reports, request, ids, log, reads: () => reads };
+    return {
+        files,
+        settings,
+        cache,
+        sessions,
+        policies,
+        peer,
+        peers,
+        sent,
+        reports,
+        request,
+        ids,
+        log,
+        reads: () => reads,
+    };
 }
 
 /** Adds a second Java player in the fixture's world, with its own DH session and sent packets. */
@@ -1373,18 +1390,174 @@ describe('DH sessions', () => {
         expect(close.short()).toBe(1);
         expect(close.string()).not.toContain('RangeError');
     });
-    it('resets pending requests on a world change and closes malformed sessions', () => {
+    it('moves the session on a world change without closing it, and closes malformed sessions', () => {
         const f = fixture();
         f.sessions.receive(f.peer, f.request());
         f.peer.level = 'world_nether';
         f.peer.dimension = 'minecraft:the_nether';
         f.sessions.tick(f.peers);
-        expect(f.ids()).toEqual([1, 2, 4]);
+        // A close would end the client's DH session until it reconnects; reject the old world's request instead.
+        expect(f.ids()).toEqual([6, 2, 4]);
         expect(f.sessions.status()).toContain('0 pending');
+        expect(f.sessions.hasClient('Alice')).toBe(true);
         f.sent.length = 0;
         f.sessions.receive(f.peer, new Uint8Array([0]));
         expect(f.ids()).toEqual([1]);
         expect(f.sessions.status()).toContain('0 Distant Horizons client');
+    });
+});
+
+describe('DH LOD policies', () => {
+    const init = (f: ReturnType<typeof fixture>) =>
+        f.sessions.receive(f.peer, packet(3).string(f.peer.dimension).finish());
+    const configs = (sent: Uint8Array[]) =>
+        sent.filter((bytes) => new Reader(bytes.subarray(2)).short() === 4).map((bytes) => readSessionConfig(bytes));
+    const rejection = (bytes: Uint8Array | undefined) => {
+        const input = new Reader(bytes ?? new Uint8Array());
+        input.short();
+        if (input.short() !== 6) throw new Error('Expected a DH rejection');
+        return { tracker: input.int(), kind: input.int(), reason: input.string() };
+    };
+
+    it('sends the same configuration as before when nothing is configured', () => {
+        const f = fixture();
+        init(f);
+
+        expect(f.ids()).toEqual([2, 4]);
+        expect(readSessionConfig(f.sent[1] ?? new Uint8Array())).toEqual({
+            plan: 2,
+            generationDistance: 128,
+            generationCenterX: 0,
+            generationCenterZ: 0,
+            generationMaxRadius: 0,
+            generationRate: 16,
+            realTimeUpdates: false,
+            realTimeDistance: 0,
+            sync: true,
+            syncDistance: 128,
+            syncRate: 16,
+            bandwidthKbps: 0,
+        });
+    });
+
+    it('announces a world with LODs off, turns every request class off and captures nothing there', () => {
+        const f = fixture(undefined, undefined, '[world_policies.main]\nworld = "world"\nenabled = false\n');
+        f.peer.terrain.height = 0;
+        init(f);
+
+        expect(f.ids()).toEqual([2, 4]);
+        expect(f.sessions.hasClient('Alice')).toBe(true);
+        expect(readSessionConfig(f.sent[1] ?? new Uint8Array())).toMatchObject({
+            plan: 3,
+            generationDistance: 0,
+            sync: false,
+            syncDistance: 0,
+        });
+        f.sent.length = 0;
+        f.sessions.receive(f.peer, f.request(5));
+        f.sessions.receive(f.peer, f.request(6, 'world', 0, 0));
+        f.sessions.tick(f.peers);
+
+        expect(f.ids()).toEqual([6, 6]);
+        expect(rejection(f.sent[0])).toEqual({ tracker: 5, kind: 2, reason: 'LOD requests disabled by server policy' });
+        expect(f.reads()).toBe(0);
+        expect(f.cache.has('world:0:0')).toBe(false);
+        expect(f.log.of('warn')).toHaveLength(0);
+    });
+
+    it('applies a runtime policy within one tick, drops queued work and restores the world on clear', () => {
+        const f = fixture();
+        f.settings.cached_packets_per_tick = 0;
+        f.cache.put('world:0:0', { updated: 1000, data: new Uint8Array(64).fill(1) });
+        f.sessions.receive(f.peer, f.request(1));
+        f.sessions.tick(f.peers);
+        expect(f.sessions.status()).toContain('1 response(s)');
+        f.sent.length = 0;
+
+        f.policies.runtime.setWorld('Pockets', { world: 'world' }, { enabled: false }, 60);
+        f.sessions.tick(f.peers);
+
+        expect(f.ids()).toEqual([6, 4]);
+        expect(rejection(f.sent[0]).tracker).toBe(1);
+        expect(f.sessions.status()).not.toContain('1 response(s)');
+        expect(configs(f.sent)[0]).toMatchObject({ plan: 3, sync: false, generationDistance: 0 });
+        expect(f.sessions.status()).toContain('0 pending');
+
+        f.sent.length = 0;
+        f.sessions.tick(f.peers);
+        expect(f.ids()).toEqual([]);
+
+        f.policies.runtime.clearWorld('Pockets', { world: 'world' });
+        f.sessions.tick(f.peers);
+        expect(configs(f.sent)).toEqual([expect.objectContaining({ plan: 2, generationDistance: 128, sync: true })]);
+    });
+
+    it("caps a player's session without raising the client's own smaller limits", () => {
+        const f = fixture();
+        f.sessions.receive(f.peer, clientConfig({ generationDistance: 64, syncDistance: 64 }));
+        f.sent.length = 0;
+
+        f.policies.runtime.setPlayer('Cutscenes', 'Alice', { render_distance: 100 }, 60);
+        f.sessions.tick(f.peers);
+        expect(configs(f.sent)).toEqual([expect.objectContaining({ generationDistance: 64, syncDistance: 64 })]);
+
+        f.sent.length = 0;
+        f.policies.runtime.setPlayer('Cutscenes', 'Alice', { render_distance: 16 }, 60);
+        f.sessions.tick(f.peers);
+        expect(configs(f.sent)).toEqual([expect.objectContaining({ generationDistance: 16, syncDistance: 16 })]);
+        f.sessions.receive(f.peer, f.request(9, 'world', 20));
+        expect(f.ids()).toContain(6);
+    });
+
+    it('switches to the policy of each world the player enters and back', () => {
+        const f = fixture(undefined, undefined, '[world_policies.arenas]\nworld = "arena_*"\nrender_distance = 16\n');
+        f.peer.level = 'arena_1';
+        f.sessions.tick(f.peers);
+        expect(f.ids()).toEqual([2, 4]);
+        expect(configs(f.sent)[0]).toMatchObject({ generationDistance: 16, syncDistance: 16 });
+
+        f.sent.length = 0;
+        f.peer.level = 'world';
+        f.sessions.tick(f.peers);
+        expect(f.ids()).toEqual([2, 4]);
+        expect(configs(f.sent)[0]).toMatchObject({ generationDistance: 128, syncDistance: 128 });
+    });
+
+    it('serves sync requests but rejects generation requests when generation is off', () => {
+        const f = fixture(undefined, undefined, '[world_policies.main]\nworld = "world"\ngeneration = false\n');
+        init(f);
+        expect(configs(f.sent)[0]).toMatchObject({ plan: 3, sync: true, syncDistance: 128 });
+        f.cache.put('world:0:0', { updated: 1000, data: new Uint8Array(64).fill(1) });
+        f.sent.length = 0;
+
+        f.sessions.receive(f.peer, f.request(1));
+        f.sessions.receive(f.peer, f.request(2, 'world', 0, 0));
+        f.sessions.tick(f.peers);
+
+        expect(f.ids()).toEqual([6, 10, 8]);
+    });
+
+    it('sends nothing to players without a DH session', () => {
+        const f = fixture();
+        const sent: Uint8Array[] = [];
+        const bob: Peer = { ...f.peer, name: 'Bob', send: (bytes) => sent.push(bytes) };
+        const withPeer = (name: string, use: (peer: Peer) => void) => {
+            const peer = name === 'Alice' ? f.peer : name === 'Bob' ? bob : undefined;
+            if (!peer) return false;
+            use(peer);
+            return true;
+        };
+
+        f.policies.runtime.setPlayer('Cutscenes', 'Bob', { enabled: false }, 60);
+        f.policies.runtime.setWorld('Pockets', {}, { render_distance: 32 }, 60);
+        f.sessions.tick({ withPeer, withTerrain: withPeer });
+
+        expect(sent).toEqual([]);
+        expect(f.sessions.playerInfo('Bob')).toMatchObject({ dh: { detected: false, session: false }, resolved: null });
+        expect(f.sessions.playerInfo('Alice')).toMatchObject({
+            dh: { detected: true, protocol: 16, session: true },
+            resolved: { policy: { render_distance: 32 } },
+        });
     });
 });
 
