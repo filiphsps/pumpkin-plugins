@@ -46,7 +46,8 @@ export class PlayerSync {
         const online = new Set<string>();
         for (const world of server.getAllWorlds()) {
             try {
-                const rule = new RegenerationRule(world);
+                // getPlayersInWorld takes ownership of the world handle.
+                const rule = readRegenerationRule(world);
                 for (const player of server.getPlayersInWorld(world)) this.syncPlayer(player, { rule, online });
             } finally {
                 disposeWasiResource(world);
@@ -131,19 +132,20 @@ export class PlayerSync {
     private sendJoinRegeneration(player: Player, id: string, java: JavaPlayer): void {
         const world = player.getWorld();
         try {
-            this.sendRegeneration(player, id, java, new RegenerationRule(world));
+            this.sendRegeneration(player, id, java, readRegenerationRule(world));
         } finally {
             disposeWasiResource(world);
         }
     }
 
     private sendRegeneration(player: Player, id: string, java: JavaPlayer, rule: RegenerationRule): void {
-        const value = rule.read();
+        if ('error' in rule) throw rule.error;
+        const { value, worldName } = rule;
         if (value.tag !== 'bool' || this.lastRegeneration.get(id) === value.val) return;
         java.sendCustomPayload(NATURAL_REGENERATION_CHANNEL, bool(value.val));
         this.lastRegeneration.set(id, value.val);
         this.log.debug(
-            `${ansi.named.name(player.getName())}: natural regeneration is ${value.val ? 'on' : 'off'} in ${ansi.named.name(rule.world.getName())}.`,
+            `${ansi.named.name(player.getName())}: natural regeneration is ${value.val ? 'on' : 'off'} in ${ansi.named.name(worldName)}.`,
         );
     }
 
@@ -160,25 +162,14 @@ export class PlayerSync {
     }
 }
 
-/**
- * A world's `natural-health-regeneration` rule, read from the host on first use and then kept, so
- * the players of one world share a single read. A failed read is kept too and thrown to each of them.
- */
-class RegenerationRule {
-    private result?: { value: GameRuleValue } | { error: unknown };
+type RegenerationRule = { value: GameRuleValue; worldName: string } | { error: unknown };
 
-    constructor(readonly world: World) {}
-
-    read(): GameRuleValue {
-        if (!this.result) {
-            try {
-                this.result = { value: this.world.getGameRule('natural-health-regeneration') };
-            } catch (error) {
-                this.result = { error };
-            }
-        }
-        if ('error' in this.result) throw this.result.error;
-        return this.result.value;
+function readRegenerationRule(world: World): RegenerationRule {
+    try {
+        return { value: world.getGameRule('natural-health-regeneration'), worldName: world.getName() };
+    } catch (error) {
+        // A failed world read must not prevent hunger updates for its players.
+        return { error };
     }
 }
 
