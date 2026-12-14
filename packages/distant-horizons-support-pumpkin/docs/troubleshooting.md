@@ -13,7 +13,7 @@ under `[worlds."<world>"]` in `config.toml` and restart the server.
 
 ## Requests stay pending because terrain is unavailable
 
-The plugin can read only chunks Pumpkin has loaded; it cannot load or generate them. If the requested
+LOD requests use only chunks already loaded in Pumpkin. If the requested
 area isn't loaded and has no cached capture, the request stays pending while the plugin checks again
 with increasing delays. Bring the area within range of a player or use a server chunk-loading tool.
 The client can cancel a request it no longer needs, and each pending request uses space in the
@@ -23,8 +23,8 @@ configured queue. See the plugin README for the section size and capture require
 
 The plugin keeps serving a cached capture until it reaches its configured refresh age. It rebuilds
 an expired capture in the background when the server has the terrain loaded; otherwise, the older
-capture remains available. Blocks placed or broken by players, crop growth and fire spread clear
-the affected captures right away. Other changes can show up only after a later refresh. To rebuild
+capture remains available. [Block changes reported by Pumpkin](cache.md#keep-the-cache-current)
+clear the affected sections right away. Other changes can show up only after a later refresh. To rebuild
 one wrong section now, use `/dhs cache recover <x> <z>` as described in
 [Manage the LOD cache](cache.md#rebuild-one-wrong-section).
 

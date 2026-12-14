@@ -1,12 +1,5 @@
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
-import type {
-    BlockBreakEvent,
-    BlockGrowEvent,
-    BlockPlaceEvent,
-    BlockSpreadEvent,
-    PlayerCustomPayloadEvent,
-    PlayerLeaveEvent,
-} from 'pumpkin:plugin/event@0.2.0';
+import type { PlayerCustomPayloadEvent, PlayerLeaveEvent } from 'pumpkin:plugin/event@0.2.0';
 import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.2.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
@@ -15,7 +8,6 @@ import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
 import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
 import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
-import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { commandHandlers } from './commands/handlers.ts';
 import { commands } from './commands/spec.ts';
 import { readSettings } from './config/load.ts';
@@ -24,7 +16,7 @@ import { LodCache } from './lod/cache.ts';
 import { PLUGIN_NAME } from './name.ts';
 import { DistantHorizonsPlaceholderService } from './placeholders/service.ts';
 import { serverPeers, withPlayer } from './platform/peers.ts';
-import { invalidateBlockGrow, invalidateBlockSpread } from './platform/world-mutations.ts';
+import { invalidateMutation, WORLD_MUTATIONS } from './platform/world-mutations.ts';
 import { CHANNEL, PROTOCOL } from './protocol/messages.ts';
 import { Sessions } from './session.ts';
 
@@ -97,32 +89,20 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
                 log.warn(`PumpkinPIE session tick failed: ${String(err)}`);
             }
         });
-        this.registerEvent(ctx, 'block-place', (_server, event: BlockPlaceEvent) => {
-            if (event.cancelled) return;
-            const world = event.player.getWorld();
-            try {
-                sessions.changed(world.getName(), event.blockPos.x, event.blockPos.z);
-            } finally {
-                disposeWasiResource(world);
-            }
-        });
-        this.registerEvent(ctx, 'block-break', (_server, event: BlockBreakEvent) => {
-            if (event.cancelled || !event.player) return;
-            const world = event.player.getWorld();
-            try {
-                sessions.changed(world.getName(), event.blockPos.x, event.blockPos.z);
-            } finally {
-                disposeWasiResource(world);
-            }
-        });
-        this.registerEvent(ctx, 'block-grow', (_server, event: BlockGrowEvent) => {
-            invalidateBlockGrow(sessions, event);
-        });
-        this.registerEvent(ctx, 'block-spread', (_server, event: BlockSpreadEvent) => {
-            invalidateBlockSpread(sessions, event);
-        });
+        // Read-only handlers see final positions and cancellations after other plugins run.
+        for (const type of WORLD_MUTATIONS) {
+            this.registerEvent(
+                ctx,
+                type,
+                (_server, event) => {
+                    invalidateMutation(sessions, event);
+                },
+                'normal',
+                false,
+            );
+        }
         log.info(
-            `serving DH protocol ${ansi.named.number(PROTOCOL)} from loaded chunks and cached terrain. This plugin cannot load saved chunks or request normal terrain generation; see the README's Compatibility and terrain section.`,
+            `serving DH protocol ${ansi.named.number(PROTOCOL)} from loaded chunks and cached terrain. LOD requests never load or generate chunks.`,
         );
     }
 

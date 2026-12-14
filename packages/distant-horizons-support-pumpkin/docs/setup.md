@@ -19,8 +19,8 @@ Bedrock players can't establish Distant Horizons sessions.
 
 The plugin README lists the available options, their defaults, and an example configuration.
 Distant Horizons Support serves terrain from chunks Pumpkin has loaded, along with terrain it
-captured earlier and cached. It can't load or generate distant chunks, so players see LODs for an
-area only after it has been loaded once. To prepare an area in advance, see
+captured earlier and cached. LOD requests never load or generate distant chunks. To prepare an
+area in advance, see
 [Manage the LOD cache](cache.md#capture-an-area-ahead-of-time).
 
 After connecting, run `/dhs status` to check that the client has a session, and `/dhs cache status`

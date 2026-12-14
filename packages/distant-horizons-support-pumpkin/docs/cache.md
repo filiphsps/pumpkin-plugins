@@ -35,11 +35,18 @@ ordinary captures pause, but the plugin keeps sending cached sections to clients
 ## Keep the cache current
 
 A cached section is rebuilt once it is older than `refresh_seconds` and all of its chunks are
-loaded. Until then, clients get the previous capture. Blocks placed or broken by players, crop
-growth and fire spread clear the affected sections right away. Other changes, such as terrain
-edited by another plugin, show up after the next refresh.
+loaded. Until then, clients get the previous capture. Block placement, breaking, crop growth,
+fire spread, ice and snow formation, leaf decay, fluid flow and bucket use clear the affected
+sections as soon as Pumpkin reports them. An explosion can clear several sections in the same
+world. Cancelled events leave the cache intact. Changes without a matching event, such as
+terrain edits by another plugin, show up after the next refresh.
 
 Live push updates are off, but clients can sync cached terrain when they log in.
+
+Older Static Hermes builds could calculate a different file name or checksum for the same
+section. These entries may need to be captured again. The plugin checks the stored world and
+section key before serving a file. Use `/dhs cache disk clear` to free space taken by old entries
+if you are willing to discard all persisted captures.
 
 ## Rebuild one wrong section
 
