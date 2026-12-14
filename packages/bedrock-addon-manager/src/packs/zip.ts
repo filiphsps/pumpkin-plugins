@@ -27,7 +27,8 @@ const STORED = 0;
 const DEFLATED = 8;
 
 const u16 = (b: Uint8Array, at: number) => b[at] | (b[at + 1] << 8);
-const u32 = (b: Uint8Array, at: number) => (u16(b, at) | (u16(b, at + 2) << 16)) >>> 0;
+// Static Hermes on WASI can turn high-bit ZIP sizes and offsets into zero with `>>> 0`.
+const u32 = (b: Uint8Array, at: number) => u16(b, at) + u16(b, at + 2) * 0x1_0000;
 
 /** Wraps bytes that are already in memory. */
 export function bytesSource(bytes: Uint8Array): ByteSource {
