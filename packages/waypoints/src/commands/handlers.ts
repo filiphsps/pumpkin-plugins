@@ -5,8 +5,10 @@ import { type CommandHandlers, type CommandLine, errorLine } from '@pumpkin-plug
 import type { CommandSuggestionHandler } from '@pumpkin-plugins/plugin-kit/commands';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { PLUGIN_NAME } from '../name.ts';
+import { waypointGuidance } from '../placeholders/queries.ts';
 import { canAccessWaypoint } from '../waypoints/access.ts';
 import type { MutationResult, WaypointCatalog, WaypointMetadataPatch } from '../waypoints/catalog.ts';
+import { formatDistance } from '../waypoints/format.ts';
 import {
     type AccessGrant,
     grantKey,
@@ -107,6 +109,19 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
             withActor(runtime, sender, (actor) => {
                 const waypoint = accessibleWaypoint(runtime, actor, name);
                 return waypoint === undefined ? [errorLine(INACCESSIBLE)] : [formatInfo(waypoint)];
+            }),
+        'wp look <name>': (sender, { name }) =>
+            withActor(runtime, sender, (actor) => {
+                const waypoint = accessibleWaypoint(runtime, actor, name);
+                if (!waypoint) return [errorLine(INACCESSIBLE)];
+                return withCurrentLocation(actor, (dimension, position) => {
+                    if (dimension !== waypoint.dimension) return [errorLine('That waypoint is in another world.')];
+                    const { direction, distance } = waypointGuidance(position, waypoint.position);
+                    const { x, y, z } = waypoint.position;
+                    // Pumpkin sends lookAt only to Java. Both editions get the heading in chat.
+                    if (distance > 0) actor.player.lookAt([x, y, z]);
+                    return [`${waypoint.label ?? waypoint.name} · ${direction} · ${formatDistance(distance)}`];
+                });
             }),
         'wp teleport': () => [errorLine('Usage: /wp teleport <name> [<targets>].')],
         'wp teleport <name>': (sender, { name }) => teleportSelf(runtime, sender, name),

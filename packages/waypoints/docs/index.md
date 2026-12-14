@@ -25,6 +25,10 @@ all dimensions.
 Use `/wp list` to see enabled waypoints you can access, `/wp info <name>` for details, and
 `/wp tp <name>` to teleport yourself. Admins can use `/wp tp <name> @a` to teleport a player selector.
 
+To find a waypoint without teleporting, run `/wp look "Home Base"`. Both editions get its compass
+direction and distance in chat. Java players also turn to face the location. The command only
+works for enabled waypoints you can access in your current world.
+
 Creating, editing, enabling, disabling, granting, and deleting waypoints needs the
 `Waypoints:command.admin` permission. It defaults to operator level 3, and a permissions plugin can
 grant it to other players. Server operators can see and teleport to every enabled waypoint,

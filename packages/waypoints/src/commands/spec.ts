@@ -71,6 +71,7 @@ export const commands = defineCommands(PLUGIN_NAME, {
             },
             list: { description: 'List enabled waypoints you can access' },
             info: { description: 'Show details for an enabled waypoint you can access', arguments: [name] },
+            look: { description: 'Show direction and distance, and face the waypoint on Java', arguments: [name] },
             teleport: {
                 description: 'Teleport to a waypoint or, as an admin, teleport selected players',
                 argumentVariants: teleportVariants,
