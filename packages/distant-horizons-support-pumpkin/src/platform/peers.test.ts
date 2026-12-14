@@ -68,6 +68,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => -64,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getBlockStateId: vi.fn(() => 1),
             getBiome: vi.fn(() => 'old-growth-pine-taiga'),
@@ -136,6 +137,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => 0,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getBlockStateId: () => 1,
             getBiome,
@@ -175,6 +177,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => 0,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getBlockStateId: () => 1,
             getBiome: () => 'plains',
@@ -210,6 +213,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => 0,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getBlockStateId: () => 1,
             getBiome: () => 'plains',
@@ -253,6 +257,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => -10,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getBlockStateId: (_pos: { y: number }) => (_pos.y > -8 ? 0 : 1),
             getBiome: () => 'plains',
@@ -295,6 +300,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => -64,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getChunk,
             [Symbol.dispose]: vi.fn(),
@@ -355,6 +361,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => -64,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getChunk,
             getBlockStateId,
@@ -399,6 +406,7 @@ describe('Pumpkin terrain adapter', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => 0,
+            getHeight: () => 384,
             getWorldBorder: () => border,
             getChunk: vi.fn(() => {
                 throw new Error('server stopped');
@@ -478,12 +486,13 @@ describe('server player lookup', () => {
         expect(getPlayerByName).toHaveBeenCalledWith('Alice');
     });
 
-    it('gives Bedrock players terrain access without a DH channel', () => {
+    it('gives Bedrock players terrain access at the custom dimension height without a DH channel', () => {
         const border = { getCenterX: () => 0, getCenterZ: () => 0, getSize: () => 100, [Symbol.dispose]: vi.fn() };
         const world = {
             getName: () => 'world',
-            getDimension: () => 'minecraft:overworld',
+            getDimension: () => 'example:custom',
             getMinY: () => -64,
+            getHeight: () => 512,
             getWorldBorder: () => border,
             [Symbol.dispose]: vi.fn(),
         };
@@ -501,7 +510,7 @@ describe('server player lookup', () => {
         expect(
             peers.withTerrain('Steve', (peer) => seen.push(`${peer.name} in ${peer.level}, ${peer.terrain.height}`)),
         ).toBe(true);
-        expect(seen).toEqual(['Steve in world, 384']);
+        expect(seen).toEqual(['Steve in world, 512']);
         peers[Symbol.dispose]();
         expect(world[Symbol.dispose]).toHaveBeenCalledTimes(1);
     });

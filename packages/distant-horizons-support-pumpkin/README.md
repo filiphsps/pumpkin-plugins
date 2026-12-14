@@ -80,7 +80,7 @@ Settings live in `plugins/data/DistantHorizonsSupportPumpkin/config.toml`. The p
 | `support.memory_cache_mb` | integer | `64` | Maximum megabytes of LOD data cached in memory; memory_cache_entries also applies. A complex section can take about 1 MB. |
 | `support.disk_cache_entries` | integer | `4096` | Maximum LOD sections cached on disk. Set to 0 to disable; any negative value means unlimited. |
 | `support.refresh_seconds` | integer | `30` | Rebuild cached sections after this age when all their chunks are loaded. |
-| `worlds."<world>".height` | integer | none | World height in blocks above its minimum Y. |
+| `worlds."<world>".height` | integer | none | Override the height reported by Pumpkin, in blocks above the minimum Y. |
 | `worlds."<world>".sample_biomes_3d` | boolean | `false` | Sample the biome at every captured height instead of using the surface biome for the whole column. Adds one world lookup per sampled block. |
 
 <details>
@@ -140,11 +140,11 @@ disk_cache_entries = 4096
 # Rebuild cached sections after this age when all their chunks are loaded.
 refresh_seconds = 30
 
-# Per-world terrain capture settings. Vanilla dimensions use their standard heights; unknown
-# dimensions require a height override.
+# Per-world terrain capture settings. By default the plugin reads each dimension’s height from
+# Pumpkin.
 #
 # [worlds."world"]
-# height = 384  # World height in blocks above its minimum Y.
+# height = 384  # Override the height reported by Pumpkin, in blocks above the minimum Y.
 # sample_biomes_3d = false  # Sample the biome at every captured height instead of using the surface biome for the whole column. Adds one world lookup per sampled block.
 ```
 </details>

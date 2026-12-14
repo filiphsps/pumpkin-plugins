@@ -43,13 +43,7 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
     if (!/^(?=.{1,150}$)([a-zA-Z0-9_-]+@)?[a-zA-Z0-9_-]+(:[a-zA-Z0-9_-]+)?$/.test(level))
         throw new Error('World name is not a valid DH level key');
     const minY = world.getMinY();
-    const height =
-        settings.worlds[level]?.height ??
-        (dimension === 'minecraft:overworld'
-            ? 384
-            : dimension === 'minecraft:the_nether' || dimension === 'minecraft:the_end'
-              ? 256
-              : 0);
+    const height = settings.worlds[level]?.height ?? world.getHeight();
     const border = held(handles, world.getWorldBorder());
     const borderX = border.getCenterX(),
         borderZ = border.getCenterZ(),

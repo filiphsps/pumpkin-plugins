@@ -7,8 +7,9 @@ running it. If the protocol versions differ, the plugin closes the session and l
 the client's and the server's protocol numbers. Only Java Edition players can open Distant Horizons
 sessions.
 
-Worlds in a custom dimension need a height in the plugin config. Without one, the plugin closes DH
-sessions in that world and logs the `[worlds."<world>"]` key to add once per world.
+The plugin reads the height of each dimension from Pumpkin. If Pumpkin reports a height of zero,
+the plugin closes DH sessions in that world and logs the world name. Set the height in blocks
+under `[worlds."<world>"]` in `config.toml` and restart the server.
 
 ## Requests stay pending because terrain is unavailable
 

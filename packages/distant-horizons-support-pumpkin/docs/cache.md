@@ -62,5 +62,5 @@ keeps on each client.
 one of them.
 
 After you replace a world or change its height, stop the server, delete the `cache/` folder and
-start the server again. The plugin assumes vanilla world heights unless you set
+start the server again. The plugin reads the height from Pumpkin unless you set
 `worlds."<world>".height`.

@@ -17,6 +17,7 @@ describe('host resource compatibility', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => -64,
+            getHeight: () => 384,
             getWorldBorder: () => ({ getCenterX: () => 0, getCenterZ: () => 0, getSize: () => 60000000 }),
             getBlockStateId: () => 1,
             getBiome: () => 'plains',
