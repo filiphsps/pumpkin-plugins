@@ -77,7 +77,12 @@ describe('exportLines', () => {
         const toml = parse(
             exportLines(
                 [
-                    entry({ fileName: 'b.mcpack', uuid: '22222222-2222-4222-8222-222222222222', size: 5184225 }),
+                    entry({
+                        fileName: 'b.mcpack',
+                        path: 'custom/.extracted/b.mcaddon/b.mcpack',
+                        uuid: '22222222-2222-4222-8222-222222222222',
+                        size: 5184225,
+                    }),
                     entry({
                         subPackName: 'hd',
                         contentKey: 'key',
@@ -100,6 +105,7 @@ describe('exportLines', () => {
                             version: '1.0.1',
                             size: 5184225,
                             download_url: 'http://127.0.0.1:8123/packs/a.mcpack',
+                            path: 'plugins/data/BedrockAddonManager/custom/.extracted/b.mcaddon/b.mcpack',
                             has_scripts: false,
                             addon_pack: false,
                             rtx_enabled: false,
@@ -109,6 +115,7 @@ describe('exportLines', () => {
                             version: '1.0.1',
                             size: 5184225,
                             download_url: 'http://127.0.0.1:8123/packs/a.mcpack',
+                            path: 'plugins/data/BedrockAddonManager/packs/a.mcpack',
                             has_scripts: false,
                             addon_pack: true,
                             rtx_enabled: true,
