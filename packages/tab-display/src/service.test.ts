@@ -5,6 +5,7 @@ import type { ApplyResult, PlayerSnapshot, RenderedLine } from './model.ts';
 import { type TabDisplayHost, TabDisplayService, type TabPlaceholderResolver } from './service.ts';
 
 class FakeHost implements TabDisplayHost {
+    readonly ping = vi.fn((_uuid: string) => 0);
     readonly names = new Map<string, string | undefined>();
     readonly headers = new Map<string, { header: readonly RenderedLine[]; footer: readonly RenderedLine[] }>();
     entryFailuresRemaining = 0;
@@ -105,6 +106,43 @@ describe('TabDisplayService', () => {
         expect(host.headers.get('uuid-a')?.header[0]?.text).toBe('Welcome Alex');
         expect(host.headers.get('uuid-b')?.footer[0]?.text).toBe('2 players online');
         expect(resolveBatch).not.toHaveBeenCalled();
+    });
+
+    it('reads ping once per viewer only on fallback refreshes that need it', () => {
+        const host = new FakeHost(viewers);
+        host.ping.mockImplementation((id) => (id === 'uuid-a' ? 0 : 47));
+        const config = baseConfig();
+        config.general.refresh_ticks = 2;
+        config.header.lines = [{ text: '%player_ping% ms' }];
+        config.entry.text = '%player_name% (%player_ping%)';
+        const resolver: TabPlaceholderResolver = { state: { kind: 'unavailable' }, resolveBatch: vi.fn() };
+        const service = new TabDisplayService({ host, resolver, now: () => 0, config });
+
+        service.tick();
+        service.tick();
+
+        expect(host.names.get('uuid-a')).toBe('Alex (0)');
+        expect(host.headers.get('uuid-b')?.header[0]?.text).toBe('47 ms');
+        expect(host.ping).toHaveBeenCalledTimes(2);
+        host.ping.mockReturnValue(70);
+        service.tick();
+        expect(host.headers.get('uuid-b')?.header[0]?.text).toBe('70 ms');
+        service.setConfig(baseConfig());
+        service.tick();
+        expect(host.ping).toHaveBeenCalledTimes(4);
+    });
+
+    it('keeps PumpkinPIE in charge of player ping when connected', () => {
+        const host = new FakeHost(viewers);
+        const config = baseConfig();
+        config.entry.text = '%player_ping%';
+        const resolver: TabPlaceholderResolver = {
+            resolveBatch: (requests) => requests.map(() => ({ text: 'provider', unresolved: [] })),
+        };
+        new TabDisplayService({ host, resolver, now: () => 0, config }).tick();
+
+        expect(host.names.get('uuid-a')).toBe('provider');
+        expect(host.ping).not.toHaveBeenCalled();
     });
 
     it('does not call Java row setters for Bedrock players', () => {

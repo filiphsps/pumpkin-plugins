@@ -18,6 +18,8 @@ export interface TabPlaceholderResolver {
 
 /** Host calls required by the pure service; adapters copy and dispose WASI resources themselves. */
 export interface TabDisplayHost {
+    /** Reads the current latency in milliseconds for a player still in the active snapshot. */
+    ping(uuid: string): number | undefined;
     /** Restores only fields currently owned by this plugin. */
     resetOwned(uuid: string): void;
     /** Applies a global subject row name. Undefined clears the custom name. */
@@ -286,7 +288,9 @@ export class TabDisplayService {
         try {
             const unresolved = new Set<string>();
             const rendered = generation.players.map((player) => {
-                const builtins = builtinValues(player.snapshot, generation.players.length);
+                const builtins = providerAvailable
+                    ? undefined
+                    : builtinValues(player, generation.players.length, this.options.host);
                 const render = (target: RenderTarget): RenderedLine => {
                     const resolution = target.template.hasPlaceholders
                         ? generation.results.get(jobKey(player.snapshot, target.template.source))
@@ -329,7 +333,7 @@ export class TabDisplayService {
 
         try {
             const rendered = generation.players.map((player) => {
-                const builtins = builtinValues(player.snapshot, generation.players.length);
+                const builtins = builtinValues(player, generation.players.length, this.options.host);
                 const render = (target: RenderTarget) => renderTemplateFallback(target, this.config, builtins);
                 return {
                     snapshot: player.snapshot,
@@ -514,12 +518,16 @@ function renderTemplateFallback(
     return { text: renderTemplate(target.template, undefined, policy, false, builtins), ...target.style };
 }
 
-// ponytail: only the tokens the default config uses; anything else needs PumpkinPIE.
-function builtinValues(player: PlayerSnapshot, online: number): ReadonlyMap<string, string> {
-    return new Map([
-        ['player_name', player.name],
+function builtinValues(player: PreparedPlayer, online: number, host: TabDisplayHost): ReadonlyMap<string, string> {
+    const values = new Map([
+        ['player_name', player.snapshot.name],
         ['server_online', String(online)],
     ]);
+    if (targetsOf(player).some(({ template }) => template.placeholderIds.includes('player_ping'))) {
+        const ping = host.ping(player.snapshot.uuid);
+        if (ping !== undefined) values.set('player_ping', String(ping));
+    }
+    return values;
 }
 
 function fallback(value: string): 'literal' | 'empty' {
