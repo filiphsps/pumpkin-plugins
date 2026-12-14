@@ -213,12 +213,12 @@ function readPlayer(player: Player): PlayerSnapshot {
     let bedrock = undefined as ReturnType<Player['asBedrock']>;
     try {
         java = player.asJava();
-        if (java !== undefined) {
+        if (java != null) {
             const javaVersion = java.getVersion();
             return { uuid: id, name, edition: 'java', javaVersion };
         }
         bedrock = player.asBedrock();
-        return { uuid: id, name, edition: bedrock === undefined ? 'unknown' : 'bedrock' };
+        return { uuid: id, name, edition: bedrock == null ? 'unknown' : 'bedrock' };
     } finally {
         disposeWasiResource(java);
         disposeWasiResource(bedrock);

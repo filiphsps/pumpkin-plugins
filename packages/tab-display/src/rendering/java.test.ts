@@ -142,7 +142,7 @@ function bedrockPlayer(id: string) {
     const player = {
         getId: () => ({ value: id }),
         getName: () => `Player-${id}`,
-        asJava: () => undefined,
+        asJava: () => null,
         asBedrock: () => ({ [Symbol.dispose]: () => (bedrockDisposals += 1) }),
         setTabListName: vi.fn(),
         setTabListHeaderFooter: vi.fn(),
