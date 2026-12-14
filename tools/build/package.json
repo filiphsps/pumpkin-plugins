@@ -64,7 +64,7 @@
         "@pumpkin-plugins/wasi-capabilities": "catalog:",
         "commander": "catalog:",
         "esbuild": "catalog:",
-        "typescript": "catalog:"
+        "typescript": "catalog:compiler-api"
     },
     "devDependencies": {
         "@pumpkin-plugins/docs": "workspace:*",

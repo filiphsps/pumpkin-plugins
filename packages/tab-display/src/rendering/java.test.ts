@@ -1,6 +1,6 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { TextComponent } from 'pumpkin:plugin/text@0.1.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { TextComponent } from 'pumpkin:plugin/text@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { JavaTabDisplayHost } from './java.ts';
 
@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
     fromJsonCalls: 0,
 }));
 
-vi.mock('pumpkin:plugin/text@0.1.0', () => {
+vi.mock('pumpkin:plugin/text@0.2.0', () => {
     class MockTextComponent {
         value: string;
         style: Record<string, unknown> = {};
@@ -88,9 +88,9 @@ vi.mock('pumpkin:plugin/text@0.1.0', () => {
     return { TextComponent: MockTextComponent };
 });
 
-vi.mock('pumpkin:plugin/uuid@0.1.0', () => ({ toString: (id: { value: string }) => id.value }));
+vi.mock('pumpkin:plugin/uuid@0.2.0', () => ({ toString: (id: { value: string }) => id.value }));
 
-function javaPlayer(id: string, version = 'v-26-3') {
+function javaPlayer(id: string, version = 'v-26-4') {
     let currentName: string | undefined;
     const nameWrites: Array<string | undefined> = [];
     let playerDisposals = 0;
@@ -181,7 +181,7 @@ describe('Java tab display host', () => {
         host.setServer(fakeServer([java.player, bedrock.player]));
 
         expect(host.snapshotPlayers(10)).toEqual([
-            { uuid: 'java', name: 'Player-java', edition: 'java', javaVersion: 'v-26-3' },
+            { uuid: 'java', name: 'Player-java', edition: 'java', javaVersion: 'v-26-4' },
             { uuid: 'bedrock', name: 'Player-bedrock', edition: 'bedrock' },
         ]);
         expect(java.javaHandleDisposals()).toBe(1);
@@ -304,7 +304,7 @@ describe('Java tab display host', () => {
     });
 
     it('formats Java players on any protocol version the server accepts', () => {
-        const player = javaPlayer('java', 'v-26-4');
+        const player = javaPlayer('java', 'v-26-3');
         const host = new JavaTabDisplayHost();
         host.setServer(fakeServer([player.player]));
         host.snapshotPlayers(10);

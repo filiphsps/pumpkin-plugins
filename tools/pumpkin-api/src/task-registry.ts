@@ -1,4 +1,4 @@
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import type { TaskHandler } from './core.ts';
 
 interface TaskRegistration {

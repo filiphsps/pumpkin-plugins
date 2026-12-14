@@ -192,7 +192,7 @@ it('rejects a missing plugin WIT file before installing wasm-tools for codegen',
 it('rejects a codegen wasm-tools override when its pinned version is invalid', async () => {
     const witDirectory = witFixture('static-hermes-cli-override-', emptyPluginWit);
     vi.stubEnv('WASM_TOOLS', '/custom/wasm-tools');
-    const invalidOverride = new Error('configured wasm-tools must be wasm-tools 1.261.0: wasm-tools 1.99.0');
+    const invalidOverride = new Error('configured wasm-tools must be wasm-tools 1.264.0: wasm-tools 1.99.0');
     mocks.setupToolchain.mockReset().mockRejectedValue(invalidOverride);
     mocks.execFileSync.mockReset();
 

@@ -10,7 +10,7 @@
     ],
     "type": "module",
     "dependencies": {
-        "@pumpkin-plugins/pumpkin-api": "0.1.0"
+        "@pumpkin-plugins/pumpkin-api": "0.2.0"
     },
     "pumpkinPlugin": {
         "entry": "src/plugin.ts",

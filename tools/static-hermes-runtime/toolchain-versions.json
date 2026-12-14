@@ -1,10 +1,10 @@
 {
     "$schema": "https://raw.githubusercontent.com/filiphsps/pumpkin-plugins/master/schemas/toolchain-versions.schema.json",
     "tools": {
-        "cmake": "4.4.4",
+        "cmake": "4.5.1",
         "ninja": "1.13.2",
-        "wasm-tools": "1.261.0",
-        "wit-bindgen": "0.62.0",
-        "rust": "1.99.0"
+        "wasm-tools": "1.264.0",
+        "wit-bindgen": "0.64.1",
+        "rust": "1.100.1"
     }
 }

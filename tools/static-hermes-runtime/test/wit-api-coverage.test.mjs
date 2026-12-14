@@ -19,7 +19,6 @@ import {
     generateEsmFacade,
     generateWasiAdapterDispatch,
     generateWasiEsmFacade,
-    generateWitEventDispatch,
     generateWitSimpleMethodDispatch,
     planWasiAdapterDispatch,
     readWasiWitImports,
@@ -79,12 +78,15 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
         ),
     ]);
 
-    const pumpkinDispatch = generateWitSimpleMethodDispatch(apiPackage, '', apiMethods);
+    // The original parser predates GameTest. Compare its supported declarations and
+    // independently exercise GameTest records through wasm-tools' resolved graph below.
+    const legacyMethods = apiMethods.filter((name) => !name.startsWith('gametest.'));
+    const pumpkinDispatch = generateWitSimpleMethodDispatch(apiPackage, '', legacyMethods);
     const wasiPlan = planWasiAdapterDispatch(wasiPackage.interfaces, wasiPackage.interfaces, wasiMethods);
     const wasiDispatch = generateWasiAdapterDispatch(wasiPackage.interfaces, wasiPackage.interfaces, wasiMethods);
 
     expect(wasiPlan.map(({ operationId }) => operationId)).toEqual(wasiMethods);
-    expect(count(pumpkinDispatch, /hostFunction\(runtime,/g)).toBe(apiMethods.length);
+    expect(count(pumpkinDispatch, /hostFunction\(runtime,/g)).toBe(legacyMethods.length);
     expect(count(wasiDispatch, /hostFunction\(runtime,/g)).toBe(wasiMethods.length);
 
     for (const [index, apiInterface] of apiPackage.interfaces.entries()) {
@@ -98,21 +100,14 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
         await import(pathToFileURL(modulePath).href);
     }
 
-    const eventSource = allEventAccesses(apiPackage);
-    const eventDispatch = generateWitEventDispatch(apiPackage, eventSource);
-    const eventInterface = apiPackage.interfaces.find((apiInterface) => apiInterface.name === 'event');
-    const eventVariant = eventInterface.variants.find((variant) => variant.name === 'event');
-    const eventFieldCount = eventVariant.cases.reduce(
-        (total, variant) =>
-            total +
-            apiPackage.interfaces
-                .find((apiInterface) => apiInterface.name === 'event')
-                .records.find((record) => record.name === variant.type).fields.length,
-        0,
-    );
-    expect(count(eventDispatch, /case PUMPKIN_PLUGIN_EVENT_EVENT_TYPE_/g)).toBe(eventVariant.cases.length);
-    expect(count(eventDispatch, /data\.setProperty\(runtime,/g)).toBeGreaterThanOrEqual(eventFieldCount);
-    expect(eventDispatch).toContain('switch (event->tag)');
+    const eventInterface = apiPackage.interfaces.find(({ name }) => name === 'event');
+    const eventNames = eventInterface.enums.find(({ name }) => name === 'event-type').values;
+    const eventSource = eventNames.map((name) => JSON.stringify(name)).join(';');
+    const eventMethods = eventInterface.resources.find(({ name }) => name === 'event').functions;
+    for (const event of eventNames) {
+        expect(eventMethods.some(({ name }) => name === `get-${event}`)).toBe(true);
+        expect(eventMethods.some(({ name }) => name === `set-${event}`)).toBe(true);
+    }
 
     const wasmTools = inject('wasmTools');
     const declarationOrder = readInterfaceDeclarationOrder(witDir);
@@ -121,10 +116,15 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
     const importsInOrder = readPluginImportOrder(witDir);
     const typedApi = resolvePluginApi(resolved, importsInOrder);
     const typedWasi = resolveWasiImports(resolved, undefined, importsInOrder);
+    const futureMethods = ['gametest.test.idle', 'gametest.test.until'];
+    const supportedMethods = apiMethods.filter((method) => !futureMethods.includes(method));
+    for (const method of futureMethods) {
+        expect(() => analyzeWitUsage(resolved, { apiMethods: [method], eventTypes: [] })).toThrow('unsupported WIT');
+    }
     const typedAnalysis = analyzeWitUsage(resolved, {
         pluginImportOrder: importsInOrder,
         wasiImports: typedWasi.imports,
-        apiMethods,
+        apiMethods: supportedMethods,
     });
     const typedApiOperationCount = typedApi.interfaces.reduce(
         (total, apiInterface) =>
@@ -135,12 +135,15 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
     );
     expect(typedApi.interfaces).toHaveLength(apiPackage.interfaces.length);
     expect(typedApiOperationCount).toBe(apiMethods.length);
-    expect(typedAnalysis.apiMethods).toEqual(apiMethods);
-    expect(typedAnalysis.apiAdapters.map(({ operationId }) => operationId).sort()).toEqual([...apiMethods].sort());
+    expect(typedAnalysis.apiMethods).toEqual(supportedMethods);
+    expect(typedAnalysis.apiAdapters.map(({ operationId }) => operationId).sort()).toEqual(
+        [...supportedMethods].sort(),
+    );
     expect(typedWasi.interfaces).toHaveLength(wasiPackage.interfaces.length);
     expect([...typedAnalysis.wasiMethods].sort()).toEqual([...wasiMethods].sort());
     expect(typedAnalysis.wasiAdapters).toHaveLength(typedAnalysis.wasiMethods.length);
-    expect(typedAnalysis.eventFields).toHaveLength(eventVariant.cases.length);
+    // Event payloads are now resource methods, so the variant dispatcher has no fields.
+    expect(typedAnalysis.eventFields).toEqual([]);
 
     const selectedAdapter = typedAnalysis.wasiAdapters.find(({ parameters }) => parameters.length > 0);
     expect(selectedAdapter).toBeDefined();
@@ -211,7 +214,12 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
     const typedPumpkinDispatch = emitPumpkinMethodDispatch(unresolvedApiTypes, typedAnalysis);
     // The frozen oracle drops only resources that an operation returns directly. Every declared
     // resource now has a drop branch, so compare the rest with the oracle.
-    expect(withoutWitDrops(typedPumpkinDispatch)).toBe(withCurrentConventions(withoutWitDrops(pumpkinDispatch)));
+    expect(count(typedPumpkinDispatch, /hostFunction\(runtime,/g)).toBe(supportedMethods.length);
+    const legacyDispatch = emitPumpkinMethodDispatch(unresolvedApiTypes, {
+        ...typedAnalysis,
+        apiAdapters: typedAnalysis.apiAdapters.filter(({ apiInterface }) => apiInterface.name !== 'gametest'),
+    });
+    expect(withoutWitDrops(legacyDispatch) === withCurrentConventions(withoutWitDrops(pumpkinDispatch))).toBe(true);
     for (const apiInterface of typedApi.interfaces) {
         for (const resource of apiInterface.resources) {
             expect(typedPumpkinDispatch).toContain(
@@ -236,14 +244,14 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
         ['game-rules', 'game-rule', 'PUMPKIN_PLUGIN_GAME_RULES_GAME_RULE_'],
         ['common', 'named-color', 'PUMPKIN_PLUGIN_COMMON_NAMED_COLOR_'],
     ];
-    const pluginHeader = apiEnumSpecs
+    const pluginHeader = `typedef struct plugin_borrow_event_t plugin_borrow_event_t;\n${apiEnumSpecs
         .flatMap(([interfaceName, enumName, prefix]) => {
             const declaration = apiPackage.interfaces
                 .find((apiInterface) => apiInterface.name === interfaceName)
                 .enums.find((apiEnum) => apiEnum.name === enumName);
             return declaration.values.map((value) => `#define ${prefix}${value.toUpperCase().replaceAll('-', '_')} 0`);
         })
-        .join('\n');
+        .join('\n')}`;
     const pluginHeaderPath = path.join(directory, 'plugin.h');
     const legacyApiEnumPath = path.join(directory, 'legacy-api-enums.generated.h');
     const eventUsagePath = path.join(directory, 'event-usage.js');
@@ -283,11 +291,8 @@ it('generates facades and native adapters for the full pinned Pumpkin and WASI W
         emitWasiAdapterDispatch(wasiPackage.interfaces, typedAnalysis, generatedFreeFunctions),
     );
     expect(typedOutput.runtimeSource).toContain('installGeneratedWasiApiFunctions(*jsRuntime);');
-    expect(typedOutput.runtimeSource).toContain(
-        withCurrentConventions(withoutWitDrops(generateWitSimpleMethodDispatch(apiPackage, eventSource, apiMethods))),
-    );
-    expect(count(typedOutput.runtimeSource, /case PUMPKIN_PLUGIN_EVENT_EVENT_TYPE_/g)).toBe(eventVariant.cases.length);
-    expect(count(typedOutput.runtimeSource, /data\.setProperty\(runtime,/g)).toBeGreaterThanOrEqual(eventFieldCount);
+    expect(typedOutput.runtimeSource.includes(typedPumpkinDispatch)).toBe(true);
+    expect(typedOutput.runtimeSource.startsWith('#define PUMPKIN_RESOURCE_EVENTS')).toBe(true);
     expect(typedOutput.runtimeSource).not.toContain('<PUMPKIN_WIT_EVENT_');
 }, 30_000);
 
@@ -313,63 +318,4 @@ function withCurrentConventions(oracleDispatch) {
 
 function count(source, expression) {
     return source.match(expression)?.length ?? 0;
-}
-
-/** Include every event tag and recursively referenced field in the generated event bundle source. */
-function allEventAccesses(apiPackage) {
-    const eventInterface = apiPackage.interfaces.find((apiInterface) => apiInterface.name === 'event');
-    const event = eventInterface?.variants.find((variant) => variant.name === 'event');
-    if (!eventInterface || !event) throw new Error('Pumpkin API WIT has no event variant');
-
-    const records = new Map(
-        apiPackage.interfaces.flatMap((apiInterface) => apiInterface.records.map((record) => [record.name, record])),
-    );
-    const aliases = new Map(
-        apiPackage.interfaces.flatMap((apiInterface) => apiInterface.types.map((type) => [type.name, type.type])),
-    );
-    const source = [];
-
-    for (const apiInterface of apiPackage.interfaces) {
-        for (const record of apiInterface.records) {
-            for (const field of record.fields) source.push(`data.${toJsName(field.name)};`);
-        }
-    }
-
-    for (const variant of event.cases) {
-        source.push(JSON.stringify(variant.name));
-        const record = records.get(variant.type);
-        if (!record) throw new Error(`Event ${variant.name} has no record ${variant.type}`);
-        for (const field of record.fields) {
-            const fieldPath = `data.${toJsName(field.name)}`;
-            source.push(`${fieldPath};`);
-            appendNestedRecordAccesses(field.type, fieldPath, records, aliases, source, new Set());
-        }
-    }
-
-    return source.join('\n');
-}
-
-/** Include nested record fields so every field conversion path is selected. */
-function appendNestedRecordAccesses(type, fieldPath, records, aliases, source, visited) {
-    const name = [...type.matchAll(/[A-Za-z][\w-]*/g)]
-        .map((match) => match[0])
-        .find((candidate) => records.has(candidate) || aliases.has(candidate));
-    if (!name || visited.has(name)) return;
-    visited.add(name);
-
-    const alias = aliases.get(name);
-    if (alias !== undefined) {
-        appendNestedRecordAccesses(alias, fieldPath, records, aliases, source, visited);
-        return;
-    }
-
-    for (const field of records.get(name).fields) {
-        const nestedPath = `${fieldPath}.${toJsName(field.name)}`;
-        source.push(`${nestedPath};`);
-        appendNestedRecordAccesses(field.type, nestedPath, records, aliases, source, visited);
-    }
-}
-
-function toJsName(name) {
-    return name.replace(/^%/, '').replace(/-([a-zA-Z0-9])/g, (_match, character) => character.toUpperCase());
 }

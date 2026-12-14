@@ -63,7 +63,7 @@
         "@pumpkin-plugins/docs": "workspace:*",
         "@types/node": "catalog:",
         "@vitest/coverage-v8": "catalog:",
-        "typescript": "catalog:",
+        "typescript": "catalog:compiler-api",
         "vitest": "catalog:",
         "yaml": "catalog:"
     },

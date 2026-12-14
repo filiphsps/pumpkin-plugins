@@ -1,8 +1,8 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
-import { CommandFailed, type CommandHandlers, type CommandLine, errorLine } from '@pumpkin-plugins/docs';
+import { CommandFailed, errorLine, type CommandHandlers, type CommandLine } from '@pumpkin-plugins/docs';
 import { color } from '@pumpkin-plugins/minecraft-colors';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import prettyBytes from 'pretty-bytes';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { Settings } from '../config/schema.ts';
 import type { LodCache } from '../lod/cache.ts';
 import { FORCE_BLOCK_SAMPLES_PER_TICK, type ForcedLodStart } from '../lod/force-generation.ts';

@@ -18,7 +18,7 @@ it('normalizes Windows SDK paths before CMake propagates them to try_compile', (
     const temporaryDir = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-toolchain-path-'));
     try {
         const probe = path.join(temporaryDir, 'toolchain-path-probe.cmake');
-        const toolchainFile = path.join(runtimeDir, 'cmake/wasi-sdk-hermes-p2.cmake').replaceAll('\\', '/');
+        const toolchainFile = path.join(runtimeDir, 'cmake/wasi-sdk-hermes-p3.cmake').replaceAll('\\', '/');
         fs.writeFileSync(probe, `include("${toolchainFile}")\nmessage(STATUS "WASI_SDK_PREFIX=\${WASI_SDK_PREFIX}")\n`);
 
         const result = spawnSync('cmake', ['-DWASI_SDK_PREFIX=C:\\Users\\runner\\wasi-sdk', '-P', probe], {
@@ -244,8 +244,8 @@ function prepareFixture() {
 
     const fakeBin = path.join(root, 'bin');
     const wasiSdk = path.join(root, 'wasi-sdk');
-    writeExecutable(path.join(wasiSdk, 'bin', 'wasm32-wasip2-clang'), "printf 'WASI SDK fake 34\\n'\n");
-    writeExecutable(path.join(wasiSdk, 'bin', 'wasm32-wasip2-clang++'), "printf 'WASI SDK fake 34\\n'\n");
+    writeExecutable(path.join(wasiSdk, 'bin', 'wasm32-wasip3-clang'), "printf 'WASI SDK fake 34\\n'\n");
+    writeExecutable(path.join(wasiSdk, 'bin', 'wasm32-wasip3-clang++'), "printf 'WASI SDK fake 34\\n'\n");
     writeExecutable(
         path.join(fakeBin, 'cmake'),
         `printf "%s\\n" "$*" >> "$STATIC_HERMES_FAKE_CMAKE_LOG"
@@ -291,7 +291,7 @@ exit 0
                 PATH: `${fakeBin}${path.delimiter}${process.env.PATH ?? ''}`,
                 STATIC_HERMES_CACHE_DIR: cache,
                 STATIC_HERMES_HOST_BUILD_DIR: path.join(root, 'build-host'),
-                STATIC_HERMES_WASI_BUILD_DIR: path.join(root, 'build-wasip2'),
+                STATIC_HERMES_WASI_BUILD_DIR: path.join(root, 'build-wasip3'),
                 STATIC_HERMES_WASI_SDK_PATH: wasiSdk,
                 STATIC_HERMES_FAKE_CMAKE_LOG: cmakeLog,
                 ...overrides,

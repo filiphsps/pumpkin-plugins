@@ -19,7 +19,7 @@ the kit's `handleTask` from your entry point so the plugin kit can dispatch the 
 If the plugin registers commands with `registerCommands`, export `handleCommand` the same way:
 
 ```ts
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { info } from './info.ts';
 

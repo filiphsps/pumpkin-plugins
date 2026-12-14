@@ -1,7 +1,7 @@
-import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import * as scheduler from 'pumpkin:plugin/scheduler@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import * as scheduler from 'pumpkin:plugin/scheduler@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { HandlerRegistry } from './handlers.ts';
 import type { Logger } from './logger.ts';
 

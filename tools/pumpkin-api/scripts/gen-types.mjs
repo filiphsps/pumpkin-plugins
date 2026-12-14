@@ -1,10 +1,9 @@
-import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Command } from 'commander';
-import { ensurePumpkinWit } from '../src/wit.mjs';
+import { ensurePumpkinWit, generateGuestTypes } from '../src/wit.mjs';
 
 const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const workspaceRoot = path.resolve(apiRoot, '../..');
@@ -22,11 +21,7 @@ export function generateTypes(args = process.argv) {
     const jco = resolveJcoCli(path.join(apiRoot, 'package.json'));
     const outputDirectory = path.resolve(outputDirectoryArgument);
 
-    execFileSync(
-        process.execPath,
-        [jco, 'guest-types', witDir, '-n', 'plugin', '-o', outputDirectory, '--name', 'index', '--quiet'],
-        { cwd: apiRoot, stdio: 'inherit' },
-    );
+    generateGuestTypes(witDir, outputDirectory, jco);
 }
 
 function resolveJcoCli(packageJsonPath) {

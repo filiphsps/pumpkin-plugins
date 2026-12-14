@@ -57,10 +57,7 @@
                                 v-for="item in section.items"
                                 :key="item.link ?? item.text"
                                 class="site-mobile-nav__link"
-                                :class="[
-                                `site-mobile-nav__link--${item.type ?? 'link'}`,
-                                { 'has-icon': item.icon }
-                            ]"
+                                :class="[`site-mobile-nav__link--${item.type ?? 'link'}`, { 'has-icon': item.icon }]"
                                 :href="withBase(item.link ?? '/')"
                             >
                                 <img

@@ -59,7 +59,7 @@
         "@pumpkin-plugins/docs": "workspace:*",
         "@pumpkin-plugins/pumpkin-api": "catalog:",
         "fflate": "catalog:",
-        "remove-markdown": "0.7.0"
+        "remove-markdown": "0.8.3"
     },
     "devDependencies": {
         "@pumpkin-plugins/build": "workspace:*",

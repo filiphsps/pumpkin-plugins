@@ -1,4 +1,4 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import { describe, expect, it } from 'vitest';
 import { commandHandlers } from './handlers.ts';
 

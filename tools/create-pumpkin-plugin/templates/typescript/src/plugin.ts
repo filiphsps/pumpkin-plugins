@@ -1,5 +1,5 @@
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
 
 class StarterPlugin extends Plugin {
     metadata(): PluginMetadata {

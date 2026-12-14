@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { HostPlugin } from '../src/host-plugin.ts';
 import * as api from '../src/index.ts';
 
-vi.mock('pumpkin:plugin/scheduler@0.1.0', () => ({
+vi.mock('pumpkin:plugin/scheduler@0.2.0', () => ({
     scheduleDelayedTask: () => 0,
     scheduleRepeatingTask: () => 0,
     cancelTask: () => undefined,
@@ -64,7 +64,7 @@ describe('Pumpkin API v0.1.1 compatibility', () => {
         plugin.onUnload = onUnload;
         plugin.registerEvent(
             context as never,
-            'player-join-event',
+            'player-join',
             (_server, event) =>
                 ({
                     ...event,
@@ -74,13 +74,12 @@ describe('Pumpkin API v0.1.1 compatibility', () => {
 
         api.registerPlugin(plugin);
         api.onLoad(context as never);
-        const event = { val: { player: 'alex' } };
-        expect(api.handleEvent(eventId.value, server as never, event as never)).toEqual({
-            val: { player: 'alex', observed: true },
-        });
+        const event = { getPlayerJoin: () => ({ player: 'alex' }), setPlayerJoin: vi.fn() };
+        api.handleEvent(eventId.value, server as never, event as never);
+        expect(event.setPlayerJoin).toHaveBeenCalledWith({ player: 'alex', observed: true });
         api.onUnload(context as never);
 
-        expect(context.registerEvent).toHaveBeenCalledWith(eventId.value, 'player-join-event', 'normal', true);
+        expect(context.registerEvent).toHaveBeenCalledWith(eventId.value, 'player-join', 'normal', true);
         expect(onUnload).toHaveBeenCalledWith(context);
     });
 

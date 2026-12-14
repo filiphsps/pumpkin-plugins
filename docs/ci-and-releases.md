@@ -394,6 +394,11 @@ plugin from a metadata manifest. It then runs the
 [`verify-pumpkin-plugin` action](../actions/verify-pumpkin-plugin/README.md) against that manifest,
 pinning verification to the public key derived from the same run's signing key.
 
+Before releasing a plugin for Pumpkin 0.3.0, load its production component on the pinned server.
+Check that it targets Pumpkin API 0.2.0 and uses WASI 0.3 for system services. Static Hermes
+provides those bindings. A QuickJS plugin with declared WASI capabilities can build but fails to
+load because its runtime still requests WASI 0.2. See [runtime caveats](building.md#runtime-caveats).
+
 CI signs build artifacts on pull requests and pushes with an ephemeral, run-only key. The verified
 files go to integration tests and cannot be published; the repository release key never reaches the
 build job. The reusable release workflow confirms the tag points to the commit that produced the

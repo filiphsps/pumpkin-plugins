@@ -1,8 +1,8 @@
-import { Command } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
+import { Command } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
 import { ipcSend } from '@pumpkin-plugins/plugin-kit/ipc';
 import { handleIpcMessage as apiHandleIpcMessage, Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 import { strFromU8, strToU8 } from 'fflate';
@@ -45,7 +45,7 @@ class PieSessionFixture extends Plugin {
 
     override onUnload(ctx: Context): void {
         this.stopVerification();
-        session?.stop();
+        session?.stop({ unregister: false });
         session = undefined;
         super.onUnload(ctx);
     }
@@ -67,13 +67,6 @@ class PieSessionFixture extends Plugin {
                 logging.log('error', `${fixtureName}: PumpkinPIE is unavailable`);
                 return;
             }
-            const batch = current.client.resolveBatch([
-                { text: 'left=%piesession_echo%', viewer: 'Casey' },
-                { text: 'right=%piesession_echo%', viewer: 'Morgan' },
-                { text: '%piesession_decline%', viewer: 'Casey' },
-                { text: '%missing_piesession_value%', viewer: 'Casey' },
-            ]);
-            const argument = current.client.getValue('piesession_echo', 'ArgViewer', 'argument-value');
             const forged = current.router.handle(
                 'UntrustedPlugin',
                 strToU8(
@@ -87,7 +80,7 @@ class PieSessionFixture extends Plugin {
                 ),
             );
             const senderRejected = JSON.parse(strFromU8(forged)).ok === false;
-            logging.log('info', `${fixtureName}: ${JSON.stringify({ batch, argument, senderRejected })}`);
+            logging.log('info', `${fixtureName}: ready ${JSON.stringify({ senderRejected })}`);
         } catch (error) {
             logging.log('error', `${fixtureName}: provider verification failed: ${String(error)}`);
         }

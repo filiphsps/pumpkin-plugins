@@ -4,8 +4,8 @@
 tool. It compiles bundled JavaScript to Hermes bytecode by default, embeds the bytecode in a
 WebAssembly component, and links Hermes, the JSI shim, and generated Pumpkin/WASI bindings. Direct
 component builds can compile a TypeScript bundle with `--parse-ts`; Hermes marks that parser partial
-and unstable. Pumpkin runs the component through its WASI runtime. QuickJS remains available as an
-alternative engine.
+and unstable. Pumpkin 0.3.0 runs these components through its WASI 0.3 runtime. QuickJS is available
+for plugins without WASI capabilities. See [runtime caveats](../../../docs/building.md#quickjs-runtime).
 
 For capability imports, host permissions, and WASI resource lifetimes, see the [WASI guide](wasi.md).
 Runtime maintainers changing capability bundles or native adapters should use the
@@ -30,6 +30,6 @@ callback details.
 <!-- docs:begin custom-goal-host-limit -->
 <!-- Generated from tools/test-harness/src/pumpkin-version.ts. Run `pnpm readme`. -->
 
-The pinned Pumpkin host `0.2.0+26.3-26.51` does not start custom WASM AI goals: its eligibility methods return
-`false`, so gameplay does not invoke those callbacks. See the [host implementation](https://github.com/Pumpkin-MC/Pumpkin/blob/0.2.0%2B26.3-26.51/crates/pumpkin/src/plugin/loader/wasm/wasm_host/wit/v0_1/mob.rs).
+The pinned Pumpkin host `0.3.0+26.4-26.70` does not start custom WASM AI goals: its eligibility methods return
+`false`, so gameplay does not invoke those callbacks. See the [host implementation](https://github.com/Pumpkin-MC/Pumpkin/blob/0.3.0%2B26.4-26.70/crates/pumpkin-wasm-host/src/mob.rs).
 <!-- docs:end custom-goal-host-limit -->

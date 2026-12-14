@@ -1,8 +1,8 @@
-import type { GameRuleValue } from 'pumpkin:plugin/game-rules@0.1.0';
-import type { JavaPlayer, Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import type { Uuid } from 'pumpkin:plugin/uuid@0.1.0';
-import type { World } from 'pumpkin:plugin/world@0.1.0';
+import type { GameRuleValue } from 'pumpkin:plugin/game-rules@0.2.0';
+import type { JavaPlayer, Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import type { Uuid } from 'pumpkin:plugin/uuid@0.2.0';
+import type { World } from 'pumpkin:plugin/world@0.2.0';
 
 /** One custom payload the plugin sent. */
 export interface SentPayload {

@@ -1,4 +1,4 @@
-/** The WASI version plugins import. The server's runtime provides it; it must not be newer than the server's. */
+/** The guest-facing WASI version. Static Hermes adapts these declarations to the host's WASI 0.3 imports. */
 export const WASI_VERSION = '0.2.3';
 
 /**

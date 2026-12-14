@@ -1,6 +1,6 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Entity } from 'pumpkin:plugin/world@0.1.0';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Entity } from 'pumpkin:plugin/world@0.2.0';
 import type { BlockPosition } from '../lights/client-light.ts';
 import type { VisibleEntityLight } from '../lights/entity-lights.ts';
 import type { HeldItemLightLevels } from '../lights/held-items.ts';

@@ -1,16 +1,3 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type {
-    PlayerChangedWorldEventData,
-    PlayerCommandSendEventData,
-    PlayerJoinEventData,
-    PlayerLeaveEventData,
-    ServerCommandEventData,
-} from 'pumpkin:plugin/event@0.1.0';
-import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.1.0';
-import { ItemStack } from 'pumpkin:plugin/item-stack@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import * as uuid from 'pumpkin:plugin/uuid@0.1.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
@@ -19,6 +6,19 @@ import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
 import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type {
+    PlayerChangedWorldEvent,
+    PlayerCommandPreprocessEvent,
+    PlayerJoinEvent,
+    PlayerLeaveEvent,
+    ServerCommandEvent,
+} from 'pumpkin:plugin/event@0.2.0';
+import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.2.0';
+import { ItemStack } from 'pumpkin:plugin/item-stack@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
 import {
     commandHandlers,
     onlinePlayerNameSuggestions,
@@ -75,29 +75,32 @@ class Waypoints extends PluginBase {
         this.hud = hud;
         this.placeholders = new WaypointPlaceholderService(server, catalog, {
             now: monotonicMs,
-            onTransition: (state) => log.info(`PumpkinPIE provider is ${ansi.named.value(state.kind)}`),
+            onTransition: (state) => {
+                // Stopping the session also fires a transition, after the host logger is gone.
+                if (this.placeholders) log.info(`PumpkinPIE provider is ${ansi.named.value(state.kind)}`);
+            },
             onFailure: (identifier, reason) =>
                 log.warn(`waypoint placeholder ${ansi.named.identifier(identifier)} declined (${reason})`),
         });
         // Pumpkin disables scheduled plugin tasks before shutting down the WASM store.
         this.tickTaskId = scheduleRepeating(1, () => this.tick());
 
-        this.registerEvent(ctx, 'player-join-event', (_server, event: PlayerJoinEventData) => {
+        this.registerEvent(ctx, 'player-join', (_server, event: PlayerJoinEvent) => {
             hud.joined(event.player);
         });
-        this.registerEvent(ctx, 'player-changed-world-event', (_server, event: PlayerChangedWorldEventData) => {
+        this.registerEvent(ctx, 'player-changed-world', (_server, event: PlayerChangedWorldEvent) => {
             hud.changedWorld(event.player);
         });
-        this.registerEvent(ctx, 'player-command-send-event', (_server, event: PlayerCommandSendEventData) => {
+        this.registerEvent(ctx, 'player-command-preprocess', (_server, event: PlayerCommandPreprocessEvent) => {
             const playerKey = event.player.getName().toLowerCase();
             const itemInput = itemIconInputFromCommand(event.command);
             if (itemInput === undefined) this.pendingItemIconInputs.delete(playerKey);
             else this.pendingItemIconInputs.set(playerKey, itemInput);
         });
-        this.registerEvent(ctx, 'server-command-event', (_server, event: ServerCommandEventData) => {
+        this.registerEvent(ctx, 'server-command', (_server, event: ServerCommandEvent) => {
             this.pendingServerItemIconInput = itemIconInputFromCommand(event.command);
         });
-        this.registerEvent(ctx, 'player-leave-event', (_server, event: PlayerLeaveEventData) => {
+        this.registerEvent(ctx, 'player-leave', (_server, event: PlayerLeaveEvent) => {
             this.pendingItemIconInputs.delete(event.player.getName().toLowerCase());
             hud.left(event.player);
         });

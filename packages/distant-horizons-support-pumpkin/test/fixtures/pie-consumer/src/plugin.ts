@@ -1,9 +1,9 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
 import { ipcSend } from '@pumpkin-plugins/plugin-kit/ipc';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 import { PieClient, UnavailableError } from '@pumpkin-plugins/pumpkin-pie-api';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
 
 const FIXTURE_NAME = 'DistantHorizonsPIEFixture';
 

@@ -38,6 +38,19 @@ starts every line with the plugin's name. Format values worth scanning, such as 
 names, URLs and versions, with `ansi.named` from `@pumpkin-plugins/minecraft-colors`, as the
 [console color convention](../../../docs/code-style.md#color-in-console-logs) describes.
 
+## Plugin messages
+
+Static Hermes plugins can call `ipcSend` from `@pumpkin-plugins/plugin-kit/ipc` synchronously.
+It returns the reply bytes or throws if the recipient is unavailable or reports an error.
+Avoid synchronous requests that need the caller to handle another message before the reply
+can be produced. For example, use a separate plugin to resolve a PumpkinPIE expansion that
+calls back into its owner.
+
+In QuickJS, the API 0.2.0 host import returns a promise. Use
+`await sendIpcMessage(recipient, message)` from `pumpkin:plugin/ipc@0.2.0` directly inside an
+async exported handler. Check `answer.tag` before reading `answer.val` as bytes. The `err` case
+contains an error string instead. Return the handler's promise so Pumpkin waits for the reply.
+
 ## Data, commands, and tests
 
 When the plugin has the `fs.*.data` permission, the WASI data-folder adapter provides access to its

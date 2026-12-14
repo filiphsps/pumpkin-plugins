@@ -14,7 +14,7 @@ export const LEGACY_BUILD_COMMAND = 'pumpkin-plugin-build';
 export const BUILD_COMMAND = 'pumpkin-plugins-build';
 
 /** Range added for the API package; a test keeps it in line with the current release. */
-export const API_VERSION_RANGE = '^0.1.0';
+export const API_VERSION_RANGE = '^0.2.0';
 
 /** Range added for the builder package; a test keeps it in line with the current release. */
 export const BUILD_VERSION_RANGE = '^0.1.5';

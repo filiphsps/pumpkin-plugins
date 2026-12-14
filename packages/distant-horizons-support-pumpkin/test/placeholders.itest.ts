@@ -1,11 +1,11 @@
+import { PIE_RELEASE, resolvePieProvider } from '@pumpkin-plugins/pumpkin-pie-api/testing/provider';
+import { builtPluginPath, startPumpkin, type PumpkinInstance } from '@pumpkin-plugins/test-harness';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { PIE_RELEASE, resolvePieProvider } from '@pumpkin-plugins/pumpkin-pie-api/testing/provider';
-import { builtPluginPath, type PumpkinInstance, startPumpkin } from '@pumpkin-plugins/test-harness';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { info } from '../src/info.ts';
 import { dhsPlaceholderDefinitions } from '../src/placeholders/definitions.ts';
@@ -52,6 +52,7 @@ describe('Distant Horizons PumpkinPIE integration', () => {
 
     afterAll(async () => {
         await providerServer?.stop();
+        expect(providerServer?.lines).not.toContainEqual(expect.stringContaining('failed to unload cleanly'));
         await unavailableServer?.stop();
         if (providerServer) expect(providerServer.errors()).toEqual([]);
         if (unavailableServer) expect(unavailableServer.errors()).toEqual([]);

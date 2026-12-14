@@ -28,9 +28,10 @@ list WASI capabilities and choose an engine there:
 "pumpkinPlugin": { "entry": "src/plugin.ts", "output": "build/my-plugin.wasm", "wasi": [] }
 ```
 
-The engine defaults to `static-hermes`, which current plugin packages use. Set `"engine": "quickjs"`
-to choose QuickJS. Both engines are supported, but they have different runtime limits; see [Runtime
-caveats](#runtime-caveats) before choosing one. The [Static Hermes Runtime guide](../tools/static-hermes-runtime/README.md)
+All current plugins use the default `static-hermes` engine. Keep this default for plugins with WASI
+capabilities on Pumpkin 0.3.0. For a plugin with an empty `wasi` list, you can choose
+`"engine": "quickjs"` after checking the [runtime caveats](#runtime-caveats).
+The [Static Hermes Runtime guide](../tools/static-hermes-runtime/README.md)
 covers its toolchain and how it generates API adapters. Development, integration, and release
 builds all use the engine you select.
 
@@ -172,11 +173,16 @@ can't show the prompt and denies the permissions, so restart the server to answe
 
 ### QuickJS runtime
 
-QuickJS plugins run inside the server's WebAssembly runtime, which has a few limits to account for:
+On Pumpkin 0.3.0, use QuickJS only for plugins with no WASI capabilities. The builder wraps the
+API 0.2.0 asynchronous exports and stubs the runtime's unused system imports. When capabilities
+are declared, the pinned QuickJS runtime still imports WASI 0.2, which Pumpkin 0.3.0 cannot load.
+Use Static Hermes for plugins that need files, HTTP, clocks or sockets.
 
+- In QuickJS, await asynchronous host calls such as `sendIpcMessage` inside an async export.
+  The generated declarations describe the synchronous Static Hermes facade. Code that processes
+  the IPC result immediately, including synchronous IPC helpers, needs Static Hermes.
 - There is no global `TextEncoder`, `TextDecoder`, or `fetch`. Use `fflate`'s `strToU8` and
-  `strFromU8` for text encoding. If your plugin needs HTTP, import `wasi:http` by declaring the
-  `http` capability; the update-check tool is one example.
+  `strFromU8` for text encoding.
 - WIT `u64` and `s64` values are JavaScript `bigint` in both directions. Keep the generated
   `bigint` types, and convert to `number` only when the value is within JavaScript's safe integer
   range.
@@ -187,11 +193,11 @@ QuickJS plugins run inside the server's WebAssembly runtime, which has a few lim
 
 ### Static Hermes
 
-Static Hermes plugins use the WASI 2 C API path in `tools/static-hermes-runtime`. The build generates
-a native adapter for each Pumpkin API operation the plugin uses, or for every operation when build
-analysis can't tell which ones it uses. If an operation has a WIT input or result type the generator
-can't convert, the build fails and names that operation, so a component that builds can call every
-operation it includes.
+Static Hermes plugins use the WASI 0.3 C API path in `tools/static-hermes-runtime`. The build generates
+a native adapter for each selected Pumpkin API operation. When the build cannot determine which
+operations a plugin uses, it retains all supported Pumpkin API operations. The C bindings use
+`wit-bindgen c --sync all` so plugins can call asynchronous Pumpkin host functions synchronously.
+The component still targets the upstream API 0.2.0 WIT world.
 
 The runtime reads the WIT directory that `@pumpkin-plugins/build` prepares from the WASI files
 pinned in its `wasi-wit.lock.json`. The WASI version itself belongs to
@@ -200,8 +206,13 @@ operation in an imported WASI interface, including operations your plugin doesn'
 native adapters for operations selected by build analysis. The imported WASI operations cover
 filesystem, HTTP, streams, clocks, TCP, UDP, and sockets. Selecting a feature-gated operation also
 enables its WIT feature. Event converters keep complete payload fields for statically registered
-event types; dynamic or unresolved registrations retain every event case and payload field. WASI 3
-support is deferred.
+event types. Dynamic registrations retain accessors for all events.
+
+The JavaScript API uses WASI 0.2.3 declarations. Static Hermes links WASI 0.3 system imports for
+Pumpkin 0.3.0. Its native adapters cover the filesystem operations used by plugin-kit, IPv4 TCP and
+UDP, the monotonic clock, and outgoing HTTP GET requests with polling. The HTTP adapter uses native
+WASI 0.3 futures and streams. The two GameTest methods returning WIT futures (`idle` and `until`)
+and custom GameTest callback registration are outside the JavaScript adapter's supported operations.
 
 Resources and promises behave differently from QuickJS, so keep these rules in mind when you write a
 plugin for Static Hermes:
@@ -210,9 +221,10 @@ plugin for Static Hermes:
   components and streams. Call `drop()` on a resource you own once you're done with it, including on
   error paths.
 - Resources passed into a callback belong to that callback. The load context is dropped when
-  `onLoad` returns, the server, command sender and arguments when their handler returns, and an
-  event's resources go back to Pumpkin with the returned event. Using one later throws `Cannot use a
-  disposed or transferred resource`, so keep the values you need rather than the resource.
+  `onLoad` returns, and the server, command sender and arguments when their handler returns. The
+  SDK writes the payload back to a borrowed event for blocking handlers and releases any remaining
+  payload handles after each callback. Using a released handle throws `Cannot use a disposed or
+  transferred resource`. Copy any values needed after the callback.
 - Promise jobs run only before the callback that queued them returns. There's no event loop between
   callbacks, so code after an `await` that waits for a later tick, task or event never runs. Use the
   scheduler for work that has to happen later.

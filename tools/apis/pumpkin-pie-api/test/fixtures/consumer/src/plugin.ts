@@ -1,20 +1,40 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
-import { ipcSend } from '@pumpkin-plugins/plugin-kit/ipc';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import { type IpcMessage, type PluginId, sendIpcMessage } from 'pumpkin:plugin/ipc@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
+import { scheduleDelayedTask } from 'pumpkin:plugin/scheduler@0.2.0';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
-import { CallbackGuard, ExpansionRouter, PieClient, UnavailableError } from '../../../../src/index.ts';
+import {
+    CallbackGuard,
+    decodeResult,
+    ExpansionRouter,
+    encodeRequest,
+    PIE_PROVIDER,
+    type Request,
+    type ResultFor,
+    UnavailableError,
+} from '../../../../src/index.ts';
 
 const FIXTURE_NAME = 'PieConsumerFixture';
 const guard = new CallbackGuard();
 const router = new ExpansionRouter(guard);
-const client = new PieClient(ipcSend, { guard });
 
-/** Drives the client and router over real host IPC and logs what the provider returned. */
+async function call<R extends Request>(request: R): Promise<ResultFor<R>> {
+    guard.assertOutside();
+    const input = encodeRequest(request);
+    let bytes: Uint8Array;
+    try {
+        const answer = await sendIpcMessage(PIE_PROVIDER, input);
+        if (answer.tag === 'err') throw new Error(answer.val);
+        bytes = answer.val;
+    } catch {
+        throw new UnavailableError('PumpkinPIE transport failed');
+    }
+    return decodeResult(bytes, request);
+}
+
+/** Drives the QuickJS transport and router over real host IPC and logs what the provider returned. */
 class PieConsumerFixture extends Plugin {
-    private taskId: number | undefined;
-
     metadata(): PluginMetadata {
         return {
             name: FIXTURE_NAME,
@@ -31,42 +51,34 @@ class PieConsumerFixture extends Plugin {
         router.register('pieconsumer', {
             echo: ({ viewer, argument }) => `${viewer ?? 'server'}:${argument ?? 'none'}`,
         });
-        this.taskId = this.scheduleRepeatingTask(1, 10, () => this.verifyProvider());
-    }
-
-    override onUnload(context: Context): void {
-        this.stopVerification();
-        super.onUnload(context);
-    }
-
-    private verifyProvider(): void {
-        try {
-            const provider = client.ping();
-            const registered = client.registerExpansion({ namespace: 'pieconsumer', placeholders: ['echo'] });
-            const online = client.resolve('online=%server_online%');
-            const own = client.resolve('own=%pieconsumer_echo%');
-            const argument = client.getValue('pieconsumer_echo', undefined, 'arg');
-            logging.log(
-                'info',
-                `${FIXTURE_NAME}: ${JSON.stringify({ protocol: provider.protocol, registered, online, own, argument })}`,
-            );
-            this.stopVerification();
-        } catch (error) {
-            // The provider may load after this plugin; keep polling until it answers.
-            if (error instanceof UnavailableError) return;
-            logging.log('error', `${FIXTURE_NAME}: provider verification failed: ${String(error)}`);
-            this.stopVerification();
-        }
+        scheduleDelayedTask(1, 1n);
     }
 
     /** Routes provider callbacks into the expansion router, which checks the sender. */
     override handleIpcMessage(sender: PluginId, message: IpcMessage): IpcMessage {
         return router.handle(sender, message);
     }
+}
 
-    private stopVerification(): void {
-        if (this.taskId !== undefined) this.cancelTask(this.taskId);
-        this.taskId = undefined;
+/** Await the provider so QuickJS can answer callbacks while the request is in flight. */
+export async function handleTask(): Promise<void> {
+    try {
+        const provider = await call({ op: 'ping' });
+        const registered = await call({ op: 'register_expansion', namespace: 'pieconsumer', placeholders: ['echo'] });
+        const online = await call({ op: 'set_placeholders', text: 'online=%server_online%' });
+        const own = await call({ op: 'set_placeholders', text: 'own=%pieconsumer_echo%' });
+        const argument = await call({ op: 'get_placeholder_value', id: 'pieconsumer_echo', argument: 'arg' });
+        logging.log(
+            'info',
+            `${FIXTURE_NAME}: ${JSON.stringify({ protocol: provider.protocol, registered, online, own, argument })}`,
+        );
+    } catch (error) {
+        // The provider may load after this plugin. Only retry once the previous call has settled.
+        if (error instanceof UnavailableError) {
+            scheduleDelayedTask(1, 10n);
+            return;
+        }
+        logging.log('error', `${FIXTURE_NAME}: provider verification failed: ${String(error)}`);
     }
 }
 

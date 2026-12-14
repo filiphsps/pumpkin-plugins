@@ -18,10 +18,10 @@
     },
     "dependencies": {
         "@pumpkin-plugins/build": "^0.1.5",
-        "@pumpkin-plugins/pumpkin-api": "^0.1.0"
+        "@pumpkin-plugins/pumpkin-api": "^0.2.0"
     },
     "devDependencies": {
-        "typescript": "6.0.3"
+        "typescript": "7.0.2"
     },
     "engines": {
         "node": ">=24.21.0"

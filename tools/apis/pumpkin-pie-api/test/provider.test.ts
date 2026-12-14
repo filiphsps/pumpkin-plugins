@@ -35,7 +35,7 @@ it('refuses downloaded bytes that do not match the pinned artifact hash', async 
             },
         }),
     ).rejects.toThrow('SHA-256 mismatch');
-    expect(urls).toEqual(['https://github.com/Rennex07/PumpkinPIE/releases/download/v0.2.3/pumpkin_pie_plugin.wasm']);
+    expect(urls).toEqual(['https://github.com/Rennex07/PumpkinPIE/releases/download/v2.0.0/pumpkin_pie_plugin.wasm']);
     expect(await fs.readdir(cacheDir)).toEqual([]);
 });
 it('revalidates cached artifacts and never silently trusts corrupt bytes', async () => {

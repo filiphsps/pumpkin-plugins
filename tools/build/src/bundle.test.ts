@@ -12,8 +12,8 @@ vi.mock('node:fs', async (importOriginal) => {
     return { ...original, renameSync: vi.fn(original.renameSync) };
 });
 
-import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { bundlePlugin } from './bundle.ts';
 import { BuildError } from './errors.ts';
 import { generateTypes } from './types.ts';
@@ -108,7 +108,7 @@ describe('bundlePlugin', () => {
         }
     });
 
-    it('reports selected Static Hermes methods and events when runtime output is enabled', async () => {
+    it('reports selected Static Hermes operations without inferring WASI imports from method names', async () => {
         const { output } = buildAt();
         const onOutput = vi.fn();
         esbuild.mockImplementationOnce((buildOptions) => {
@@ -121,7 +121,7 @@ describe('bundlePlugin', () => {
         });
         vi.mocked(findUsedWitMethods).mockReturnValue({
             pumpkinMethods: ['player.player.get-position'],
-            wasiMethods: ['wasi:filesystem/types@0.2.3#read-via-stream'],
+            wasiMethods: ['wasi:http/types@0.2.3#fields.set'],
             eventTypes: ['server-tick-end-event'],
         });
 
@@ -140,7 +140,7 @@ describe('bundlePlugin', () => {
             engine: 'static-hermes',
             selections: {
                 wasiImports: [],
-                wasiMethods: ['wasi:filesystem/types@0.2.3#read-via-stream'],
+                wasiMethods: [],
                 apiMethods: ['player.player.get-position'],
                 eventTypes: ['server-tick-end-event'],
             },

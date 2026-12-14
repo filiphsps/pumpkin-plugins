@@ -1,10 +1,10 @@
-import type { PlayerDropItemEventData, PlayerJoinEventData } from 'pumpkin:plugin/event@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import * as uuid from 'pumpkin:plugin/uuid@0.1.0';
 import { cancelTask, scheduleDelayed } from '@pumpkin-plugins/plugin-kit/host';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import type { PlayerDropItemEvent, PlayerJoinEvent } from 'pumpkin:plugin/event@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
 import type { BlockPosition, ClientLightTracker } from './lights/client-light.ts';
-import { type DroppedItemLightLevels, newDroppedItemId } from './lights/dropped-items.ts';
+import { newDroppedItemId, type DroppedItemLightLevels } from './lights/dropped-items.ts';
 import type { EntityLightTracker } from './lights/entity-lights.ts';
 import type { HeldItemLightLevels } from './lights/held-items.ts';
 import type { PlayerLightPreferences } from './lights/player-preferences.ts';
@@ -27,7 +27,7 @@ export class LightSync {
     ) {}
 
     /** Sends the player's held light now, or clears it when they turned dynamic lights off. */
-    syncPlayer(player: PlayerJoinEventData['player']): void {
+    syncPlayer(player: PlayerJoinEvent['player']): void {
         const playerName = player.getName();
         if (!this.preferences.isEnabled(uuid.toString(player.getId()))) {
             this.tracker.reset(playerName, player);
@@ -40,7 +40,7 @@ export class LightSync {
     }
 
     /** Schedules a refresh only when a move takes the player into another block. */
-    syncMovedPlayer(player: PlayerJoinEventData['player'], precisePosition: [number, number, number]): void {
+    syncMovedPlayer(player: PlayerJoinEvent['player'], precisePosition: [number, number, number]): void {
         const playerName = player.getName();
         const [x, y, z] = precisePosition;
         const previous = this.playerBlockPositions.get(playerName);
@@ -94,7 +94,7 @@ export class LightSync {
     }
 
     /** Gives the item a player dropped its light level once the drop has spawned as an entity. */
-    trackPlayerDrop(event: PlayerDropItemEventData): void {
+    trackPlayerDrop(event: PlayerDropItemEvent): void {
         const level = this.lightLevels.level(event.itemName);
         if (event.cancelled || level === 0 || this.droppedItemLevels === undefined) return;
         const playerName = event.player.getName();
@@ -104,7 +104,7 @@ export class LightSync {
     }
 
     /** Toggles one player's dynamic lights and immediately clears them when disabling. */
-    togglePlayerLights(player: PlayerJoinEventData['player']): boolean {
+    togglePlayerLights(player: PlayerJoinEvent['player']): boolean {
         const enabled = this.preferences.toggle(uuid.toString(player.getId()));
         if (enabled) this.syncPlayer(player);
         else {
@@ -121,7 +121,7 @@ export class LightSync {
     }
 
     /** Restores the client blocks this plugin changed for the player. */
-    resetPlayer(player: PlayerJoinEventData['player']): void {
+    resetPlayer(player: PlayerJoinEvent['player']): void {
         this.tracker.reset(player.getName(), player);
     }
 
@@ -146,7 +146,7 @@ export class LightSync {
         this.playerWorlds.set(playerName, worldId);
     }
 
-    private syncPlayerEntities(player: PlayerJoinEventData['player']): void {
+    private syncPlayerEntities(player: PlayerJoinEvent['player']): void {
         const playerName = player.getName();
         if (!this.preferences.isEnabled(uuid.toString(player.getId()))) {
             this.entityTracker.remove(playerName, player);

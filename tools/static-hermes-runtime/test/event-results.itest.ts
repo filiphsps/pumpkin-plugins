@@ -3,13 +3,13 @@ import { expect, it } from 'vitest';
 import { buildProbePlugin, saveEvidence } from './fixtures/probe-plugin.ts';
 
 const source = /* TypeScript */ `
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 export * from '@pumpkin-plugins/pumpkin-api';
 class EventResults extends Plugin {
     metadata() { return { name: 'EventResults', version: '0.0.0', authors: [], description: '', dependencies: [], permissions: [] }; }
     onLoad(context) {
-        this.registerEvent(context, 'server-command-event', (_server, event) => {
+        this.registerEvent(context, 'server-command', (_server, event) => {
             if (event.command === 'hermes-mutate') {
                 event.cancelled = true;
                 logging.log('info', 'mutated event payload');
@@ -46,8 +46,8 @@ it('returns mutated and replacement event payloads to Pumpkin', async () => {
             saveEvidence(probe, command, [`> ${command}`, ...lines]);
             const output = lines.join('\n');
             expect(output).toContain(expectedLog);
-            if (cancelled) expect(output).not.toContain(`Unknown command: ${command}`);
-            else expect(output).toContain(`Unknown command: ${command}`);
+            expect(output.includes('Unknown or incomplete command')).toBe(!cancelled);
+            expect(output.includes(`${command}<--[HERE]`)).toBe(!cancelled);
         }
         expect(server.errors()).toEqual([]);
     } finally {

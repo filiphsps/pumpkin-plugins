@@ -151,8 +151,8 @@
                         `site-mega-nav__body--${activeMenu.text.toLowerCase()}`,
                         {
                             'has-featured': activeMenu.featured,
-                            'has-spotlight': activeMenu.featured?.type === 'spotlight'
-                        }
+                            'has-spotlight': activeMenu.featured?.type === 'spotlight',
+                        },
                     ]"
                 >
                     <a
@@ -182,9 +182,9 @@
                             class="site-mega-nav__section"
                             :class="[
                                 {
-                                    'is-long': section.items.length >= 6 && activeMenu.text !== 'Reference'
+                                    'is-long': section.items.length >= 6 && activeMenu.text !== 'Reference',
                                 },
-                                section.gridArea ? `site-mega-nav__section--${section.gridArea}` : ''
+                                section.gridArea ? `site-mega-nav__section--${section.gridArea}` : '',
                             ]"
                             :style="section.gridArea ? { gridArea: section.gridArea } : undefined"
                         >
@@ -201,10 +201,7 @@
                                     v-for="item in section.items"
                                     :key="item.link ?? item.text"
                                     class="site-mega-nav__link"
-                                    :class="[
-                                        `site-mega-nav__link--${item.type ?? 'link'}`,
-                                        { 'has-icon': item.icon }
-                                    ]"
+                                    :class="[`site-mega-nav__link--${item.type ?? 'link'}`, { 'has-icon': item.icon }]"
                                     :href="withBase(item.link ?? '/')"
                                 >
                                     <img

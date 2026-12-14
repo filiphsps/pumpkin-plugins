@@ -6,12 +6,12 @@ const state = vi.hoisted(() => ({
     lookup: vi.fn(() => ({ name: 'minecraft:stone', properties: [] as [string, string][] })),
     text: vi.fn((value: string) => ({ value, [Symbol.dispose]: vi.fn() })),
 }));
-vi.mock('pumpkin:plugin/world@0.1.0', () => ({ blockStateToInfo: state.lookup }));
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({ TextComponent: { text: state.text } }));
+vi.mock('pumpkin:plugin/world@0.2.0', () => ({ blockStateToInfo: state.lookup }));
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({ TextComponent: { text: state.text } }));
 
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { type Settings, schema } from '../config/schema.ts';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { schema, type Settings } from '../config/schema.ts';
 import { serverPeers, withPlayer } from './peers.ts';
 
 describe('Pumpkin terrain adapter', () => {

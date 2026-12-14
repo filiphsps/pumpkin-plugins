@@ -16,7 +16,7 @@ Each compatibility entry records the source package version it audits, its suppo
 
 | Source baseline | Pumpkin release | Audited API surface | Details |
 | --- | --- | --- | --- |
-| `@pumpkinmc/pumpkin-api-ts` `v0.1.1` | `0.2.0+26.3-26.51` | 18 runtime exports; 7 public TypeScript types; 44 WIT interfaces; 987 WIT types; 957 operations | [Item-level decisions](../compatibility/v0.1.1.json) |
+| `@pumpkinmc/pumpkin-api-ts` `v0.1.1` | `0.3.0+26.4-26.70` | 18 runtime exports; 7 public TypeScript types; 45 WIT interfaces; 1068 WIT types; 1914 operations | [Item-level decisions](../compatibility/v0.1.1.json) |
 <!-- docs:end compatibility-matrix -->
 
 The replacement package's npm version and WIT ABI version are separate. The compatibility matrix records the current ABI and the Pumpkin release it was audited against. Make sure the Pumpkin server you target supports that ABI.
@@ -34,7 +34,7 @@ New, changed and removed WIT declarations are marked `review-required`; tests st
 For a large existing plugin with many imports, use a [pnpm alias](https://pnpm.io/aliases) to install the new API package under the old dependency name. Existing `@pumpkinmc/pumpkin-api-ts` imports and re-exports then keep resolving without a source-wide rename. Run:
 
 ```sh
-pnpm add '@pumpkinmc/pumpkin-api-ts@npm:@pumpkin-plugins/pumpkin-api@^0.1.0' @pumpkin-plugins/build
+pnpm add '@pumpkinmc/pumpkin-api-ts@npm:@pumpkin-plugins/pumpkin-api@^0.2.0' @pumpkin-plugins/build
 ```
 
 pnpm records the alias in `package.json` like this:
@@ -42,7 +42,7 @@ pnpm records the alias in `package.json` like this:
 ```json
 {
   "dependencies": {
-    "@pumpkinmc/pumpkin-api-ts": "npm:@pumpkin-plugins/pumpkin-api@^0.1.0"
+    "@pumpkinmc/pumpkin-api-ts": "npm:@pumpkin-plugins/pumpkin-api@^0.2.0"
   }
 }
 ```
@@ -77,7 +77,9 @@ If you chose the direct package name for an existing plugin in step 1, change ev
 + export * from '@pumpkin-plugins/pumpkin-api';
 ```
 
-Keep the `export *` in the plugin entry point so the facade's host callbacks are included in the component. Keep Pumpkin WIT import specifiers aligned with the locked source and generated declarations; an upstream WIT revision can change them even when Pumpkin keeps its existing release version.
+Keep the `export *` in the plugin entry point so the facade's host callbacks are included in the component. Update every `pumpkin:plugin/…@0.1.0` import to `@0.2.0` and regenerate the declarations. For example, import `Context` from `pumpkin:plugin/context@0.2.0`.
+
+The host now lends each callback an event resource. The facade reads its typed payload and writes back any value returned by a blocking handler. For example, register `player-join` with a `PlayerJoinEvent` handler. Use the event only during that callback.
 
 ## 3. Move the Build Command Into `package.json`
 
@@ -100,7 +102,7 @@ The old [`pumpkin-plugin-build <entry-file.ts> <output-file.wasm>` command](http
 
 Keep both packages under `dependencies`, as in the [standalone plugin template](../../create-pumpkin-plugin/templates/typescript/package.json).
 
-The old builder ran only QuickJS. The new builder defaults to Static Hermes when `engine` is missing, and the codemod sets a missing `engine` to `"static-hermes"`. Set `engine: "quickjs"` to keep the old runtime. Moving to Static Hermes is a separate runtime migration: the build fails if the plugin imports a WASI interface that Static Hermes has no adapter for. Copy the WASI capabilities your plugin uses into `wasi`; keep the empty list only if it uses none. See [Building](../../../docs/building.md) for supported engines and capabilities.
+The old builder ran only QuickJS. The new builder defaults to Static Hermes when `engine` is missing, and the codemod sets a missing `engine` to `"static-hermes"`. On Pumpkin 0.3.0, keep `"quickjs"` only for plugins without WASI capabilities and await any asynchronous IPC calls. For filesystem, HTTP, clock or socket access, use `"static-hermes"` and list the capabilities your plugin needs in `wasi`. The pinned QuickJS runtime requests WASI 0.2 for those capabilities, while Pumpkin supplies WASI 0.3. See [Building](../../../docs/building.md) for supported engines and capabilities.
 
 Add the generated declaration glob to the `include` list in `tsconfig.json`, keeping any source patterns your project already has:
 
@@ -137,7 +139,7 @@ Review the resulting `.wasm` on the Pumpkin release you target. If the component
   ```ts
   import type { EventHandler, EventPayload } from '@pumpkin-plugins/pumpkin-api';
 
-  const onJoin: EventHandler<EventPayload<'player-join-event'>> = (server, event) => {
+  const onJoin: EventHandler<EventPayload<'player-join'>> = (server, event) => {
       // event has the player-join payload type.
       return undefined;
   };

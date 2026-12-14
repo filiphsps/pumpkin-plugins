@@ -1,4 +1,4 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
 import { describe, expect, it, vi } from 'vitest';
 import { HeldItemLightLevels } from '../lights/held-items.ts';
 import { nearbyItemIds, readHeldLight } from './player-lights.ts';
