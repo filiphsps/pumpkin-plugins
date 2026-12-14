@@ -5,8 +5,8 @@ configured entity types. It sends light-block changes to each player's client; i
 server world. These lights are temporary and may disappear when the client reloads the area. The
 light from a held item is shown only to the player holding it; other players don't see it.
 
-The plugin supports Java Edition only. Pumpkin sends client-only block changes only to Java clients,
-so Bedrock players get no light.
+Pumpkin sends client-only block changes to Java and Bedrock players. How these lights appear on
+Bedrock clients still needs in-game verification.
 
 Install `dynamic-lights-pumpkin.wasm` in the Pumpkin server's `plugins/` directory and restart. On
 first load, grant the plugin data-folder permissions in the server console. Players can run
@@ -24,8 +24,8 @@ Entity lighting is enabled by default and also covers dropped items. Every 10 ti
 checks configured entity types within 15 blocks of each player along each axis, then sends changes
 when a light moves, changes level, or leaves range. You can change the refresh interval in the
 configuration; longer intervals mean less frequent checks and less smooth movement. Dropped items use
-the matching held-item level when the plugin sees them spawn or can identify a player's drop. It
-skips ambiguous drops and items already on the ground when the plugin starts.
+the held-item level of their current stack. Each refresh also finds items dropped together or
+left on the ground before a restart.
 
 ## Updates and recovery
 

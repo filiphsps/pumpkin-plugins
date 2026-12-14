@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { builtPluginPath, type PumpkinInstance, startPumpkin } from '@pumpkin-plugins/test-harness';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { info } from '../src/info.ts';
@@ -18,6 +19,12 @@ describe(info.name, () => {
     it('loads on a real server', async () => {
         await server.waitForLog(new RegExp(`Loaded ${info.name}`));
         expect(server.errors()).toEqual([]);
+    });
+
+    it('keeps the player block updates used through LightClient in the built component', () => {
+        const component = readFileSync(builtPluginPath(process.cwd()));
+        expect(component.includes('[method]player.send-block-change')).toBe(true);
+        expect(component.includes('[method]player.reset-block-change')).toBe(true);
     });
 
     it('routes its command handler without stopping the plugin store', async () => {

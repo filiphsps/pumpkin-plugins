@@ -1,3 +1,5 @@
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+
 /** A whole-block coordinate for a temporary client light. */
 export interface BlockPosition {
     x: number;
@@ -5,13 +7,8 @@ export interface BlockPosition {
     z: number;
 }
 
-/** The player operations needed to show and clear a client-only light block. */
-export interface LightClient {
-    /** Shows the actual server block again at this position. */
-    resetBlockChange(position: BlockPosition): void;
-    /** Shows a temporary block state without changing the server world. */
-    sendBlockChange(position: BlockPosition, stateId: number): void;
-}
+/** Keep the host method declarations visible to the Wasm build's WIT usage analysis. */
+export type LightClient = Pick<Player, 'resetBlockChange' | 'sendBlockChange'>;
 
 /** Finds an air cell at or just above a player's block position for a fake light. */
 export function findLightPosition(

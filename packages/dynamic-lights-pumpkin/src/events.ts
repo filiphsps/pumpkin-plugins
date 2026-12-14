@@ -1,11 +1,6 @@
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type {
-    EntityRemoveEvent,
-    ItemDespawnEvent,
-    ItemMergeEvent,
-    ItemSpawnEvent,
     PlayerChangedWorldEvent,
-    PlayerDropItemEvent,
     PlayerItemHeldEvent,
     PlayerJoinEvent,
     PlayerLeaveEvent,
@@ -16,7 +11,6 @@ import type {
 } from 'pumpkin:plugin/event@0.2.0';
 import type { PluginBase } from '@pumpkin-plugins/plugin-kit/plugin';
 import type { LightSync } from './light-sync.ts';
-import type { DroppedItemLightLevels } from './lights/dropped-items.ts';
 
 /** Refreshes a player's lights after the events that can change what they hold, where they are or their world. */
 export function registerPlayerEvents(plugin: PluginBase, ctx: Context, sync: LightSync): void {
@@ -38,6 +32,7 @@ export function registerPlayerEvents(plugin: PluginBase, ctx: Context, sync: Lig
     for (const eventType of [
         'block-place',
         'player-item-consume',
+        'player-drop-item',
         'player-bucket-empty',
         'player-bucket-fill',
         'inventory-click',
@@ -62,51 +57,5 @@ export function registerPlayerEvents(plugin: PluginBase, ctx: Context, sync: Lig
     plugin.registerEvent(ctx, 'player-respawn', (_server, event: PlayerRespawnEvent) => {
         sync.forgetPlayer(event.player.getName());
         sync.deferPlayerSync(event.player.getName());
-    });
-    // `lowest` asks to run after other plugins so `cancelled` is final. Pumpkin 0.3.0+26.4-26.70
-    // ignores priority and runs handlers in registration order, so a later plugin can still cancel.
-    plugin.registerEvent(
-        ctx,
-        'player-drop-item',
-        (_server, event: PlayerDropItemEvent) => {
-            sync.deferPlayerSync(event.player.getName());
-            sync.trackPlayerDrop(event);
-        },
-        'lowest',
-    );
-}
-
-/** Tracks dropped items for the entity refresh, with `lowest` priority as for the drop event. */
-export function registerDroppedItemEvents(
-    plugin: PluginBase,
-    ctx: Context,
-    droppedItemLevels: DroppedItemLightLevels,
-): void {
-    plugin.registerEvent(
-        ctx,
-        'item-spawn',
-        (_server, event: ItemSpawnEvent) => {
-            if (!event.cancelled) droppedItemLevels.recordSpawn(event.entityId, event.itemName);
-        },
-        'lowest',
-    );
-    plugin.registerEvent(
-        ctx,
-        'item-merge',
-        (_server, event: ItemMergeEvent) => {
-            if (!event.cancelled) droppedItemLevels.merge(event.entityId, event.targetId);
-        },
-        'lowest',
-    );
-    plugin.registerEvent(
-        ctx,
-        'item-despawn',
-        (_server, event: ItemDespawnEvent) => {
-            if (!event.cancelled) droppedItemLevels.remove(event.entityId);
-        },
-        'lowest',
-    );
-    plugin.registerEvent(ctx, 'entity-remove', (_server, event: EntityRemoveEvent) => {
-        droppedItemLevels.remove(event.entityId);
     });
 }

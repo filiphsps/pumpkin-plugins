@@ -121,19 +121,20 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
         expect(env.player.resets).toEqual([]);
     });
 
-    it('lights new player drops with no configured entity types, without lighting old unknown drops', () => {
+    it('lights existing and simultaneous drops by stack, then removes lights as the stacks change', () => {
         const files = state.files;
         if (files === undefined) throw new Error('Missing files');
         files.put('config.toml', '[entities]\nenabled = true\n[sources."minecraft:torch"]\nlight_level = 14\n');
         const env = setup();
-        env.player.entities = [entity(7, 'item', 1)];
-
-        env.event('player-drop-item', { itemName: 'minecraft:torch', cancelled: false });
-        env.player.entities.push(entity(8, 'item', 2));
-        env.delayed();
+        env.player.entities = [entity(7, 'item', 1, 'minecraft:torch'), entity(8, 'item', 2, 'minecraft:dirt')];
         env.repeating();
 
-        expect(env.player.sent).toEqual([{ x: 2, y: 64, z: 0, level: 14 }]);
+        expect(env.player.sent).toEqual([{ x: 1, y: 64, z: 0, level: 14 }]);
+        env.player.entities = [entity(7, 'item', 1), entity(8, 'item', 2, 'minecraft:torch')];
+        env.repeating();
+
+        expect(env.player.resets).toEqual([{ x: 1, y: 64, z: 0 }]);
+        expect(env.player.sent.at(-1)).toEqual({ x: 2, y: 64, z: 0, level: 14 });
     });
 
     it('clears the last held light after dropping its item', () => {
@@ -204,8 +205,13 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
     });
 });
 
-function entity(id: number, type: string, x: number) {
-    return { getId: () => id, getType: () => type, getPosition: () => [x, 64, 0] };
+function entity(id: number, type: string, x: number, item?: string) {
+    return {
+        getId: () => id,
+        getType: () => type,
+        getPosition: () => [x, 64, 0],
+        getItemStack: () => (item === undefined ? null : { getRegistryKey: () => item }),
+    };
 }
 
 function setup(options: { item?: string } = {}) {
@@ -232,6 +238,7 @@ function setup(options: { item?: string } = {}) {
         resetBlockChange: (position: { x: number; y: number; z: number }) => player.resets.push({ ...position }),
     };
     const server = {
+        getPlayerCount: () => (player.online ? 1 : 0),
         getAllPlayers: () => [player],
         getAllWorlds: () => [],
         getPlayerByName: () => (player.online ? player : null),

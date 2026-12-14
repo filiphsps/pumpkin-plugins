@@ -9,11 +9,10 @@ import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { registerCommands } from './commands/register.ts';
 import { loadPluginConfig } from './config/load.ts';
-import { registerDroppedItemEvents, registerPlayerEvents } from './events.ts';
+import { registerPlayerEvents } from './events.ts';
 import { info } from './info.ts';
 import { LightSync } from './light-sync.ts';
 import { ClientLightTracker } from './lights/client-light.ts';
-import { DroppedItemLightLevels } from './lights/dropped-items.ts';
 import { EntityLightTracker } from './lights/entity-lights.ts';
 import { HeldItemLightLevels } from './lights/held-items.ts';
 import { LightJournal } from './lights/journal.ts';
@@ -68,15 +67,10 @@ class DynamicLightsPumpkin extends PluginBase {
         const entityTracker = new EntityLightTracker(tracker);
         const lightLevels = new HeldItemLightLevels(sourceLevels(config.sources));
         const entityLevels = new Map(Object.entries(sourceLevels(config.entity_sources)));
-        // Dropped items are lit by the entity refresh, so they share its setting.
-        const droppedItemLevels = config.entities.enabled
-            ? new DroppedItemLightLevels((itemName) => lightLevels.level(itemName))
-            : undefined;
-        const sync = new LightSync(preferences, tracker, entityTracker, lightLevels, entityLevels, droppedItemLevels);
+        const sync = new LightSync(preferences, tracker, entityTracker, lightLevels, entityLevels);
         this.sync = sync;
         registerCommands(ctx, this);
-        if (droppedItemLevels !== undefined) {
-            registerDroppedItemEvents(this, ctx, droppedItemLevels);
+        if (config.entities.enabled) {
             log.info(
                 `entity lights enabled for ${ansi.named.number(entityLevels.size)} type${entityLevels.size === 1 ? '' : 's'} every ${ansi.named.number(config.entities.refresh_interval_ticks)} ticks`,
             );
@@ -92,9 +86,7 @@ class DynamicLightsPumpkin extends PluginBase {
         // `/plugin load` and hot reload don't fire server-load-event, so start now if players are online.
         const server = ctx.getServer();
         try {
-            const players = server.getAllPlayers();
-            for (const player of players) disposeWasiResource(player);
-            if (players.length > 0) this.start(server, journal, sync);
+            if (server.getPlayerCount() > 0) this.start(server, journal, sync);
         } finally {
             disposeWasiResource(server);
         }
