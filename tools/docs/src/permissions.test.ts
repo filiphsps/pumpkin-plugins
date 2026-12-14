@@ -6,6 +6,7 @@ describe('isPumpkinPermission', () => {
     it('knows every listed permission and single environment variables', () => {
         for (const name of PUMPKIN_PERMISSIONS) expect(isPumpkinPermission(name)).toBe(true);
         expect(isPumpkinPermission('sys.env.PATH')).toBe(true);
+        expect(isPumpkinPermission('server.shutdown')).toBe(true);
     });
 
     it('rejects the rest', () => {

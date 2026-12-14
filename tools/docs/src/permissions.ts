@@ -1,4 +1,4 @@
-/** Every permission Pumpkin 0.2.0 knows, from `crates/pumpkin/src/plugin/permissions.rs`. */
+/** Plugin permissions defined in the pinned server’s `crates/pumpkin-core/src/plugin/permissions.rs`. */
 export const PUMPKIN_PERMISSIONS = [
     'network.dns',
     'network.tcp',
@@ -18,6 +18,7 @@ export const PUMPKIN_PERMISSIONS = [
     'sys.info.cpu',
     'sys.info.ram',
     'sys.info.os',
+    'server.shutdown',
 ] as const;
 
 /** A permission name a plugin may request: a known one, or `sys.env.<NAME>` for a single environment variable. */
