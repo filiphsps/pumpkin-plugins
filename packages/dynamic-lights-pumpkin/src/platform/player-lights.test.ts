@@ -1,7 +1,7 @@
 import type { Player } from 'pumpkin:plugin/player@0.2.0';
 import { describe, expect, it, vi } from 'vitest';
 import { HeldItemLightLevels } from '../lights/held-items.ts';
-import { nearbyItemIds, readHeldLight } from './player-lights.ts';
+import { readEntityLights, readHeldLight } from './player-lights.ts';
 
 describe('Player light resource access', () => {
     it('accepts null empty hands and resources without explicit disposal', () => {
@@ -37,17 +37,20 @@ describe('Player light resource access', () => {
     });
 
     it('releases every nearby entity when inspecting one of them fails', () => {
-        const first = {
-            getType: () => {
+        const stack = {
+            getRegistryKey: () => {
                 throw new Error('entity removed');
             },
             [Symbol.dispose]: vi.fn(),
         };
+        const first = { getType: () => 'item', getItemStack: () => stack, [Symbol.dispose]: vi.fn() };
         const second = { [Symbol.dispose]: vi.fn() };
         const self = { getNearbyEntities: () => [first, second], [Symbol.dispose]: vi.fn() };
-        const player = { asEntity: () => self } as unknown as Player;
+        const world = { [Symbol.dispose]: vi.fn() };
+        const player = { asEntity: () => self, getWorld: () => world } as unknown as Player;
 
-        expect(() => nearbyItemIds(player)).toThrow('entity removed');
-        for (const resource of [first, second, self]) expect(resource[Symbol.dispose]).toHaveBeenCalledOnce();
+        expect(() => readEntityLights(player, new Map(), new HeldItemLightLevels({}))).toThrow('entity removed');
+        for (const resource of [stack, first, second, self, world])
+            expect(resource[Symbol.dispose]).toHaveBeenCalledOnce();
     });
 });

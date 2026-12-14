@@ -36,57 +36,52 @@ export function readHeldLight(player: Player, levels: HeldItemLightLevels | unde
 }
 
 /** Reads nearby source positions, releasing acquired handles even when a host query fails. */
-export function readEntityLights(player: Player, levelFor: (entity: Entity) => number) {
+export function readEntityLights(
+    player: Player,
+    entityLevels: ReadonlyMap<string, number>,
+    itemLevels: HeldItemLightLevels,
+) {
     const world = player.getWorld();
     try {
-        const visible = withNearbyEntities(player, 15, (entities) => {
-            const lights: VisibleEntityLight[] = [];
+        const entities = nearbyEntities(player);
+        try {
+            const visible: VisibleEntityLight[] = [];
             for (const entity of entities) {
-                const level = levelFor(entity);
+                const type = entity.getType();
+                const itemLevel = type === 'item' ? readDroppedLight(entity, itemLevels) : 0;
+                const level = itemLevel || entityLevels.get(type) || 0;
                 if (level === 0) continue;
                 const position = findClientLightPosition(world, blockPosition(entity.getPosition()));
-                if (position !== undefined) lights.push({ entityId: entity.getId(), position, level });
+                if (position !== undefined) visible.push({ entityId: entity.getId(), position, level });
             }
-            return lights;
-        });
-        return { worldId: world.getId(), visible };
+            return { worldId: world.getId(), visible };
+        } finally {
+            for (const entity of entities) disposeWasiResource(entity);
+        }
     } finally {
         disposeWasiResource(world);
     }
 }
 
-/** Snapshots nearby item IDs so a later refresh can distinguish new drops from old ones. */
-export function nearbyItemIds(player: Player): number[] {
-    return withNearbyEntities(player, 2, (entities) =>
-        entities.filter((entity) => entity.getType() === 'item').map((entity) => entity.getId()),
-    );
+function nearbyEntities(player: Player): Entity[] {
+    const self = player.asEntity();
+    try {
+        return self.getNearbyEntities(15, 15, 15);
+    } finally {
+        disposeWasiResource(self);
+    }
 }
 
-/** Reads a player's current world without retaining the returned world handle. */
-export function playerWorldId(player: Player): string {
-    const world = player.getWorld();
+function readDroppedLight(entity: Entity, itemLevels: HeldItemLightLevels): number {
+    const stack = entity.getItemStack();
     try {
-        return world.getId();
+        return itemLevels.level(stack?.getRegistryKey());
     } finally {
-        disposeWasiResource(world);
+        disposeWasiResource(stack);
     }
 }
 
 /** Converts a precise entity location to its containing block. */
 export function blockPosition([x, y, z]: [number, number, number]): BlockPosition {
     return { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) };
-}
-
-function withNearbyEntities<T>(player: Player, radius: number, read: (entities: Entity[]) => T): T {
-    const self = player.asEntity();
-    try {
-        const entities = self.getNearbyEntities(radius, radius, radius);
-        try {
-            return read(entities);
-        } finally {
-            for (const entity of entities) disposeWasiResource(entity);
-        }
-    } finally {
-        disposeWasiResource(self);
-    }
 }
