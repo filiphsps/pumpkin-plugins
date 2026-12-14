@@ -10,7 +10,7 @@ describe(loadPluginConfig.name, () => {
 
         const config = loadPluginConfig(files, log);
 
-        expect(config.java.port).toBe(25565);
+        expect(config.java.port).toBeUndefined();
         expect(config.bedrock.port).toBe(19132);
         expect(files.text('config.toml')).toContain('Changes apply after `/upnp reload`');
         expect(log.of('info')).toContain(`Created ${ansi.named.name('config.toml')} with the default settings.`);
@@ -23,7 +23,7 @@ describe(loadPluginConfig.name, () => {
 
         const config = loadPluginConfig(files, log);
 
-        expect(config.java.port).toBe(25565);
+        expect(config.java.port).toBeUndefined();
         expect(files.text('config.toml')).toBe(original);
         expect(log.of('warn').join('\n')).toMatch(/has invalid values, so it was left as it is/);
     });
@@ -35,7 +35,7 @@ describe(loadPluginConfig.name, () => {
 
         const config = loadPluginConfig(files, log);
 
-        expect(config.java.port).toBe(25565);
+        expect(config.java.port).toBeUndefined();
         expect(files.text('config.toml')).toBe(original);
         expect(log.of('error')[0]).toContain('is not valid TOML');
         expect(log.of('error')[0]).toContain('file was not changed');

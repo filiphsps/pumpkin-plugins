@@ -4,6 +4,7 @@ import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
 import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
 import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
+import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { handleIpcMessage as apiHandleIpcMessage } from '@pumpkin-plugins/pumpkin-api';
 import { registerCommands } from './commands/register.ts';
 import { PortForwarder } from './forwarder.ts';
@@ -13,6 +14,15 @@ import { wasiSockets } from './platform/wasi-sockets.ts';
 
 const log = taggedLogger(`${ansi.named.name(info.name)}:`, hostLogger);
 let forwarder: PortForwarder | undefined;
+
+function serverListeners(ctx: Context) {
+    const server = ctx.getServer();
+    try {
+        return { javaPort: server.getPort(), bedrockEnabled: server.getBedrockIp() != null };
+    } finally {
+        disposeWasiResource(server);
+    }
+}
 
 /** Opens ports on the router with UPnP and NAT-PMP, for the server itself and for other plugins. */
 class UPnPumpkin extends PluginBase {
@@ -36,7 +46,7 @@ class UPnPumpkin extends PluginBase {
 
         this.dataDir = files;
         try {
-            const started = new PortForwarder(files, log, new WasiNetwork(wasiSockets));
+            const started = new PortForwarder(files, log, new WasiNetwork(wasiSockets), serverListeners(ctx));
             this.activeForwarder = started;
             started.start();
             forwarder = started;
