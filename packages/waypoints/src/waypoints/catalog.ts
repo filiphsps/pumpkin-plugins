@@ -10,13 +10,7 @@ import type { WaypointStore } from './store.ts';
 
 /** Result of a persisted catalog mutation. */
 export type WaypointMutationStatus =
-    | 'created'
-    | 'updated'
-    | 'removed'
-    | 'not-found'
-    | 'unavailable'
-    | 'conflict'
-    | 'invalid';
+    'created' | 'updated' | 'removed' | 'not-found' | 'unavailable' | 'conflict' | 'invalid';
 
 /** Waypoint fields an admin can change in place. */
 export type WaypointMetadataPatch = Partial<Pick<Waypoint, WaypointMetadataKey | 'enabled' | 'access'>>;

@@ -58,7 +58,7 @@
         "@badisi/latest-version": "catalog:",
         "@bytecodealliance/jco": "catalog:",
         "@commander-js/extra-typings": "catalog:",
-        "@di-framework/componentize-qjs": "0.4.4-di.3",
+        "@di-framework/componentize-qjs": "0.4.4-di.5",
         "@pumpkin-plugins/pumpkin-api": "catalog:",
         "@pumpkin-plugins/static-hermes-runtime": "workspace:*",
         "@pumpkin-plugins/wasi-capabilities": "catalog:",

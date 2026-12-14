@@ -1,9 +1,9 @@
-import { startPumpkin, type PumpkinInstance } from '@pumpkin-plugins/test-harness';
 import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { type PumpkinInstance, startPumpkin } from '@pumpkin-plugins/test-harness';
 import { afterAll, beforeAll, expect, inject, it } from 'vitest';
 
 const fixtureDir = fileURLToPath(new URL('./fixtures/session/', import.meta.url));

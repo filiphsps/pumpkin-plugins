@@ -1,18 +1,6 @@
 /** Primitive WIT values emitted directly in wasm-tools' resolved JSON. */
 export type WitPrimitive =
-    | 'bool'
-    | 'u8'
-    | 'u16'
-    | 'u32'
-    | 'u64'
-    | 's8'
-    | 's16'
-    | 's32'
-    | 's64'
-    | 'f32'
-    | 'f64'
-    | 'char'
-    | 'string';
+    'bool' | 'u8' | 'u16' | 'u32' | 'u64' | 's8' | 's16' | 's32' | 's64' | 'f32' | 'f64' | 'char' | 'string';
 
 /** A primitive WIT value or an index into the resolved document's type table. */
 export type WitToolsTypeReference = WitPrimitive | number;

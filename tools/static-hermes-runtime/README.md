@@ -71,7 +71,7 @@ The external-consumer CI check uses these tool versions:
 | Tool | Version |
 | --- | --- |
 | Node.js | `24.21.0` |
-| pnpm | `12.11.2` |
+| pnpm | `12.29.0` |
 | CMake | `4.5.1` |
 | Ninja | `1.13.2` |
 | Rust and Cargo | `1.100.1` |

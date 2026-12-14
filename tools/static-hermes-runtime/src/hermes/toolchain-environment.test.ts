@@ -6,13 +6,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { withHermesBuildLock } from './build.ts';
 import {
     fetchWasiSdkRelease,
+    type HermesToolchainSetupOptions,
     prepareStaticHermesBuild,
     publishWasiSdkDirectory,
     selectWasiSdkAsset,
     selectWasmToolsAsset,
     setupHermesToolchainEnvironment,
     verifyWasiSdkArchiveChecksum,
-    type HermesToolchainSetupOptions,
 } from './toolchain-environment.ts';
 import {
     configuredExecutablePath,

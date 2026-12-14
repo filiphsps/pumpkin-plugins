@@ -12,8 +12,8 @@ vi.mock('node:fs', async (importOriginal) => {
     return { ...original, renameSync: vi.fn(original.renameSync) };
 });
 
-import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
+import { build } from 'esbuild';
 import { bundlePlugin } from './bundle.ts';
 import { BuildError } from './errors.ts';
 import { generateTypes } from './types.ts';

@@ -1,11 +1,3 @@
-import { ansi } from '@pumpkin-plugins/minecraft-colors';
-import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
-import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
-import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
-import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
-import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
-import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
-import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type {
@@ -19,6 +11,14 @@ import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.2.0';
 import { ItemStack } from 'pumpkin:plugin/item-stack@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
+import { ansi } from '@pumpkin-plugins/minecraft-colors';
+import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
+import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
+import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
+import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
+import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
+import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
+import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import {
     commandHandlers,
     onlinePlayerNameSuggestions,

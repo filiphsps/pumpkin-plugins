@@ -1,12 +1,12 @@
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type { PlayerJoinEvent } from 'pumpkin:plugin/event@0.2.0';
 import {
-    Plugin,
     type AiGoal,
     type ChunkGenerator,
     type CommandHandler,
     type CommandSuggestionHandler,
     type EventHandler,
+    Plugin,
     type TaskHandler,
 } from '../src/index.ts';
 

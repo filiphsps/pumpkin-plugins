@@ -1,11 +1,3 @@
-import { ansi } from '@pumpkin-plugins/minecraft-colors';
-import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
-import { hostLogger } from '@pumpkin-plugins/plugin-kit/host';
-import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
-import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
-import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
-import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
-import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type {
     BlockBreakEvent,
@@ -16,6 +8,14 @@ import type {
     PlayerLeaveEvent,
 } from 'pumpkin:plugin/event@0.2.0';
 import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.2.0';
+import { ansi } from '@pumpkin-plugins/minecraft-colors';
+import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
+import { hostLogger } from '@pumpkin-plugins/plugin-kit/host';
+import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
+import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
+import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
+import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
+import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { commandHandlers } from './commands/handlers.ts';
 import { commands } from './commands/spec.ts';
 import { readSettings } from './config/load.ts';

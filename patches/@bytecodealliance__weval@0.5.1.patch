@@ -1,0 +1,25 @@
+diff --git a/index.js b/index.js
+index f179603f02ca9c571c58654dd26494063e953957..17a6509ff08c317384b56fe4f16e20ede2e69515 100644
+--- a/index.js
++++ b/index.js
+@@ -18,14 +18,12 @@ const TAG = "v0.5.1";
+ async function decompressArchive(buf, assetSuffix, exeDir, exeName) {
+   if (assetSuffix === "tar.xz") {
+     const tarBuf = await xz.decompress(buf);
+-    await pipeline(
+-      Readable.from(Buffer.from(tarBuf)),
+-      tar.extract({
+-        cwd: exeDir,
+-        strip: 1,
+-        filter: (filePath) => parse(filePath).base === exeName,
+-      })
+-    );
++    await tar.extract({
++      input: Buffer.from(tarBuf),
++      cwd: exeDir,
++      strip: 1,
++      filter: (filePath) => parse(filePath).base === exeName,
++    });
+   } else {
+     const entries = unzipSync(buf);
+     const match = Object.entries(entries).find(

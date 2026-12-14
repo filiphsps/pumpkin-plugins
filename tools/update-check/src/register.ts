@@ -1,6 +1,6 @@
-import type { PluginInfo } from '@pumpkin-plugins/docs';
-import { registerPlugin, type Plugin } from '@pumpkin-plugins/pumpkin-api';
 import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginInfo } from '@pumpkin-plugins/docs';
+import { type Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 import { requestMarketJsonAsync, type SchedulePoll } from './http.ts';
 import { normalizeMarkdownForConsole } from './markdown.ts';
 import { checkMarketUpdate, marketUpdateUrl } from './sources/market.ts';

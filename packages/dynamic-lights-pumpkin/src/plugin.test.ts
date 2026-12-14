@@ -1,7 +1,7 @@
-import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type { Player } from 'pumpkin:plugin/player@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface LoadedPlugin {

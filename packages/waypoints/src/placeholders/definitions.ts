@@ -73,9 +73,7 @@ export const existsPlaceholders = {
 export type WaypointField = keyof typeof waypointFields;
 /** A field lookup identifier generated for each destination-selection family. */
 export type FieldPlaceholderName =
-    | `closest_${WaypointField}`
-    | `nearest_${WaypointField}`
-    | `waypoint_${WaypointField}`;
+    `closest_${WaypointField}` | `nearest_${WaypointField}` | `waypoint_${WaypointField}`;
 /** A catalog lookup identifier. */
 export type CatalogPlaceholderName = keyof typeof catalogPlaceholders;
 /** An existence lookup identifier. */

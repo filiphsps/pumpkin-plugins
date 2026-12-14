@@ -1,9 +1,9 @@
-import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 import { Command } from 'pumpkin:plugin/command@0.2.0';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import * as logging from 'pumpkin:plugin/logging@0.2.0';
 import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 import {
     API_WORKLOAD,
     measureSyntheticWorkloads,

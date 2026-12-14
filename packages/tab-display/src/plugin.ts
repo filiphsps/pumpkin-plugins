@@ -1,4 +1,6 @@
-import { defaultValues, type ConfigStore } from '@pumpkin-plugins/config';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { type ConfigStore, defaultValues } from '@pumpkin-plugins/config';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
@@ -10,8 +12,6 @@ import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { PieSession } from '@pumpkin-plugins/pumpkin-pie-api';
 import { strFromU8, strToU8 } from 'fflate';
-import type { Context } from 'pumpkin:plugin/context@0.2.0';
-import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { commandHandlers } from './commands/handlers.ts';
 import { commands } from './commands/spec.ts';
 import { CONFIG_FILE, configSchema, loadTabDisplayConfig, type TabDisplayConfig } from './config.ts';

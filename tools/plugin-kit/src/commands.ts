@@ -1,15 +1,15 @@
+import type { Command, CommandNode } from 'pumpkin:plugin/command@0.2.0';
 import {
-    CommandFailed,
-    flattenCommands,
     type CommandArgumentSpec,
     type CommandArgumentValue,
+    CommandFailed,
     type CommandHandlers,
     type CommandLine,
     type CommandPath,
     type CommandTree,
+    flattenCommands,
     type SubcommandTree,
 } from '@pumpkin-plugins/docs';
-import type { Command, CommandNode } from 'pumpkin:plugin/command@0.2.0';
 
 /** Command resources from the pinned WIT API used while building a tree. */
 export type CommandNodeLike = Command | CommandNode;

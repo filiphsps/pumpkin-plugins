@@ -37,7 +37,7 @@ The TypeScript template uses `src/plugin.ts`. The JavaScript template uses `src/
 | --- | --- |
 | Node.js minimum (creator CLI, JavaScript starter, TypeScript starter) | `>=24.21.0` |
 | CI Node.js pin | `24.21.0` |
-| Packed-consumer package manager | `pnpm` `12.11.2` |
+| Packed-consumer package manager | `pnpm` `12.29.0` |
 | Linux x64 runner | `ubuntu-26.04` |
 | macOS arm64 runner | `macos-15` |
 | Windows x64 runner | `windows-2025` |

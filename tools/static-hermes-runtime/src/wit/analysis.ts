@@ -1,4 +1,4 @@
-import { resolvePluginApi, resolveWasiImports, selectWasiFeatures, type ResolvedWitDocument } from './resolver.ts';
+import { type ResolvedWitDocument, resolvePluginApi, resolveWasiImports, selectWasiFeatures } from './resolver.ts';
 import type {
     ResolvedWitType,
     WitApiAdapterPlan,

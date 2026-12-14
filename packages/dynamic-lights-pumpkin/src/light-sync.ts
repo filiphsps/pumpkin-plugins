@@ -1,10 +1,10 @@
-import { cancelTask, scheduleDelayed } from '@pumpkin-plugins/plugin-kit/host';
-import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { PlayerDropItemEvent, PlayerJoinEvent } from 'pumpkin:plugin/event@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
+import { cancelTask, scheduleDelayed } from '@pumpkin-plugins/plugin-kit/host';
+import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { BlockPosition, ClientLightTracker } from './lights/client-light.ts';
-import { newDroppedItemId, type DroppedItemLightLevels } from './lights/dropped-items.ts';
+import { type DroppedItemLightLevels, newDroppedItemId } from './lights/dropped-items.ts';
 import type { EntityLightTracker } from './lights/entity-lights.ts';
 import type { HeldItemLightLevels } from './lights/held-items.ts';
 import type { PlayerLightPreferences } from './lights/player-preferences.ts';

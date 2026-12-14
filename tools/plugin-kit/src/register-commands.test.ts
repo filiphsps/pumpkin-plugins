@@ -1,7 +1,7 @@
-import { CommandFailed, defineCommands, errorLine } from '@pumpkin-plugins/docs';
 import type { CommandSender, CommandSuggestions, SuggestionRequest } from 'pumpkin:plugin/command@0.2.0';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { CommandFailed, defineCommands, errorLine } from '@pumpkin-plugins/docs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const host = vi.hoisted(() => ({

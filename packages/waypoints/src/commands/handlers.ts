@@ -1,20 +1,20 @@
-import { errorLine, type CommandHandlers, type CommandLine } from '@pumpkin-plugins/docs';
-import type { CommandSuggestionHandler } from '@pumpkin-plugins/plugin-kit/commands';
-import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { Player, Uuid } from 'pumpkin:plugin/player@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { type CommandHandlers, type CommandLine, errorLine } from '@pumpkin-plugins/docs';
+import type { CommandSuggestionHandler } from '@pumpkin-plugins/plugin-kit/commands';
+import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { PLUGIN_NAME } from '../name.ts';
 import { canAccessWaypoint } from '../waypoints/access.ts';
 import type { MutationResult, WaypointCatalog, WaypointMetadataPatch } from '../waypoints/catalog.ts';
 import {
+    type AccessGrant,
     grantKey,
     normalizeColor,
     WAYPOINT_METADATA_DEFAULTS,
-    waypointNameKey,
-    type AccessGrant,
     type Waypoint,
     type WaypointMetadataKey,
+    waypointNameKey,
 } from '../waypoints/model.ts';
 import { ADMIN_PERMISSION, type commands } from './spec.ts';
 

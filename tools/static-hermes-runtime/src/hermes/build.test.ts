@@ -13,7 +13,7 @@ import {
     saveHermesBuildCache,
     withHermesBuildLock,
 } from './build.ts';
-import { hermesFileSystem, type HermesFileSystem, type HermesProcessRunner } from './system.ts';
+import { type HermesFileSystem, type HermesProcessRunner, hermesFileSystem } from './system.ts';
 
 const directories: string[] = [];
 

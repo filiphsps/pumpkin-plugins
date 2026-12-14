@@ -1,9 +1,9 @@
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { PlayerJoinEvent, PlayerLeaveEvent } from 'pumpkin:plugin/event@0.2.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { hostLogger } from '@pumpkin-plugins/plugin-kit/host';
 import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
 import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
-import type { Context } from 'pumpkin:plugin/context@0.2.0';
-import type { PlayerJoinEvent, PlayerLeaveEvent } from 'pumpkin:plugin/event@0.2.0';
 import { info } from './info.ts';
 import { PlayerSync } from './platform/player-sync.ts';
 

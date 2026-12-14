@@ -1,15 +1,7 @@
 import {
-    CommandFailed,
-    commandPermissionInfos,
-    type CommandArgumentSpec,
-    type CommandArgumentValue,
-    type CommandHandlers,
-    type CommandTree,
-} from '@pumpkin-plugins/docs';
-import {
+    type Arg,
     Command,
     CommandNode,
-    type Arg,
     type CommandSender,
     type CommandSuggestions,
     type ConsumedArgs,
@@ -20,6 +12,14 @@ import type { PermissionDefault } from 'pumpkin:plugin/permission@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { TextComponent } from 'pumpkin:plugin/text@0.2.0';
 import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
+import {
+    type CommandArgumentSpec,
+    type CommandArgumentValue,
+    CommandFailed,
+    type CommandHandlers,
+    type CommandTree,
+    commandPermissionInfos,
+} from '@pumpkin-plugins/docs';
 import { buildCommands, type CommandHost, type CommandSuggestionHandler } from './commands.ts';
 import { onCommand } from './host.ts';
 import { disposeWasiResource } from './wasi-resource.ts';

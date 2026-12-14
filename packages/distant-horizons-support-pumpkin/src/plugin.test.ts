@@ -1,6 +1,6 @@
-import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHANNEL, encodeSection, packet } from './protocol/messages.ts';
 

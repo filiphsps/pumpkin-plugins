@@ -46,10 +46,7 @@ export interface NetworkInfo {
 
 /** A message to UPnPumpkin. */
 export type Request =
-    | ({ op: 'ensure' } & PortRequest)
-    | { op: 'status'; key: string }
-    | { op: 'release'; key: string }
-    | { op: 'info' };
+    ({ op: 'ensure' } & PortRequest) | { op: 'status'; key: string } | { op: 'release'; key: string } | { op: 'info' };
 
 /** UPnPumpkin's answer. */
 export type Reply = { ok: true; status?: PortStatus; info?: NetworkInfo } | { ok: false; error: string };

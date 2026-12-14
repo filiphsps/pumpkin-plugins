@@ -1,5 +1,5 @@
-import { defaultValues } from '@pumpkin-plugins/config';
 import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import { defaultValues } from '@pumpkin-plugins/config';
 import { describe, expect, it, vi } from 'vitest';
 import { schema } from '../config/schema.ts';
 import { withPlayer } from './peers.ts';

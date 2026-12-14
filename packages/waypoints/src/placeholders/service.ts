@@ -1,12 +1,12 @@
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { ipcSend } from '@pumpkin-plugins/plugin-kit/ipc';
 import {
+    type ExpansionHandler,
     LIMITS,
     PieSession,
-    type ExpansionHandler,
     type SendMessage,
     type SessionState,
 } from '@pumpkin-plugins/pumpkin-pie-api';
-import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { waypointPlaceholderNames } from './definitions.ts';
 import { withWaypointViewer } from './pumpkin-context.ts';
 import type { PlaceholderFailure, WaypointCatalogReader } from './resolver.ts';

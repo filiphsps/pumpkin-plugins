@@ -1,5 +1,5 @@
 import { resolvePieProvider } from '@pumpkin-plugins/pumpkin-pie-api/testing/provider';
-import { builtPluginPath, startPumpkin, type PumpkinInstance } from '@pumpkin-plugins/test-harness';
+import { builtPluginPath, type PumpkinInstance, startPumpkin } from '@pumpkin-plugins/test-harness';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 describe('TabDisplay PumpkinPIE integration', () => {

@@ -1,6 +1,6 @@
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
 import { FakeClock, FakeTransport } from '@pumpkin-plugins/pumpkin-pie-api/testing';
-import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@pumpkin-plugins/plugin-kit/ipc', () => ({ ipcSend: vi.fn() }));

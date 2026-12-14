@@ -1,5 +1,5 @@
-import { errorLine, type CommandHandlers } from '@pumpkin-plugins/docs';
 import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
+import { type CommandHandlers, errorLine } from '@pumpkin-plugins/docs';
 import type { commands } from './spec.ts';
 
 /** Toggles dynamic lights for a player and returns whether they are enabled afterwards. */
