@@ -1,3 +1,4 @@
+import { PLUGIN_NAME } from '../name.ts';
 import type { PackEntry } from '../packs/entries.ts';
 
 const NO_PACKS =
@@ -61,6 +62,8 @@ export function exportLines(entries: readonly PackEntry[], force: boolean): stri
             `version = ${tomlString(e.version)}`,
             `size = ${e.size}`,
             `download_url = ${tomlString(e.downloadUrl)}`,
+            // Pumpkin resolves native chunk requests from its working directory, outside the WASI mount.
+            `path = ${tomlString(`plugins/data/${PLUGIN_NAME}/${e.path}`)}`,
             `has_scripts = ${e.hasScripts}`,
             `addon_pack = ${e.addonPack}`,
             `rtx_enabled = ${e.rtxEnabled}`,

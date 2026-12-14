@@ -52,10 +52,14 @@ of its `pumpkin.toml`, and a plugin can't add packs to it. BedrockAddonManager n
 1. Set the download address first (see above), so the exported URLs are ones players can reach.
 2. Run `/baddon export` on the server console. It prints a `[resource_pack.bedrock]` block with
    `enabled = true`, `force` from `packs.force`, and one `[[resource_pack.bedrock.packs]]` table per
-   listed pack, with its exact size, download URL and overrides.
+   listed pack, with its exact size, download URL, local path and overrides.
 3. In `pumpkin.toml`, replace the existing `[resource_pack.bedrock]` section, including its
    `packs = []` line, with the printed block.
 4. Restart Pumpkin. It reads `pumpkin.toml` only on start.
 
-Export again and repeat these steps whenever packs, overrides or the download address change. The
-server log says when the address changes.
+When a client requests pack chunks from Pumpkin, the server reads the file at the exported
+`path` relative to its working directory. Keep that file in place, including the copy under
+`.extracted` for a bundle. The HTTP URL remains available to clients that use it.
+
+Repeat these steps whenever packs, paths, overrides or the download address change. The server
+log says when the address changes.

@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { builtPluginPath, startPumpkin } from '@pumpkin-plugins/test-harness';
+import { zipSync } from 'fflate';
 import { parse } from 'smol-toml';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeMcpack, manifestJson, SAMPLE_UUID } from './fixtures.ts';
@@ -18,14 +19,20 @@ describe('/baddon export', () => {
     it('prints a pumpkin.toml block with exact sizes and the overrides, which Pumpkin then loads', async () => {
         const a = makeMcpack(manifestJson({ uuid: SAMPLE_UUID, modules: ['resources'], capabilities: ['raytraced'] }));
         const b = makeMcpack(manifestJson({ uuid: OTHER_UUID, version: [3, 1, 4] }));
+        const addon = zipSync({
+            'resource.mcpack': b,
+            'behavior.mcpack': makeMcpack(manifestJson({ modules: ['data'] })),
+        });
+        const aPath = 'plugins/data/BedrockAddonManager/content/a.mcpack';
+        const bPath = 'plugins/data/BedrockAddonManager/content/.extracted/b.mcaddon/b.mcpack';
         const r = await start({
             name: 'export',
             config: (port) =>
                 portConfig(
                     port,
-                    '\n[packs]\nforce = true\n\n[overrides."a.mcpack"]\norder = 1\nsub_pack_name = "hd"\ncontent_id = "id-1"\n',
+                    '\n[packs]\ndirectory = "content"\nforce = true\n\n[overrides."a.mcpack"]\norder = 1\nsub_pack_name = "hd"\ncontent_id = "id-1"\n',
                 ),
-            files: { 'packs/a.mcpack': a, 'packs/b.mcpack': b },
+            files: { 'content/a.mcpack': a, 'content/b.mcaddon': addon },
         });
         await r.server.waitForLog(/run \/baddon export on the server console/);
 
@@ -42,9 +49,16 @@ describe('/baddon export', () => {
                     enabled: true,
                     force: true,
                     packs: [
-                        { uuid: OTHER_UUID, version: '3.1.4', size: b.length, download_url: r.url('/packs/b.mcpack') },
+                        {
+                            uuid: OTHER_UUID,
+                            path: bPath,
+                            version: '3.1.4',
+                            size: b.length,
+                            download_url: r.url('/packs/b.mcpack'),
+                        },
                         {
                             uuid: SAMPLE_UUID,
+                            path: aPath,
                             size: a.length,
                             download_url: r.url('/packs/a.mcpack'),
                             rtx_enabled: true,
@@ -55,6 +69,8 @@ describe('/baddon export', () => {
                 },
             },
         });
+        expect(fs.readFileSync(path.join(r.server.dir, aPath))).toEqual(Buffer.from(a));
+        expect(fs.readFileSync(path.join(r.server.dir, bPath))).toEqual(Buffer.from(b));
         // The operator pastes the block; the plugin never edits pumpkin.toml itself.
         expect(fs.readFileSync(path.join(r.server.dir, 'pumpkin.toml'), 'utf8')).not.toContain(SAMPLE_UUID);
 
@@ -72,8 +88,8 @@ describe('/baddon export', () => {
                 bedrock: {
                     enabled: true,
                     packs: [
-                        { uuid: OTHER_UUID, content_key: '' },
-                        { uuid: SAMPLE_UUID, sub_pack_name: 'hd' },
+                        { uuid: OTHER_UUID, path: bPath, content_key: '' },
+                        { uuid: SAMPLE_UUID, path: aPath, sub_pack_name: 'hd' },
                     ],
                 },
             },
