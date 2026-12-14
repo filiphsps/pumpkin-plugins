@@ -63,7 +63,7 @@ it('persists malloc archives independently of the immutable shared Hades snapsho
     const setup = steps.find((step) => step.uses === './.github/common/setup-static-hermes');
     const bootstrapStep = steps.find((step) => step.uses === './.github/common/bootstrap');
     const hadesCheck = steps.find((step) => step.run?.includes('prepare-hermes'));
-    const caches = steps.filter((step) => step.with?.path?.includes('build-wasip2-malloc'));
+    const caches = steps.filter((step) => step.with?.path?.includes('build-wasip3-malloc'));
     assert.ok(caches.length > 0, 'malloc compilation must survive the benchmark runner');
 
     const cachesFor = (variant, save) =>

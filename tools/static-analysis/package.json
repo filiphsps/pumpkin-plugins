@@ -59,7 +59,7 @@
     },
     "dependencies": {
         "esbuild": "catalog:",
-        "typescript": "catalog:"
+        "typescript": "catalog:compiler-api"
     },
     "devDependencies": {
         "@types/node": "catalog:",

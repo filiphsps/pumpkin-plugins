@@ -32,7 +32,7 @@
                     variant === 'desktop'
                         ? `site-mega-nav__link--${item.type ?? 'link'}`
                         : `site-mobile-nav__link--${item.type ?? 'link'}`,
-                    { 'has-icon': item.icon }
+                    { 'has-icon': item.icon },
                 ]"
                 :href="withBase(item.link)"
             >
@@ -52,7 +52,11 @@
                     >
                     <span
                         v-if="item.description"
-                        :class="variant === 'desktop' ? 'site-mega-nav__link-description' : 'site-mobile-nav__link-description'"
+                        :class="
+                            variant === 'desktop'
+                                ? 'site-mega-nav__link-description'
+                                : 'site-mobile-nav__link-description'
+                        "
                     >
                         {{ item.description }}
                     </span>

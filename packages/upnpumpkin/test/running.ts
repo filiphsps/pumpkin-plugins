@@ -30,9 +30,10 @@ export function upnpServers() {
             return router;
         },
         /** Starts a server with the plugin and the given config. */
-        async start(name: string, config: string): Promise<PumpkinInstance> {
+        async start(name: string, config: string, serverConfig?: Record<string, unknown>): Promise<PumpkinInstance> {
             const server = await startPumpkin({
                 name,
+                config: serverConfig,
                 plugins: [builtPluginPath(process.cwd())],
                 files: { [`plugins/data/${PLUGIN_NAME}/config.toml`]: config },
             });

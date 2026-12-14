@@ -32,7 +32,7 @@ Preparation uses the SDK release and platform SHA-256 pins in `wasi-sdk.lock.jso
 must report the same digest before download, and the downloaded archive is checked against the local
 pin. It caches the SDK under `.cache/hermes/` by default. It checks out the source commit in
 `hermes-source.lock.json`, applies the ordered patches in `hermes-patches/`, then builds host
-`hermesc` and the full and lean WASI 2 Hermes/JSI libraries.
+`hermesc` and the full and lean WASI 0.3 Hermes/JSI libraries.
 
 The cache is reused while its source pin, patches, toolchain, and build settings match. A changed
 input triggers a rebuild. The WASI build directory keeps its own copy of the CMake toolchain file, so
@@ -60,7 +60,7 @@ The WASI SDK, Hermes source, and toolchain version pins follow the
 [WASI SDK release pin schema](https://raw.githubusercontent.com/filiphsps/pumpkin-plugins/master/schemas/wasi-sdk-release-pin.schema.json),
 [upstream Git pin schema](https://raw.githubusercontent.com/filiphsps/pumpkin-plugins/master/schemas/upstream-git-pin.schema.json), and
 [toolchain versions schema](https://raw.githubusercontent.com/filiphsps/pumpkin-plugins/master/schemas/toolchain-versions.schema.json).
-The package also carries the WASI Preview 2 CMake toolchain adjustment required by Hermes. Optional
+The package also carries the WASI 0.3 CMake toolchain adjustment required by Hermes. Optional
 paths and build settings are listed under [Build flags](#build-flags).
 
 The external-consumer CI check uses these tool versions:
@@ -71,12 +71,12 @@ The external-consumer CI check uses these tool versions:
 | Tool | Version |
 | --- | --- |
 | Node.js | `24.21.0` |
-| pnpm | `12.11.2` |
-| CMake | `4.4.4` |
+| pnpm | `12.29.0` |
+| CMake | `4.5.1` |
 | Ninja | `1.13.2` |
-| Rust and Cargo | `1.99.0` |
-| wit-bindgen | `0.62.0` |
-| wasm-tools | `1.261.0` |
+| Rust and Cargo | `1.100.1` |
+| wit-bindgen | `0.64.1` |
+| wasm-tools | `1.264.0` |
 | WASI SDK | `34` |
 | Windows x64 MSVC toolset | `14.44` |
 <!-- docs:end external-consumer-toolchain -->
@@ -108,7 +108,8 @@ stdout is suppressed, while command failures retain stderr diagnostics.
 ## Engine and runtime profiles
 
 Omitting `engine` selects Static Hermes. Set `"engine": "quickjs"` in the package's
-`pumpkinPlugin` configuration to select QuickJS.
+`pumpkinPlugin` configuration to select QuickJS. On Pumpkin 0.3.0, use QuickJS only for
+plugins without declared WASI capabilities. See [runtime caveats](../../docs/building.md#quickjs-runtime).
 
 ```json
 "pumpkinPlugin": {
@@ -160,7 +161,7 @@ compilation, and WASI C/C++ compilation and linking.
 | `STATIC_HERMES_CACHE_DIR` | Cache root override. By default, Static Hermes uses `.cache/hermes/` under the nearest pnpm workspace containing the consumer project directory, or under that directory for standalone projects. |
 | `STATIC_HERMES_SOURCE_DIR` | Hermes checkout; defaults to `source/` under the cache root. |
 | `STATIC_HERMES_HOST_BUILD_DIR` | Host build directory; defaults to `build-host/` under the cache root. |
-| `STATIC_HERMES_WASI_BUILD_DIR` | Hades WASI build directory; defaults to `build-wasip2/` under the cache root. The malloc build uses a sibling directory with the `-malloc` suffix. |
+| `STATIC_HERMES_WASI_BUILD_DIR` | Hades WASI build directory; defaults to `build-wasip3/` under the cache root. The malloc build uses a sibling directory with the `-malloc` suffix. |
 | `WIT_BINDGEN` | Optional `wit-bindgen` path override. The override must report the pinned `tools.wit-bindgen` version from `toolchain-versions.json`; a mismatch fails setup. Without it, setup reuses a matching cached or `~/.cargo/bin/wit-bindgen` executable, or installs the pinned version into the shared cache. |
 | `WASM_TOOLS` | Optional `wasm-tools` path override for component builds and WIT analysis. It must report the pinned `tools.wasm-tools` version from `toolchain-versions.json`; otherwise setup reuses a valid cache or downloads and replaces an invalid cached executable. |
 

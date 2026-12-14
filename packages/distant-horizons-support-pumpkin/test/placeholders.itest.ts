@@ -52,6 +52,7 @@ describe('Distant Horizons PumpkinPIE integration', () => {
 
     afterAll(async () => {
         await providerServer?.stop();
+        expect(providerServer?.lines).not.toContainEqual(expect.stringContaining('failed to unload cleanly'));
         await unavailableServer?.stop();
         if (providerServer) expect(providerServer.errors()).toEqual([]);
         if (unavailableServer) expect(unavailableServer.errors()).toEqual([]);

@@ -69,9 +69,9 @@ it.each([
 
     expect(calls.map(({ command }) => path.basename(command))).toEqual([
         'hermesc',
-        'wasm32-wasip2-clang',
-        'wasm32-wasip2-clang++',
-        'wasm32-wasip2-clang++',
+        'wasm32-wasip3-clang',
+        'wasm32-wasip3-clang++',
+        'wasm32-wasip3-clang++',
     ]);
     expect(calls[0]?.args).toContain('-O4');
     expect(calls[0]?.args.includes('-parse-ts')).toBe(parseTypeScript);

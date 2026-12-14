@@ -1,7 +1,7 @@
-import { Command } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
+import { Command } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 
 class ApiIntegrationFixture extends Plugin {
@@ -25,7 +25,7 @@ class ApiIntegrationFixture extends Plugin {
     }
 
     onLoad(context: Context): void {
-        this.registerEvent(context, 'server-load-event', (_, event) => {
+        this.registerEvent(context, 'server-load', (_, event) => {
             this.loadEventCount += 1;
             this.lastLoadType = event.loadType;
             logging.log('info', `PumpkinApiTestFixture server-load callback loadType=${event.loadType}`);

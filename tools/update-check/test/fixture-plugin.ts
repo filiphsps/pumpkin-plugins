@@ -1,9 +1,9 @@
-import { Command, CommandNode, type CommandSender, type ConsumedArgs } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import { log } from 'pumpkin:plugin/logging@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
-import { scheduleDelayedTask } from 'pumpkin:plugin/scheduler@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import { Command, CommandNode, type CommandSender, type ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import { log } from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
+import { scheduleDelayedTask } from 'pumpkin:plugin/scheduler@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { getDirectories } from 'wasi:filesystem/preopens@0.2.3';
 import { handleCommand as apiHandleCommand, handleTask as apiHandleTask, Plugin } from '@pumpkin-plugins/pumpkin-api';
 import { strFromU8 } from 'fflate';

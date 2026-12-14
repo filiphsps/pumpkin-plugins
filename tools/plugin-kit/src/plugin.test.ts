@@ -37,9 +37,9 @@ vi.mock('./host.ts', () => ({
     scheduleDelayed: calls.scheduleDelayed,
 }));
 
-import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { registerPluginWithUpdates } from '@pumpkin-plugins/update-check';
 import { handleCommand, handleTask, PluginBase, registerPlugin } from './plugin.ts';
 

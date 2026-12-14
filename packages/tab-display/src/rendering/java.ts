@@ -1,7 +1,7 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { type RgbColor, TextComponent } from 'pumpkin:plugin/text@0.1.0';
-import * as uuid from 'pumpkin:plugin/uuid@0.1.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { type RgbColor, TextComponent } from 'pumpkin:plugin/text@0.2.0';
+import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { ApplyResult, PlayerSnapshot, RenderedLine } from '../model.ts';
 import type { TabDisplayHost } from '../service.ts';
@@ -68,6 +68,11 @@ export class JavaTabDisplayHost implements TabDisplayHost {
             this.releaseActivePlayers();
             throw error;
         }
+    }
+
+    /** Reads the current player's latency only when a fallback template requests it. */
+    ping(uuidValue: string): number | undefined {
+        return this.activePlayers.get(uuidValue)?.player.getPing();
     }
 
     /** Applies a literal styled custom tab row name on supported Java clients. */
@@ -213,12 +218,12 @@ function readPlayer(player: Player): PlayerSnapshot {
     let bedrock = undefined as ReturnType<Player['asBedrock']>;
     try {
         java = player.asJava();
-        if (java !== undefined) {
+        if (java != null) {
             const javaVersion = java.getVersion();
             return { uuid: id, name, edition: 'java', javaVersion };
         }
         bedrock = player.asBedrock();
-        return { uuid: id, name, edition: bedrock === undefined ? 'unknown' : 'bedrock' };
+        return { uuid: id, name, edition: bedrock == null ? 'unknown' : 'bedrock' };
     } finally {
         disposeWasiResource(java);
         disposeWasiResource(bedrock);

@@ -94,6 +94,10 @@ describe(ClientLightTracker.name, () => {
 });
 
 describe(clientLightStates.name, () => {
+    it('rejects an incomplete registry when Static Hermes returns null for a missing state', () => {
+        expect(clientLightStates(() => null)).toBeUndefined();
+    });
+
     it('resolves every light level from the injected block registry', () => {
         const states = clientLightStates((_blockName, properties) => Number(properties[0][1]));
 

@@ -7,6 +7,14 @@
  * This program is free software under GNU GPL version 3 or any later version.
  * Distributed WITHOUT ANY WARRANTY; see ../../LICENSE.
  */
+const WORD_RANGE = 2 ** 32;
+
+/** Preserves the 32-bit pattern of a signed or unsigned word. */
+export function unsignedWord(word: number): number {
+    // Static Hermes on WASI can clamp negative operands of `>>> 0` to zero.
+    return word < 0 ? word + WORD_RANGE : word;
+}
+
 /** Writes the big-endian integers and UTF-8 strings used by DH. */
 export class Writer {
     private data = new Uint8Array(64);
@@ -32,7 +40,7 @@ export class Writer {
     /** Appends a 32-bit integer. */
     int(value: number): this {
         this.reserve(4);
-        this.view.setUint32(this.length, value >>> 0);
+        this.view.setUint32(this.length, unsignedWord(value));
         this.length += 4;
         return this;
     }
@@ -43,7 +51,7 @@ export class Writer {
     /** Appends a nonnegative, safe 64-bit timestamp. */
     timestamp(value: number): this {
         if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid timestamp');
-        return this.words(Math.floor(value / 4294967296), value % 4294967296);
+        return this.words(Math.floor(value / WORD_RANGE), value % WORD_RANGE);
     }
     /** Appends bytes without a length prefix. */
     bytes(value: Uint8Array): this {
@@ -126,12 +134,12 @@ export class Reader {
     }
     /** Reads an exact 64-bit value as two unsigned words. */
     words(): { high: number; low: number } {
-        return { high: this.int() >>> 0, low: this.int() >>> 0 };
+        return { high: unsignedWord(this.int()), low: unsignedWord(this.int()) };
     }
     /** Reads a nonnegative timestamp that JavaScript can represent exactly. */
     timestamp(): number {
         const { high, low } = this.words();
-        const n = high * 4294967296 + low;
+        const n = high * WORD_RANGE + low;
         if (!Number.isSafeInteger(n)) throw new RangeError('Invalid timestamp');
         return n;
     }

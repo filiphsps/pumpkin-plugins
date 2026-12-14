@@ -50,8 +50,8 @@ surrounding message plain instead of adding formatting codes at the log call sit
 Keep this palette aligned with the Pumpkin server version pinned in
 [`tools/test-harness/src/pumpkin-version.ts`](../tools/test-harness/src/pumpkin-version.ts). Pumpkin
 uses cyan for plugin names, green for versions and bold yellow for permissions in its
-[plugin permission prompt](https://github.com/Pumpkin-MC/Pumpkin/blob/0.2.0%2B26.3-26.51/crates/pumpkin/src/plugin/mod.rs).
-Its [rolling log file layer](https://github.com/Pumpkin-MC/Pumpkin/blob/0.2.0%2B26.3-26.51/crates/pumpkin/src/logging.rs)
+[plugin permission prompt](https://github.com/Pumpkin-MC/Pumpkin/blob/0.3.0%2B26.4-26.70/crates/pumpkin-core/src/plugin/mod.rs).
+Its [rolling log file layer](https://github.com/Pumpkin-MC/Pumpkin/blob/0.3.0%2B26.4-26.70/crates/pumpkin-core/src/logging.rs)
 strips ANSI codes before writing saved logs. Review these sources when the pinned server changes;
 update the named roles if its palette or log handling changes.
 

@@ -115,10 +115,8 @@ export function formatWaypointField(
             const { dx, dz, horizontal } = geometry(viewer.position, waypoint.position);
             return horizontal === 0 ? '' : formatOneDecimal(roundBearing(bearing(dx, dz)));
         }
-        case 'direction': {
-            const { dx, dy, dz, horizontal } = geometry(viewer.position, waypoint.position);
-            return horizontal === 0 ? verticalDirection(dy) : compassDirection(bearing(dx, dz));
-        }
+        case 'direction':
+            return waypointGuidance(viewer.position, waypoint.position).direction;
         case 'relative_direction': {
             const { dx, dy, dz, horizontal } = geometry(viewer.position, waypoint.position);
             if (horizontal === 0) return verticalDirection(dy);
@@ -187,6 +185,13 @@ function displayNames(waypoints: readonly Waypoint[]): string {
         })
         .map(({ name }) => name)
         .join(', ');
+}
+
+/** Returns the compass or vertical direction and distance to a same-world waypoint. */
+export function waypointGuidance(from: WaypointPosition, to: WaypointPosition) {
+    const { dx, dy, dz, horizontal, distance } = geometry(from, to);
+    const direction = horizontal === 0 ? verticalDirection(dy) : compassDirection(bearing(dx, dz));
+    return { direction, distance };
 }
 
 function geometry(from: WaypointPosition, to: WaypointPosition) {

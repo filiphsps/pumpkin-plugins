@@ -1,4 +1,4 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';

@@ -1,13 +1,13 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
 import { defaultValues } from '@pumpkin-plugins/config';
 import { describe, expect, it, vi } from 'vitest';
 import { schema } from '../config/schema.ts';
 import { withPlayer } from './peers.ts';
 
-vi.mock('pumpkin:plugin/world@0.1.0', () => ({
+vi.mock('pumpkin:plugin/world@0.2.0', () => ({
     blockStateToInfo: () => ({ name: 'minecraft:stone', properties: [] }),
 }));
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({ TextComponent: { text: (value: string) => ({ value }) } }));
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({ TextComponent: { text: (value: string) => ({ value }) } }));
 
 describe('host resource compatibility', () => {
     it('serves terrain when host resources expose no Symbol.dispose method', () => {
@@ -17,13 +17,14 @@ describe('host resource compatibility', () => {
             getName: () => 'world',
             getDimension: () => 'minecraft:overworld',
             getMinY: () => -64,
+            getHeight: () => 384,
             getWorldBorder: () => ({ getCenterX: () => 0, getCenterZ: () => 0, getSize: () => 60000000 }),
             getBlockStateId: () => 1,
             getBiome: () => 'plains',
             getTopBlockY: () => 64,
             getSkyLight: () => 15,
             getBlockLight: () => 0,
-            getChunk: () => ({}),
+            isChunkLoaded: () => true,
         };
         const player = {
             asJava: () => java,

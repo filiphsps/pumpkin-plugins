@@ -64,32 +64,32 @@
         "typecheck:scripts": "tsc -p tsconfig.scripts.json"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.5.15",
-        "@commitlint/config-conventional": "21.2.3",
+        "@biomejs/biome": "2.6.11",
+        "@commitlint/config-conventional": "21.3.0",
         "@pumpkin-plugins/docs": "workspace:*",
         "@pumpkin-plugins/signing": "workspace:*",
         "@pumpkin-plugins/static-hermes-runtime": "workspace:*",
-        "@turbo/gen": "2.11.7",
+        "@turbo/gen": "2.11.14",
         "@types/node": "catalog:",
         "c8": "catalog:",
         "commander": "catalog:",
-        "commitlint": "21.2.3",
-        "eslint": "10.12.0",
-        "eslint-plugin-jsdoc": "65.1.0",
+        "commitlint": "21.3.0",
+        "eslint": "10.17.0",
+        "eslint-plugin-jsdoc": "65.8.2",
         "tsc-rs": "catalog:",
-        "turbo": "2.11.9",
+        "turbo": "2.11.14",
         "typedoc": "0.28.20",
-        "typedoc-plugin-markdown": "4.13.1",
+        "typedoc-plugin-markdown": "4.14.1",
         "typedoc-vitepress-theme": "1.1.4",
-        "typescript": "catalog:",
-        "typescript-eslint": "8.71.1",
-        "vitepress": "2.0.0-alpha.20",
+        "typescript": "catalog:compiler-api",
+        "typescript-eslint": "8.75.0",
+        "vitepress": "2.0.0-alpha.21",
         "yaml": "catalog:"
     },
     "devEngines": {
         "packageManager": {
             "name": "pnpm",
-            "version": "12.11.2"
+            "version": "12.29.0"
         }
     }
 }

@@ -1,4 +1,4 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { registerCommands as register } from '@pumpkin-plugins/plugin-kit/register-commands';
 import type { PackManager } from '../manager.ts';
 import { commandHandlers } from './handlers.ts';

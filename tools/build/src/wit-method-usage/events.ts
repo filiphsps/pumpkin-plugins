@@ -48,12 +48,12 @@ function collectRegisteredEventType({ checker, report }: Analysis, call: ts.Call
         report.incompleteEventTypes = true;
         return;
     }
-    const type = checker.getTypeAtLocation(eventType);
-    if (!type.isStringLiteral()) {
+    const names = literalKeys(checker, eventType);
+    if (!names) {
         report.incompleteEventTypes = true;
         return;
     }
-    report.addEventType(type.value);
+    for (const name of names) report.addEventType(name);
 }
 
 /**

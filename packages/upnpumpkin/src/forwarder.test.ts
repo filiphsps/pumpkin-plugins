@@ -14,12 +14,16 @@ import { statusLines } from './commands/format.ts';
 import { CONFIG_FILE } from './config/schema.ts';
 import { PortForwarder } from './forwarder.ts';
 
-function setup(config?: string, igd: FakeIgd | null = new FakeIgd()) {
+function setup(
+    config?: string,
+    igd: FakeIgd | null = new FakeIgd(),
+    listeners = { javaPort: 25565, bedrockEnabled: true },
+) {
     const files = new MemoryFiles();
     if (config) files.put(CONFIG_FILE, config);
     const log = new MemoryLogger();
     const net = new FakeNetwork(igd ? [igd] : []);
-    const forwarder = new PortForwarder(files, log, net);
+    const forwarder = new PortForwarder(files, log, net, listeners);
     /** Ticks with the clock moving until the predicate holds. */
     const settle = (until: () => boolean, limitMs = 60_000) => {
         for (const start = net.time; !until() && net.time - start < limitMs; net.time += 10) forwarder.tick();
@@ -51,6 +55,20 @@ describe('PortForwarder', () => {
             'own:bedrock-tcp',
             'own:java',
         ]);
+    });
+
+    it('follows the Java listener unless overridden and skips disabled Bedrock networking', () => {
+        const { files, forwarder, settle, keys } = setup('[java]\nport = 25565\n', new FakeIgd(), {
+            javaPort: 25580,
+            bedrockEnabled: false,
+        });
+        forwarder.start();
+        settle(() => keys().length > 0);
+        expect(keys()).toEqual(['tcp:25565']);
+        files.put(CONFIG_FILE, '[java]\nenabled = true\n');
+        forwarder.reload();
+        settle(() => keys().join() === 'tcp:25580');
+        expect(keys()).toEqual(['tcp:25580']);
     });
 
     it('leaves out a port that is turned off, and uses the configured ports', () => {

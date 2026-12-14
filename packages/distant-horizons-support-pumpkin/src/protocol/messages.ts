@@ -7,7 +7,7 @@
  * This program is free software under GNU GPL version 3 or any later version.
  * Distributed WITHOUT ANY WARRANTY; see ../../LICENSE.
  */
-import { Reader, Writer } from './bytes.ts';
+import { Reader, unsignedWord, Writer } from './bytes.ts';
 import { PROTOCOL, SECTION_DETAIL, TRANSFER_PACKET_BYTES } from './constants.ts';
 
 export * from './constants.ts';
@@ -57,8 +57,8 @@ export function encodeSection(x: number, z: number): Section {
         x,
         z,
         detail: SECTION_DETAIL,
-        high: ((packedZ << 4) | (packedX >>> 24)) >>> 0,
-        low: ((packedX << 8) | SECTION_DETAIL) >>> 0,
+        high: unsignedWord((packedZ << 4) | (packedX >>> 24)),
+        low: unsignedWord((packedX << 8) | SECTION_DETAIL),
     };
 }
 

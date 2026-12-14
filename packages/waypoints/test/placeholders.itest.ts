@@ -48,6 +48,7 @@ describe('Waypoints PumpkinPIE integration', () => {
 
     afterAll(async () => {
         await server?.stop();
+        expect(server?.lines).not.toContainEqual(expect.stringContaining('failed to unload cleanly'));
         if (server) expect(server.errors()).toEqual([]);
         if (unavailableServer) expect(unavailableServer.errors()).toEqual([]);
     });

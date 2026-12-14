@@ -1,6 +1,6 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
     nextTask: 0,
 }));
 
-vi.mock('pumpkin:plugin/uuid@0.1.0', () => ({ toString: (id: string) => id }));
+vi.mock('pumpkin:plugin/uuid@0.2.0', () => ({ toString: (id: string) => id }));
 vi.mock('@pumpkin-plugins/pumpkin-api', () => ({ handleCommand: vi.fn() }));
 vi.mock('@pumpkin-plugins/plugin-kit/plugin', () => ({
     PluginBase: class {
@@ -62,7 +62,7 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
 
     it('reads the selected item after the held-slot event has finished', () => {
         const env = setup();
-        env.event('player-item-held-event');
+        env.event('player-item-held');
         expect(env.player.sent).toEqual([]);
         env.player.item = 'minecraft:torch';
 
@@ -71,12 +71,12 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
         expect(env.player.sent).toEqual([{ x: 0, y: 64, z: 0, level: 14 }]);
     });
 
-    it.each(['block-place-event', 'player-bucket-empty-event', 'inventory-click-event'])(
+    it.each(['block-place', 'player-bucket-empty', 'inventory-click'])(
         'refreshes the held light after %s changes the inventory',
         (eventName) => {
             const env = setup();
             env.player.item = 'minecraft:torch';
-            env.event('player-join-event');
+            env.event('player-join');
             env.delayed();
             env.event(eventName);
             env.player.item = undefined;
@@ -87,7 +87,7 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
 
     it('ignores a delayed lookup that returns null after the player disconnects', () => {
         const env = setup();
-        env.event('player-item-held-event');
+        env.event('player-item-held');
         env.player.online = false;
         expect(() => env.delayed()).not.toThrow();
     });
@@ -95,11 +95,11 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
     it('reads the final position instead of a cancelled teleport destination', () => {
         const env = setup();
         env.player.item = 'minecraft:torch';
-        env.event('player-join-event');
+        env.event('player-join');
         env.delayed();
         env.player.sent.length = 0;
 
-        env.event('player-teleport-event', { toPosition: [100, 64, 100], cancelled: true });
+        env.event('player-teleport', { toPosition: [100, 64, 100], cancelled: true });
         env.delayed();
 
         expect(env.player.sent).toEqual([]);
@@ -109,40 +109,41 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
     it('resends the same coordinates after changing world without resetting old-world cells', () => {
         const env = setup();
         env.player.item = 'minecraft:torch';
-        env.event('player-join-event');
+        env.event('player-join');
         env.delayed();
         env.player.sent.length = 0;
         env.player.worldId = 'nether';
 
-        env.event('player-changed-world-event');
+        env.event('player-changed-world');
         env.delayed();
 
         expect(env.player.sent).toHaveLength(1);
         expect(env.player.resets).toEqual([]);
     });
 
-    it('lights new player drops with no configured entity types, without lighting old unknown drops', () => {
+    it('lights existing and simultaneous drops by stack, then removes lights as the stacks change', () => {
         const files = state.files;
         if (files === undefined) throw new Error('Missing files');
         files.put('config.toml', '[entities]\nenabled = true\n[sources."minecraft:torch"]\nlight_level = 14\n');
         const env = setup();
-        env.player.entities = [entity(7, 'item', 1)];
-
-        env.event('player-drop-item-event', { itemName: 'minecraft:torch', cancelled: false });
-        env.player.entities.push(entity(8, 'item', 2));
-        env.delayed();
+        env.player.entities = [entity(7, 'item', 1, 'minecraft:torch'), entity(8, 'item', 2, 'minecraft:dirt')];
         env.repeating();
 
-        expect(env.player.sent).toEqual([{ x: 2, y: 64, z: 0, level: 14 }]);
+        expect(env.player.sent).toEqual([{ x: 1, y: 64, z: 0, level: 14 }]);
+        env.player.entities = [entity(7, 'item', 1), entity(8, 'item', 2, 'minecraft:torch')];
+        env.repeating();
+
+        expect(env.player.resets).toEqual([{ x: 1, y: 64, z: 0 }]);
+        expect(env.player.sent.at(-1)).toEqual({ x: 2, y: 64, z: 0, level: 14 });
     });
 
     it('clears the last held light after dropping its item', () => {
         const env = setup();
         env.player.item = 'minecraft:torch';
-        env.event('player-join-event');
+        env.event('player-join');
         env.delayed();
 
-        env.event('player-drop-item-event', { itemName: 'minecraft:torch', cancelled: false });
+        env.event('player-drop-item', { itemName: 'minecraft:torch', cancelled: false });
         env.player.item = undefined;
         env.delayed();
 
@@ -153,9 +154,9 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
         const env = setup();
         const files = state.files;
         env.player.item = 'minecraft:torch';
-        env.event('player-join-event');
+        env.event('player-join');
         env.delayed();
-        env.event('player-item-held-event');
+        env.event('player-item-held');
 
         env.plugin.onPluginUnload(env.context);
 
@@ -182,7 +183,7 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
         env.plugin.togglePlayerLights(env.player as unknown as Player);
         env.player.name = 'Steve';
 
-        env.event('player-join-event');
+        env.event('player-join');
         env.delayed();
 
         expect(env.player.sent).toEqual([]);
@@ -196,16 +197,21 @@ describe('DynamicLightsPumpkin host lifecycle', () => {
 
     it('cancels a pending refresh when the player leaves', () => {
         const env = setup();
-        env.event('player-join-event');
-        env.event('player-leave-event');
+        env.event('player-join');
+        env.event('player-leave');
         env.delayed();
         expect(env.player.sent).toEqual([]);
         expect([...state.tasks.values()].every((task) => task.repeating)).toBe(true);
     });
 });
 
-function entity(id: number, type: string, x: number) {
-    return { getId: () => id, getType: () => type, getPosition: () => [x, 64, 0] };
+function entity(id: number, type: string, x: number, item?: string) {
+    return {
+        getId: () => id,
+        getType: () => type,
+        getPosition: () => [x, 64, 0],
+        getItemStack: () => (item === undefined ? null : { getRegistryKey: () => item }),
+    };
 }
 
 function setup(options: { item?: string } = {}) {
@@ -232,6 +238,7 @@ function setup(options: { item?: string } = {}) {
         resetBlockChange: (position: { x: number; y: number; z: number }) => player.resets.push({ ...position }),
     };
     const server = {
+        getPlayerCount: () => (player.online ? 1 : 0),
         getAllPlayers: () => [player],
         getAllWorlds: () => [],
         getPlayerByName: () => (player.online ? player : null),

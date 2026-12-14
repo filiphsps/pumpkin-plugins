@@ -17,7 +17,7 @@ export interface ComponentToolchainArtifacts {
     hermesSource: string;
     /** Hermes build directory containing WASI libraries and configuration headers. */
     hermesWasiBuild: string;
-    /** Installed WASI SDK root containing the `wasm32-wasip2` compiler. */
+    /** Installed WASI SDK root containing the `wasm32-wasip3` compiler. */
     wasiSdk: string;
 }
 
@@ -50,8 +50,8 @@ export function compileAndLinkComponent(input: ComponentCompilationInput): void 
     const bytecodeHeader = path.join(temporaryDirectory, 'plugin-bytecode.generated.h');
     const bindingsObject = path.join(temporaryDirectory, 'plugin.o');
     const shimObject = path.join(temporaryDirectory, 'runtime.o');
-    const compiler = wasiSdkCompilerPath(toolchain.wasiSdk, 'wasm32-wasip2-clang');
-    const cxx = wasiSdkCompilerPath(toolchain.wasiSdk, 'wasm32-wasip2-clang++');
+    const compiler = wasiSdkCompilerPath(toolchain.wasiSdk, 'wasm32-wasip3-clang');
+    const cxx = wasiSdkCompilerPath(toolchain.wasiSdk, 'wasm32-wasip3-clang++');
     const hermesIncludes = [
         path.join(toolchain.hermesSource, 'include'),
         path.join(toolchain.hermesSource, 'public'),
@@ -110,12 +110,32 @@ export function compileAndLinkComponent(input: ComponentCompilationInput): void 
         shimObject,
         generated.runtimeSource,
     ]);
+    const bridgeObjects: string[] = [];
+    if (generated.wasiBridge) {
+        const { http, sockets, sources } = generated.wasiBridge;
+        const files = http ? [...sources, path.join(generated.directory, 'http.c')] : sources;
+        for (const source of files) {
+            const object = path.join(temporaryDirectory, `${path.basename(source)}.o`);
+            const cpp = source.endsWith('.cpp');
+            run(cpp ? cxx : compiler, [
+                '-c',
+                ...nativeOptimization,
+                ...(cpp ? ['-fwasm-exceptions', '-mllvm', '-wasm-use-legacy-eh=false'] : []),
+                ...(http ? ['-DPUMPKIN_WASI_HTTP'] : []),
+                ...(sockets ? ['-DPUMPKIN_WASI_SOCKETS'] : []),
+                `-I${generated.directory}`,
+                '-o',
+                object,
+                source,
+            ]);
+            bridgeObjects.push(object);
+        }
+        if (http) bridgeObjects.push(path.join(generated.directory, 'http_component_type.o'));
+    }
     run(cxx, [
         ...nativeOptimization,
         '-DSTATIC_HERMES',
         '-fwasm-exceptions',
-        '-mllvm',
-        '-wasm-use-legacy-eh=false',
         '-Wl,--stack-first',
         `-Wl,-z,stack-size=${stackSizeBytes}`,
         '-mexec-model=reactor',
@@ -126,6 +146,7 @@ export function compileAndLinkComponent(input: ComponentCompilationInput): void 
         generated.componentType,
         bindingsObject,
         shimObject,
+        ...bridgeObjects,
         path.join(toolchain.hermesWasiBuild, 'jsi/libjsi.a'),
         toolchain.hermesRuntimeArchive,
         '-lsetjmp',

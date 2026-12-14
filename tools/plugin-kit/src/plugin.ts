@@ -1,7 +1,7 @@
-import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { type PluginInfo, pluginMetadata } from '@pumpkin-plugins/docs';
 import { handleCommand as apiHandleCommand, handleTask as apiHandleTask, Plugin } from '@pumpkin-plugins/pumpkin-api';
 import { registerPluginWithUpdates } from '@pumpkin-plugins/update-check';

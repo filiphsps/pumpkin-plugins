@@ -88,7 +88,7 @@ const versionedHttpImports = [
 ].join('\n');
 
 const hostRelease = encodeURIComponent(PUMPKIN_RELEASE);
-const hostImplementationUrl = `https://github.com/Pumpkin-MC/Pumpkin/blob/${hostRelease}/crates/pumpkin/src/plugin/loader/wasm/wasm_host/wit/v0_1/mob.rs`;
+const hostImplementationUrl = `https://github.com/Pumpkin-MC/Pumpkin/blob/${hostRelease}/crates/pumpkin-wasm-host/src/mob.rs`;
 const customGoalHostLimit = [
     `The pinned Pumpkin host ${code(PUMPKIN_RELEASE)} does not start custom WASM AI goals: its eligibility methods return`,
     `${code('false')}, so gameplay does not invoke those callbacks. See the [host implementation](${hostImplementationUrl}).`,

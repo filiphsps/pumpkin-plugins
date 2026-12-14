@@ -5,6 +5,7 @@ import type { ApplyResult, PlayerSnapshot, RenderedLine } from './model.ts';
 import { type TabDisplayHost, TabDisplayService, type TabPlaceholderResolver } from './service.ts';
 
 class FakeHost implements TabDisplayHost {
+    readonly ping = vi.fn((_uuid: string) => 0);
     readonly names = new Map<string, string | undefined>();
     readonly headers = new Map<string, { header: readonly RenderedLine[]; footer: readonly RenderedLine[] }>();
     entryFailuresRemaining = 0;
@@ -50,8 +51,8 @@ function baseConfig() {
 }
 
 const viewers: readonly PlayerSnapshot[] = [
-    { uuid: 'uuid-a', name: 'Alex', edition: 'java', javaVersion: 'v-26-3' },
-    { uuid: 'uuid-b', name: 'Bea', edition: 'java', javaVersion: 'v-26-3' },
+    { uuid: 'uuid-a', name: 'Alex', edition: 'java', javaVersion: 'v-26-4' },
+    { uuid: 'uuid-b', name: 'Bea', edition: 'java', javaVersion: 'v-26-4' },
 ];
 
 describe('TabDisplayService', () => {
@@ -74,12 +75,12 @@ describe('TabDisplayService', () => {
                 ['uuid-b', 'Bea'],
             ]),
         );
-        expect(service.status().javaVersions).toEqual(['v-26-3']);
+        expect(service.status().javaVersions).toEqual(['v-26-4']);
         expect(service.inspect('uuid-a')).toEqual({
             uuid: 'uuid-a',
             name: 'Alex',
             edition: 'java',
-            javaVersion: 'v-26-3',
+            javaVersion: 'v-26-4',
             placeholderIds: ['player_name'],
         });
     });
@@ -107,6 +108,43 @@ describe('TabDisplayService', () => {
         expect(resolveBatch).not.toHaveBeenCalled();
     });
 
+    it('reads ping once per viewer only on fallback refreshes that need it', () => {
+        const host = new FakeHost(viewers);
+        host.ping.mockImplementation((id) => (id === 'uuid-a' ? 0 : 47));
+        const config = baseConfig();
+        config.general.refresh_ticks = 2;
+        config.header.lines = [{ text: '%player_ping% ms' }];
+        config.entry.text = '%player_name% (%player_ping%)';
+        const resolver: TabPlaceholderResolver = { state: { kind: 'unavailable' }, resolveBatch: vi.fn() };
+        const service = new TabDisplayService({ host, resolver, now: () => 0, config });
+
+        service.tick();
+        service.tick();
+
+        expect(host.names.get('uuid-a')).toBe('Alex (0)');
+        expect(host.headers.get('uuid-b')?.header[0]?.text).toBe('47 ms');
+        expect(host.ping).toHaveBeenCalledTimes(2);
+        host.ping.mockReturnValue(70);
+        service.tick();
+        expect(host.headers.get('uuid-b')?.header[0]?.text).toBe('70 ms');
+        service.setConfig(baseConfig());
+        service.tick();
+        expect(host.ping).toHaveBeenCalledTimes(4);
+    });
+
+    it('keeps PumpkinPIE in charge of player ping when connected', () => {
+        const host = new FakeHost(viewers);
+        const config = baseConfig();
+        config.entry.text = '%player_ping%';
+        const resolver: TabPlaceholderResolver = {
+            resolveBatch: (requests) => requests.map(() => ({ text: 'provider', unresolved: [] })),
+        };
+        new TabDisplayService({ host, resolver, now: () => 0, config }).tick();
+
+        expect(host.names.get('uuid-a')).toBe('provider');
+        expect(host.ping).not.toHaveBeenCalled();
+    });
+
     it('does not call Java row setters for Bedrock players', () => {
         const host = new FakeHost([
             { uuid: 'bedrock', name: 'Bedrock', edition: 'bedrock' },
@@ -132,7 +170,7 @@ describe('TabDisplayService', () => {
 
     it('resolves entry placeholders only for Java players', () => {
         const host = new FakeHost([
-            { uuid: 'java', name: 'Java', edition: 'java', javaVersion: 'v-26-3' },
+            { uuid: 'java', name: 'Java', edition: 'java', javaVersion: 'v-26-4' },
             { uuid: 'bedrock', name: 'Bedrock', edition: 'bedrock' },
         ]);
         const requests: { text: string; viewer?: string }[] = [];
@@ -342,7 +380,7 @@ describe('TabDisplayService', () => {
             expect(setEntryName).toHaveBeenCalledTimes(1);
 
             if (invalidation === 'version change') {
-                host.players = [{ ...player, javaVersion: 'v-26-3' }];
+                host.players = [{ ...player, javaVersion: 'v-26-4' }];
                 service.tick();
             } else if (invalidation === 'disconnect') {
                 host.players = [];
@@ -427,7 +465,7 @@ describe('TabDisplayService', () => {
     });
 
     it('retries failed resets on later ticks while the display remains disabled', () => {
-        const host = new FakeHost([{ uuid: 'uuid-a', name: 'Alex', edition: 'java', javaVersion: 'v-26-3' }]);
+        const host = new FakeHost([{ uuid: 'uuid-a', name: 'Alex', edition: 'java', javaVersion: 'v-26-4' }]);
         const config = baseConfig();
         const service = new TabDisplayService({
             host,

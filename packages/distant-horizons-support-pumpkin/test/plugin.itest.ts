@@ -104,7 +104,7 @@ describe(info.name, () => {
             await custom.stop();
         }
     });
-    it('finds and clears persisted LOD entries through Pumpkin’s data folder', async () => {
+    it('invalidates persisted terrain after a console block break and leaves other worlds intact', async () => {
         const files = new MemoryFiles();
         const cache = new LodCache(files, 0, 4096);
         const key = 'integration-world:0:0';
@@ -112,12 +112,17 @@ describe(info.name, () => {
         const fileName = files.list('cache')[0];
         if (!fileName) throw new Error('Cache fixture was not persisted');
         const content = files.readFile(`cache/${fileName}`);
+        // Node and the compiled Wasm must agree on the cache key when intermediate hash values are negative.
+        cache.put('world:0:0', { updated: 1234, data: new Uint8Array(64).fill(9) });
+        const worldFile = files.list('cache').find((name) => name !== fileName);
+        if (!worldFile) throw new Error('World cache fixture was not persisted');
         const custom = await startPumpkin({
             name: 'distant-horizons-disk-cache',
             plugins: [builtPluginPath(process.cwd())],
             files: {
                 [`plugins/data/${info.name}/config.toml`]: '[support]\nmemory_cache_entries = 0\n',
                 [`plugins/data/${info.name}/cache/${fileName}`]: content,
+                [`plugins/data/${info.name}/cache/${worldFile}`]: files.readFile(`cache/${worldFile}`),
             },
         });
         try {
@@ -125,9 +130,28 @@ describe(info.name, () => {
             const cachePath = path.join(custom.pluginDataDir(info.name), 'cache', fileName);
             expect(new Uint8Array(await readFile(cachePath))).toEqual(content);
 
+            custom.command('forceload add 1 1');
+            await vi.waitFor(
+                async () => {
+                    const from = custom.lines.length;
+                    custom.command('setblock 1 198 1 minecraft:diamond_block');
+                    const reply = await custom.waitForLog(/Changed the block|That position is not loaded/, 1000, from);
+                    expect(reply).toContain('Changed the block');
+                },
+                { timeout: 15000, interval: 200 },
+            );
+
+            custom.command('setblock 1 198 1 minecraft:air destroy');
             const statusFrom = custom.lines.length;
             custom.command('dhs cache status');
             await custom.waitForLog(/Disk cache: 1\/4096 entries, \d+\s+B\./, 5000, statusFrom);
+
+            await expect(
+                readFile(path.join(custom.pluginDataDir(info.name), 'cache', worldFile)),
+            ).rejects.toMatchObject({
+                code: 'ENOENT',
+            });
+            expect(new Uint8Array(await readFile(cachePath))).toEqual(content);
 
             const clearFrom = custom.lines.length;
             custom.command('dhs cache disk clear');

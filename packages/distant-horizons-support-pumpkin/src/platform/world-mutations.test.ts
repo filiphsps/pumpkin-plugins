@@ -1,11 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Sessions } from '../session.ts';
-import { invalidateBlockGrow, invalidateBlockSpread } from './world-mutations.ts';
+import { invalidateMutation } from './world-mutations.ts';
 
 describe('DH world mutation events', () => {
     it('invalidates the grown block position when the event is not cancelled', () => {
-        const changedMany = vi.fn();
-        const sessions = { changedMany } as unknown as Sessions;
+        const sessions = { changed: vi.fn(), changedMany: vi.fn() };
         let disposed = false;
         const world = {
             getName: vi.fn(() => {
@@ -17,24 +15,19 @@ describe('DH world mutation events', () => {
             }),
         };
 
-        invalidateBlockGrow(sessions, {
+        invalidateMutation(sessions, {
             targetWorld: world as never,
-            oldBlock: 'minecraft:wheat',
-            oldStateId: 1,
-            newBlock: 'minecraft:wheat',
-            newStateId: 2,
             blockPos: { x: 64, y: 70, z: -1 },
             cancelled: false,
         });
 
-        expect(changedMany).toHaveBeenCalledWith('world', [{ x: 64, z: -1 }]);
+        expect(sessions.changed).toHaveBeenCalledWith('world', 64, -1);
         expect(world.getName).toHaveBeenCalledOnce();
         expect(world.getName()).toBe('world');
     });
 
     it('invalidates the spread target instead of its source when uncancelled', () => {
-        const changedMany = vi.fn();
-        const sessions = { changedMany } as unknown as Sessions;
+        const sessions = { changed: vi.fn(), changedMany: vi.fn() };
         let disposed = false;
         const world = {
             getName: vi.fn(() => {
@@ -46,7 +39,7 @@ describe('DH world mutation events', () => {
             }),
         };
 
-        invalidateBlockSpread(sessions, {
+        invalidateMutation(sessions, {
             sourcePos: { x: 1, y: 70, z: 2 },
             targetPos: { x: 65, y: 71, z: -1 },
             targetWorld: world as never,
@@ -54,14 +47,13 @@ describe('DH world mutation events', () => {
             cancelled: false,
         });
 
-        expect(changedMany).toHaveBeenCalledWith('world', [{ x: 65, z: -1 }]);
+        expect(sessions.changed).toHaveBeenCalledWith('world', 65, -1);
         expect(world.getName).toHaveBeenCalledOnce();
         expect(world.getName()).toBe('world');
     });
 
     it.each(['growth', 'spread'])('preserves the world of a cancelled %s event without invalidating it', (kind) => {
-        const changedMany = vi.fn();
-        const sessions = { changedMany } as unknown as Sessions;
+        const sessions = { changed: vi.fn(), changedMany: vi.fn() };
         let disposed = false;
         const world = {
             getName: vi.fn(() => {
@@ -75,17 +67,13 @@ describe('DH world mutation events', () => {
         const position = { x: 1, y: 70, z: 2 };
 
         if (kind === 'growth') {
-            invalidateBlockGrow(sessions, {
+            invalidateMutation(sessions, {
                 targetWorld: world as never,
-                oldBlock: 'minecraft:wheat',
-                oldStateId: 1,
-                newBlock: 'minecraft:wheat',
-                newStateId: 2,
                 blockPos: position,
                 cancelled: true,
             });
         } else {
-            invalidateBlockSpread(sessions, {
+            invalidateMutation(sessions, {
                 sourcePos: position,
                 targetPos: position,
                 targetWorld: world as never,
@@ -94,7 +82,8 @@ describe('DH world mutation events', () => {
             });
         }
 
-        expect(changedMany).not.toHaveBeenCalled();
+        expect(sessions.changed).not.toHaveBeenCalled();
+        expect(sessions.changedMany).not.toHaveBeenCalled();
         expect(world.getName).not.toHaveBeenCalled();
         expect(world.getName()).toBe('world');
     });

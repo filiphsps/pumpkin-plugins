@@ -129,35 +129,35 @@ function pluginKitFixture(): { entry: string; generatedTypes: string } {
     const interfaces = path.join(generatedTypes, 'interfaces');
     fs.mkdirSync(interfaces, { recursive: true });
     const declarations: Record<string, string> = {
-        'pumpkin-plugin-command.d.ts': `declare module 'pumpkin:plugin/command@0.1.0' {
-            export type Arg = { tag: 'simple'; val: string } | { tag: 'players'; val: import('pumpkin:plugin/player@0.1.0').Player[] } | { tag: 'num'; val: { tag: 'ok'; val: { tag: 'int32' | 'float64'; val: number } } } | { tag: 'item'; val: string };
+        'pumpkin-plugin-command.d.ts': `declare module 'pumpkin:plugin/command@0.2.0' {
+            export type Arg = { tag: 'simple'; val: string } | { tag: 'players'; val: import('pumpkin:plugin/player@0.2.0').Player[] } | { tag: 'num'; val: { tag: 'ok'; val: { tag: 'int32' | 'float64'; val: number } } } | { tag: 'item'; val: string };
             export interface ConsumedArgs { getValue(name: string): Arg; }
             export interface SuggestionRequest { input: string; cursor: number; start: number; remaining: string; }
-            export interface CommandSuggestions { start: number; length: number; values: Array<{ value: string; tooltip?: import('pumpkin:plugin/text@0.1.0').TextComponent }>; }
-            export interface CommandSender { sendMessage(text: import('pumpkin:plugin/text@0.1.0').TextComponent): void; hasPermission(server: import('pumpkin:plugin/server@0.1.0').Server, node: string): boolean; }
+            export interface CommandSuggestions { start: number; length: number; values: Array<{ value: string; tooltip?: import('pumpkin:plugin/text@0.2.0').TextComponent }>; }
+            export interface CommandSender { sendMessage(text: import('pumpkin:plugin/text@0.2.0').TextComponent): void; hasPermission(node: string): boolean; }
             export class Command { constructor(names: string[], description: string); then(node: CommandNode): void; executeWithHandlerId(handlerId: number): void; }
             export class CommandNode { private constructor(); static literal(name: string): CommandNode; static argument(name: string, type: unknown): CommandNode; then(node: CommandNode): void; executeWithHandlerId(handlerId: number): void; suggestWithHandlerId(handlerId: number): void; }
         }`,
-        'pumpkin-plugin-context.d.ts': `declare module 'pumpkin:plugin/context@0.1.0' {
-            export interface Context { getServer(): import('pumpkin:plugin/server@0.1.0').Server; registerCommand(command: import('pumpkin:plugin/command@0.1.0').Command, permission: string): void; registerPermission(permission: import('pumpkin:plugin/permission@0.1.0').Permission): void; }
+        'pumpkin-plugin-context.d.ts': `declare module 'pumpkin:plugin/context@0.2.0' {
+            export interface Context { getServer(): import('pumpkin:plugin/server@0.2.0').Server; registerCommand(command: import('pumpkin:plugin/command@0.2.0').Command, permission: string): void; registerPermission(permission: import('pumpkin:plugin/permission@0.2.0').Permission): void; }
         }`,
-        'pumpkin-plugin-permission.d.ts': `declare module 'pumpkin:plugin/permission@0.1.0' {
+        'pumpkin-plugin-permission.d.ts': `declare module 'pumpkin:plugin/permission@0.2.0' {
             export type PermissionDefault = { tag: 'allow' } | { tag: 'deny' } | { tag: 'op'; val: 'zero' | 'one' | 'two' | 'three' | 'four' };
             export interface Permission { node: string; description: string; default: PermissionDefault; children: Array<{ node: string; value: boolean }>; }
         }`,
-        'pumpkin-plugin-server.d.ts': `declare module 'pumpkin:plugin/server@0.1.0' { export interface Server {} }`,
-        'pumpkin-plugin-text.d.ts': `declare module 'pumpkin:plugin/text@0.1.0' {
+        'pumpkin-plugin-server.d.ts': `declare module 'pumpkin:plugin/server@0.2.0' { export interface Server {} }`,
+        'pumpkin-plugin-text.d.ts': `declare module 'pumpkin:plugin/text@0.2.0' {
             export class TextComponent { static fromLegacyString(input: string): TextComponent; colorNamed(color: string): void; }
         }`,
-        'pumpkin-plugin-player.d.ts': `declare module 'pumpkin:plugin/player@0.1.0' {
-            export class Player { getId(): import('pumpkin:plugin/uuid@0.1.0').Uuid; getName(): string; }
+        'pumpkin-plugin-player.d.ts': `declare module 'pumpkin:plugin/player@0.2.0' {
+            export class Player { getId(): import('pumpkin:plugin/uuid@0.2.0').Uuid; getName(): string; }
         }`,
-        'pumpkin-plugin-uuid.d.ts': `declare module 'pumpkin:plugin/uuid@0.1.0' {
+        'pumpkin-plugin-uuid.d.ts': `declare module 'pumpkin:plugin/uuid@0.2.0' {
             export interface Uuid { high: bigint; low: bigint; }
             export function toString(id: Uuid): string;
         }`,
-        'pumpkin-plugin-logging.d.ts': `declare module 'pumpkin:plugin/logging@0.1.0' { export function log(level: 'debug' | 'info' | 'warn' | 'error', message: string): void; }`,
-        'pumpkin-plugin-scheduler.d.ts': `declare module 'pumpkin:plugin/scheduler@0.1.0' {
+        'pumpkin-plugin-logging.d.ts': `declare module 'pumpkin:plugin/logging@0.2.0' { export function log(level: 'debug' | 'info' | 'warn' | 'error', message: string): void; }`,
+        'pumpkin-plugin-scheduler.d.ts': `declare module 'pumpkin:plugin/scheduler@0.2.0' {
             export function scheduleDelayedTask(handlerId: number, delayTicks: bigint): number;
             export function scheduleRepeatingTask(handlerId: number, delayTicks: bigint, periodTicks: bigint): number;
             export function cancelTask(taskId: number): void;
@@ -267,6 +267,18 @@ class RuntimePlugin extends Plugin {
         );
 
         expect((await analyze(entry))?.eventTypes).toBeUndefined();
+    });
+
+    it('selects every registered accessor in a loop over literal event names', async () => {
+        const entry = fixture();
+        fs.writeFileSync(
+            entry,
+            `
+declare const plugin: { registerEvent(context: unknown, event: string, handler: () => void): void };
+for (const event of ['player-join', 'player-leave'] as const) plugin.registerEvent({}, event, () => {});
+`,
+        );
+        expect((await analyze(entry))?.eventTypes).toEqual(['player-join', 'player-leave']);
     });
 
     it('retains all typed dynamic events and falls back when a registration name is untyped', async () => {
@@ -672,6 +684,20 @@ describe('findUsedWitMethods WASI operations', () => {
             'wasi:sockets/instance-network@0.2.3#instance-network',
             'wasi:sockets/tcp@0.2.3#tcp-socket.start-connect',
         ]);
+    });
+
+    it('distinguishes map lookups from HTTP fields and trailer resource methods', async () => {
+        const { entry, generatedTypes } = isolatedWasiFixture();
+        fs.writeFileSync(
+            path.join(generatedTypes, 'wasi-http-types.d.ts'),
+            'declare module "wasi:http/types@0.2.3" { export class Fields { get(name: string): string; has(name: string): boolean; } export class FutureTrailers { get(): void; } }',
+        );
+        fs.writeFileSync(
+            entry,
+            'import type { Fields } from "wasi:http/types@0.2.3"; declare const headers: Fields, map: any; map.get("abc"); map.has("abc"); headers.has("abc");',
+        );
+
+        expect((await analyze(entry, generatedTypes))?.wasiMethods).toEqual(['wasi:http/types@0.2.3#fields.has']);
     });
 
     it('uses isolated generated declarations when package build types are absent', async () => {

@@ -1,5 +1,5 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     handleAiGoalCanStart,
@@ -57,13 +57,13 @@ describe('registration callback lifetime', () => {
         };
         const generator = vi.fn();
 
-        plugin.registerEvent(context, 'player-join-event' as never, eventHandler as never);
+        plugin.registerEvent(context, 'player-join' as never, eventHandler as never);
         plugin.registerCommand(context, command as never, commandHandler);
         const suggestionId = plugin.registerCommandSuggestionHandler(suggestionHandler as never);
         const goalId = plugin.registerAiGoal(goal as never);
         const generatorId = plugin.registerChunkGenerator(generator as never);
 
-        const event = { tag: 'player-join-event', val: {} } as never;
+        const event = { getPlayerJoin: () => ({}), setPlayerJoin: vi.fn() } as never;
         const sender = {} as never;
         const request = {} as never;
         const entity = {} as never;

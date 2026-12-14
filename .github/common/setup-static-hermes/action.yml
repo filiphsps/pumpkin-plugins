@@ -48,7 +48,7 @@ runs:
               } >> "$GITHUB_OUTPUT"
 
         - name: 🐍 Setup Python for pinned host tools
-          uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+          uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
           with:
               python-version: '3.13'
 
@@ -144,6 +144,6 @@ runs:
                   echo "STATIC_HERMES_CACHE_DIR=$GITHUB_WORKSPACE/.cache/hermes"
                   echo "STATIC_HERMES_SOURCE_DIR=$GITHUB_WORKSPACE/.cache/hermes/source"
                   echo "STATIC_HERMES_HOST_BUILD_DIR=$GITHUB_WORKSPACE/.cache/hermes/build-host"
-                  echo "STATIC_HERMES_WASI_BUILD_DIR=$GITHUB_WORKSPACE/.cache/hermes/build-wasip2"
+                  echo "STATIC_HERMES_WASI_BUILD_DIR=$GITHUB_WORKSPACE/.cache/hermes/build-wasip3"
                   echo "WIT_BINDGEN=$wit_bindgen"
               } >> "$GITHUB_ENV"

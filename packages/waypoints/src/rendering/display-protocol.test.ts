@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as protocol from './display-protocol.ts';
 
-describe('Java 26.3 text display packets', () => {
+describe('Java 26.4 text display packets', () => {
     it('fades both text and backdrop without resending its component', () => {
         expect(protocol.createTextDisplayAppearancePacket(-1_500_000_000, { opacity: 0 })).toEqual({
             tag: 'c-set-entity-metadata',
@@ -24,7 +24,7 @@ describe('Java 26.3 text display packets', () => {
         expect(bytes.slice(-4)).toEqual([27, 0, 3, 255]);
     });
 
-    it('encodes centered text metadata with the pinned 26.3 indices and raw NBT component bytes', () => {
+    it('encodes centered text metadata with the pinned 26.4 indices and raw NBT component bytes', () => {
         expect([...protocol.encodeTextDisplayMetadata(Uint8Array.of(10, 0, 0))]).toEqual([
             8, 1, 0, 9, 1, 1, 10, 1, 1, 12, 39, 63, 128, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 15, 0, 3, 16, 1, 240, 129,
             192, 7, 17, 3, 65, 32, 0, 0, 23, 5, 10, 0, 0, 24, 1, 172, 2, 25, 1, 128, 128, 128, 128, 4, 26, 0, 255, 27,
@@ -50,7 +50,7 @@ describe('Java 26.3 text display packets', () => {
             val: {
                 entityId: -1_000_000_000,
                 entityUuid: { high: 1n, low: 2n },
-                rType: 135,
+                rType: 137,
                 position: [1, 2, 3],
                 velocity: '[0,0,0]',
                 pitch: 0,

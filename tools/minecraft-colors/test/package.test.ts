@@ -8,7 +8,8 @@ import { expect, it } from 'vitest';
 
 const packageDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(packageDirectory, 'package.json'), 'utf8'));
-const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+const typescriptManifest = createRequire(import.meta.url).resolve('typescript/package.json');
+const tsc = path.join(path.dirname(typescriptManifest), 'bin', 'tsc');
 
 it('loads the packed package in plain Node and resolves its types without a bundler', () => {
     const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'minecraft-colors-package-'));

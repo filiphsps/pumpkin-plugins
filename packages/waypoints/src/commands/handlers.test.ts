@@ -1,6 +1,6 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { WaypointCatalog } from '../waypoints/catalog.ts';
@@ -27,6 +27,7 @@ function setup(isOperator = false, pendingItemIconInput?: string, isAdmin = isOp
         getYaw: () => 135,
         getPitch: () => -12,
         getWorld: () => world,
+        lookAt: vi.fn(),
         teleport: vi.fn(),
         hasPermission: vi.fn(() => true),
         [Symbol.dispose]: vi.fn(),
@@ -43,7 +44,7 @@ function setup(isOperator = false, pendingItemIconInput?: string, isAdmin = isOp
         asPlayer: () => player,
         isPlayer: () => true,
         isConsole: () => false,
-        hasPermission: vi.fn((_server: Server, node: string) => node !== ADMIN_PERMISSION || isAdmin),
+        hasPermission: vi.fn((node: string) => node !== ADMIN_PERMISSION || isAdmin),
     } as unknown as CommandSender;
     const consoleSender = {
         asPlayer: () => undefined,
@@ -56,7 +57,7 @@ function setup(isOperator = false, pendingItemIconInput?: string, isAdmin = isOp
         catalog,
         createWaypointId: () => waypointId,
         uuidToString: () => playerId,
-        uuidFromString: (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? ({ high: 1n, low: 2n } as never) : undefined),
+        uuidFromString: (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? { high: 1n, low: 2n } : null),
         consumePendingItemIconInput: () => pendingItemIconInput,
         validateItemIcon: () => true,
     };
@@ -450,6 +451,33 @@ describe('/wp handlers', () => {
         expect(disabledInfo).toEqual(privateInfo);
     });
 
+    it('points at an accessible waypoint without teleporting and reports a heading for both editions', () => {
+        const { handlers, catalog, sender, player } = setup();
+        catalog.create({
+            id: waypointId,
+            name: 'Harbor',
+            dimension: 'world',
+            position: { x: 15.375, y: 68.5, z: -8.25 },
+            access: { mode: 'public', grants: [] },
+        });
+
+        expect(handlers['wp look <name>'](sender, { name: 'Harbor' })).toEqual(['Harbor · E · 5m']);
+        expect(player.lookAt).toHaveBeenCalledWith([15.375, 68.5, -8.25]);
+        expect(player.teleport).not.toHaveBeenCalled();
+    });
+
+    it('does not expose a private target or point across worlds', () => {
+        const { handlers, catalog, sender, player } = setup();
+        catalog.create({ id: waypointId, name: 'Vault', dimension: 'nether', position: { x: 0, y: 64, z: 0 } });
+        const look = handlers['wp look <name>'];
+        expect(look(sender, { name: 'Vault' })).toEqual(look(sender, { name: 'Unknown' }));
+        catalog.update('Vault', { access: { mode: 'public', grants: [] } });
+        expect(look(sender, { name: 'Vault' })).toEqual([
+            { text: 'That waypoint is in another world.', tone: 'error' },
+        ]);
+        expect(player.lookAt).not.toHaveBeenCalled();
+    });
+
     it('teleports an authorized player to the exact destination while preserving their facing', () => {
         const { catalog, handlers, player, sender, server, world } = setup(false);
         catalog.create({
@@ -464,5 +492,31 @@ describe('/wp handlers', () => {
         expect(player.teleport).toHaveBeenCalledWith([10.25, 71.5, -4.75], 135, -12, world);
         expect(server.getWorldByName).toHaveBeenCalledWith('world');
         expect(world[Symbol.dispose]).toHaveBeenCalledOnce();
+    });
+
+    it('teleports every selected player when Pumpkin consumes each destination handle', () => {
+        const { catalog, player, runtime, sender, server, world } = setup(true);
+        catalog.create({ id: waypointId, name: 'Base', dimension: 'world', position: { x: 0, y: 64, z: 0 } });
+        const secondId = '33333333-3333-4333-8333-333333333333';
+        const second = { ...player, getId: () => ({ high: 1n, low: 3n }) };
+        server.getPlayerByUuid = vi.fn().mockReturnValueOnce(player).mockReturnValueOnce(second);
+        server.getWorldByName = vi.fn().mockImplementation(() => ({ ...world }));
+        const transferred = new Set();
+        vi.mocked(player.teleport).mockImplementation((_pos, _yaw, _pitch, destination) => {
+            if (transferred.has(destination)) throw new Error('World handle transferred to Pumpkin');
+            transferred.add(destination);
+        });
+        const handlers = commandHandlers({ ...runtime, uuidToString: ({ low }) => (low === 3n ? secondId : playerId) });
+
+        expect(
+            handlers['wp tp <name> <targets>'](sender, {
+                name: 'Base',
+                targets: [
+                    { id: playerId, name: 'Alex' },
+                    { id: secondId, name: 'Steve' },
+                ],
+            }),
+        ).toEqual(['Teleported 2 players to Base.']);
+        expect(transferred.size).toBe(2);
     });
 });

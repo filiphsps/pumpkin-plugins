@@ -9,7 +9,7 @@ and native adapters, see the [WASI maintenance guide](maintaining-wasi.md).
 | --- | --- |
 | Pinned Hermes repository, branch, and commit | [`hermes-source.lock.json`](../hermes-source.lock.json) |
 | Patch series, applied in numeric order | [`hermes-patches/`](../hermes-patches) |
-| WASI CMake toolchain | [`cmake/wasi-sdk-hermes-p2.cmake`](../cmake/wasi-sdk-hermes-p2.cmake) |
+| WASI CMake toolchain | [`cmake/wasi-sdk-hermes-p3.cmake`](../cmake/wasi-sdk-hermes-p3.cmake) |
 | Checkout, refresh, and clone of the pinned source | [`src/hermes/source.ts`](../src/hermes/source.ts) |
 | Patch discovery, application, and verification | [`src/hermes/patch.ts`](../src/hermes/patch.ts) |
 | CMake commands, build cache, and locks | [`src/hermes/build.ts`](../src/hermes/build.ts) |
@@ -38,7 +38,8 @@ Each patch is `git format-patch` output without the `From` and `Date` header lin
 can be dropped. The diffstat and the diff follow. Text before the first `diff --git` line is ignored
 by `git apply`, so the note costs nothing at build time.
 
-Patches `0001` to `0004` make Hermes build for WASI preview 2. Patches `0005` onward are
+Patches `0001` to `0004` adapt Hermes to WASI. The [CMake toolchain](../cmake/wasi-sdk-hermes-p3.cmake)
+targets `wasm32-wasip3` for both the runtime libraries and the plugin. Patches `0005` onward are
 performance changes to string builders and must not change results. Components run Hermes bytecode
 in the interpreter, so a change only to `shermes` native output or the JIT has no effect on plugins.
 

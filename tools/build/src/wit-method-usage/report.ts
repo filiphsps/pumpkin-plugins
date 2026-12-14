@@ -30,10 +30,26 @@ export class WitUsageReport {
     }
 
     /** Records the operation of a generated WIT function or resource method declaration; ignores other declarations. */
-    addOperation(declaration: ts.Declaration): void {
+    addOperation(declaration: ts.Declaration, inferred = false): void {
         const target = this.#target(declaration.getSourceFile());
         const names = operationNames(declaration);
-        if (target && names) target.methods.add(target.prefix + names.map((name) => this.#witName(name)).join('.'));
+        if (!target || !names) return;
+        const method = names.map((name) => this.#witName(name)).join('.');
+        // Map.get/has/set and consume() on untyped JS objects can look like HTTP server or
+        // trailer operations. Require a resolved receiver for these ambiguous resource methods.
+        if (
+            inferred &&
+            target.prefix.startsWith('wasi:http/types@') &&
+            [
+                'fields.get',
+                'fields.has',
+                'future-trailers.get',
+                'incoming-request.consume',
+                'response-outparam.set',
+            ].includes(method)
+        )
+            return;
+        target.methods.add(target.prefix + method);
     }
 
     /** Records the constructor of a generated WIT resource class; ignores other classes. */

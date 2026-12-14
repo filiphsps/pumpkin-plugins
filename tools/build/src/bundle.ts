@@ -70,10 +70,11 @@ export async function bundlePlugin(options: BundleOptions): Promise<number> {
     const staticHermes =
         engine === 'static-hermes' ? await import('@pumpkin-plugins/static-hermes-runtime') : undefined;
     try {
+        const quickJs = engine === 'quickjs' ? quickJsEntry(options.entry, options.witDir) : undefined;
         let buildResult: esbuild.BuildResult;
         try {
             buildResult = await esbuild.build({
-                entryPoints: [options.entry],
+                ...(quickJs ? { stdin: quickJs.stdin } : { entryPoints: [options.entry] }),
                 bundle: true,
                 outfile: bundle,
                 metafile: engine === 'static-hermes',
@@ -127,6 +128,8 @@ export async function bundlePlugin(options: BundleOptions): Promise<number> {
                       witDir: options.witDir,
                   })
                 : undefined;
+            // Calls such as Map.set() can match generated HTTP methods even in a bundle with no WASI imports.
+            if (usedWitMethods && resolvedWasiImports.size === 0) usedWitMethods.wasiMethods = [];
             options.onOutput?.({
                 type: 'componentize',
                 engine,
@@ -193,6 +196,7 @@ export async function bundlePlugin(options: BundleOptions): Promise<number> {
                         bundle,
                         '--runtime',
                         path.join(import.meta.dirname, '../runtime/quickjs-runtime-bigint.wasm'),
+                        ...(quickJs?.stubWasi ? ['--stub-wasi'] : []),
                         '--output',
                         component,
                     ],
@@ -272,6 +276,27 @@ function bundledFiles(metafile: esbuild.Metafile): string[] {
     return Object.keys(metafile.inputs)
         .filter((input) => !/^pumpkin-static-hermes-[\w-]+:/.test(input))
         .map((input) => path.resolve(input));
+}
+
+/**
+ * QuickJS calls `.then()` on async exports. Keep sync callbacks usable by wrapping only
+ * the functions the plugin world declares async. A guest without WASI imports can also
+ * omit the QuickJS runtime's implicit WASI 0.2 imports on a WASI 0.3 host.
+ */
+function quickJsEntry(entry: string, witDir: string): { stdin: esbuild.StdinOptions; stubWasi: boolean } | undefined {
+    const world = path.join(witDir, 'plugin.wit');
+    if (!fs.existsSync(world)) return undefined;
+    const source = fs.readFileSync(world, 'utf8').replace(/\/\/.*$/gm, '');
+    const specifier = JSON.stringify(`./${path.basename(entry)}`);
+    const lines = [`import * as plugin from ${specifier};`, `export * from ${specifier};`];
+    for (const [, witName] of source.matchAll(/\bexport\s+([\w-]+)\s*:\s*async\s+func\b/g)) {
+        const name = witName.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+        lines.push(`export async function ${name}(...args) { return plugin.${name}(...args); }`);
+    }
+    return {
+        stdin: { resolveDir: path.dirname(path.resolve(entry)), contents: lines.join('\n') },
+        stubWasi: !/\bimport\s+wasi:/.test(source),
+    };
 }
 
 function staticHermesWasiImports(metafile: esbuild.Metafile | undefined): string[] {

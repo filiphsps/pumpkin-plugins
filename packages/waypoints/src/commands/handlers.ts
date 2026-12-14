@@ -1,12 +1,14 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
-import type { Player, Uuid } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
+import type { Player, Uuid } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { type CommandHandlers, type CommandLine, errorLine } from '@pumpkin-plugins/docs';
 import type { CommandSuggestionHandler } from '@pumpkin-plugins/plugin-kit/commands';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { PLUGIN_NAME } from '../name.ts';
+import { waypointGuidance } from '../placeholders/queries.ts';
 import { canAccessWaypoint } from '../waypoints/access.ts';
 import type { MutationResult, WaypointCatalog, WaypointMetadataPatch } from '../waypoints/catalog.ts';
+import { formatDistance } from '../waypoints/format.ts';
 import {
     type AccessGrant,
     grantKey,
@@ -31,7 +33,7 @@ export interface WaypointCommandRuntime {
     consumePendingItemIconInput?(sender: CommandSender): string | undefined;
     createWaypointId(): string;
     readonly server: Server;
-    uuidFromString(id: string): Uuid | undefined;
+    uuidFromString(id: string): Uuid | null | undefined;
     uuidToString(id: Uuid): string;
     /** Checks an item key against Pumpkin's item registry without persisting an item stack. */
     validateItemIcon(key: string): boolean;
@@ -47,7 +49,7 @@ interface Actor {
 /** Builds handlers whose names and values are inferred from the shared command declaration. */
 export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandlers<typeof commands, CommandSender> {
     return {
-        'wp reload': (sender) => withAdmin(runtime, sender, () => reloadLines(runtime)),
+        'wp reload': (sender) => withAdmin(sender, () => reloadLines(runtime)),
         'wp create': () => [errorLine('Usage: /wp create <name> [<x> <y> <z>].')],
         'wp create <name>': (sender, { name }) =>
             withAdminPlayer(runtime, sender, (actor) =>
@@ -73,9 +75,9 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 ),
             ),
         'wp delete <name>': (sender, { name }) =>
-            withAdmin(runtime, sender, () => mutationLines(runtime.catalog.remove(name), `Deleted waypoint ${name}.`)),
+            withAdmin(sender, () => mutationLines(runtime.catalog.remove(name), `Deleted waypoint ${name}.`)),
         'wp rename <name> <newName>': (sender, { name, newName }) =>
-            withAdmin(runtime, sender, () =>
+            withAdmin(sender, () =>
                 mutationLines(runtime.catalog.rename(name, newName), `Renamed waypoint ${name} to ${newName}.`),
             ),
         'wp relocate': () => [errorLine('Usage: /wp relocate <name> [<x> <y> <z>].')],
@@ -108,6 +110,19 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 const waypoint = accessibleWaypoint(runtime, actor, name);
                 return waypoint === undefined ? [errorLine(INACCESSIBLE)] : [formatInfo(waypoint)];
             }),
+        'wp look <name>': (sender, { name }) =>
+            withActor(runtime, sender, (actor) => {
+                const waypoint = accessibleWaypoint(runtime, actor, name);
+                if (!waypoint) return [errorLine(INACCESSIBLE)];
+                return withCurrentLocation(actor, (dimension, position) => {
+                    if (dimension !== waypoint.dimension) return [errorLine('That waypoint is in another world.')];
+                    const { direction, distance } = waypointGuidance(position, waypoint.position);
+                    const { x, y, z } = waypoint.position;
+                    // Pumpkin sends lookAt only to Java. Both editions get the heading in chat.
+                    if (distance > 0) actor.player.lookAt([x, y, z]);
+                    return [`${waypoint.label ?? waypoint.name} · ${direction} · ${formatDistance(distance)}`];
+                });
+            }),
         'wp teleport': () => [errorLine('Usage: /wp teleport <name> [<targets>].')],
         'wp teleport <name>': (sender, { name }) => teleportSelf(runtime, sender, name),
         'wp teleport <name> <targets>': (sender, { name, targets }) => teleportTargets(runtime, sender, name, targets),
@@ -115,15 +130,13 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
         'wp tp <name>': (sender, { name }) => teleportSelf(runtime, sender, name),
         'wp tp <name> <targets>': (sender, { name, targets }) => teleportTargets(runtime, sender, name, targets),
         'wp enable <name>': (sender, { name }) =>
-            withAdmin(runtime, sender, () =>
-                mutationLines(runtime.catalog.setEnabled(name, true), `Enabled waypoint ${name}.`),
-            ),
+            withAdmin(sender, () => mutationLines(runtime.catalog.setEnabled(name, true), `Enabled waypoint ${name}.`)),
         'wp disable <name>': (sender, { name }) =>
-            withAdmin(runtime, sender, () =>
+            withAdmin(sender, () =>
                 mutationLines(runtime.catalog.setEnabled(name, false), `Disabled waypoint ${name}.`),
             ),
         'wp get <name>': (sender, { name }) =>
-            withAdmin(runtime, sender, () => {
+            withAdmin(sender, () => {
                 if (!runtime.catalog.isAvailable) return [errorLine(STORAGE_ERROR)];
                 const waypoint = runtime.catalog.getByName(name);
                 return waypoint === undefined ? [errorLine('Waypoint not found.')] : [formatAdminDetails(waypoint)];
@@ -151,7 +164,7 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 'Waypoint is restricted.',
             ),
         'wp access list <name>': (sender, { name }) =>
-            withAdmin(runtime, sender, () => {
+            withAdmin(sender, () => {
                 if (!runtime.catalog.isAvailable) return [errorLine(STORAGE_ERROR)];
                 const waypoint = runtime.catalog.getByName(name);
                 if (waypoint === undefined) return [errorLine('Waypoint not found.')];
@@ -161,7 +174,7 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 ];
             }),
         'wp access grant player <name> <player>': (sender, { name, player }) =>
-            withAdmin(runtime, sender, () =>
+            withAdmin(sender, () =>
                 withOnlinePlayer(runtime, player, (target) =>
                     updateGrant(
                         runtime,
@@ -172,15 +185,13 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 ),
             ),
         'wp access grant permission <name> <permission>': (sender, { name, permission }) =>
-            withAdmin(runtime, sender, () =>
-                updateGrant(runtime, name, { type: 'permission', node: permission }, true),
-            ),
+            withAdmin(sender, () => updateGrant(runtime, name, { type: 'permission', node: permission }, true)),
         'wp access grant group <name> <group>': (sender, { name, group }) =>
-            withAdmin(runtime, sender, () => updateGrant(runtime, name, { type: 'group', slug: group }, true)),
+            withAdmin(sender, () => updateGrant(runtime, name, { type: 'group', slug: group }, true)),
         'wp access revoke player <name> <player>': (sender, { name, player }) =>
-            withAdmin(runtime, sender, () => {
+            withAdmin(sender, () => {
                 // An offline player can only be named by UUID, which `/wp access list` shows.
-                if (runtime.uuidFromString(player) !== undefined) {
+                if (runtime.uuidFromString(player) != null) {
                     return updateGrant(runtime, name, { type: 'player', playerId: player.toLowerCase() }, false);
                 }
                 return withOnlinePlayer(
@@ -197,13 +208,11 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 );
             }),
         'wp access revoke permission <name> <permission>': (sender, { name, permission }) =>
-            withAdmin(runtime, sender, () =>
-                updateGrant(runtime, name, { type: 'permission', node: permission }, false),
-            ),
+            withAdmin(sender, () => updateGrant(runtime, name, { type: 'permission', node: permission }, false)),
         'wp access revoke group <name> <group>': (sender, { name, group }) =>
-            withAdmin(runtime, sender, () => updateGrant(runtime, name, { type: 'group', slug: group }, false)),
+            withAdmin(sender, () => updateGrant(runtime, name, { type: 'group', slug: group }, false)),
         'wp set color <name> <hex>': (sender, { name, hex }) =>
-            withAdmin(runtime, sender, () => {
+            withAdmin(sender, () => {
                 let color: string;
                 try {
                     color = normalizeColor(hex);
@@ -213,7 +222,7 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                 return mutationLines(runtime.catalog.update(name, { color }), `Updated color for ${name}.`);
             }),
         'wp set icon <name> <item>': (sender, { name, item }) =>
-            withAdmin(runtime, sender, () => {
+            withAdmin(sender, () => {
                 const pendingInput = runtime.consumePendingItemIconInput?.(sender);
                 const itemIdentifier = item || pendingInput || '';
                 if (itemIdentifier === '') {
@@ -230,22 +239,22 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
                     : [errorLine('That item identifier is not present in the server item registry.')];
             }),
         'wp set label <name> <label>': (sender, { name, label }) =>
-            withAdmin(runtime, sender, () =>
+            withAdmin(sender, () =>
                 mutationLines(runtime.catalog.update(name, { label }), `Updated label for ${name}.`),
             ),
         'wp set description <name> <description>': (sender, { name, description }) =>
-            withAdmin(runtime, sender, () =>
+            withAdmin(sender, () =>
                 mutationLines(runtime.catalog.update(name, { description }), `Updated description for ${name}.`),
             ),
         'wp set visibility-range <name> <range>': (sender, { name, range }) =>
-            withAdmin(runtime, sender, () =>
+            withAdmin(sender, () =>
                 mutationLines(
                     runtime.catalog.update(name, { visibilityRange: range }),
                     `Updated visibility range for ${name}.`,
                 ),
             ),
         'wp reset <property> <name>': (sender, { property, name }) =>
-            withAdmin(runtime, sender, () => resetProperty(runtime, name, property)),
+            withAdmin(sender, () => resetProperty(runtime, name, property)),
     };
 }
 
@@ -261,7 +270,7 @@ export function waypointNameSuggestions(runtime: WaypointCommandRuntime): Comman
                 .filter((waypoint) => include(waypoint) && waypointNameKey(waypoint.name).startsWith(prefix))
                 .sort((left, right) => waypointNameKey(left.name).localeCompare(waypointNameKey(right.name)))
                 .map((waypoint) => quoteWaypointName(waypoint.name));
-        if (isAdmin(runtime, sender)) return names(() => true);
+        if (isAdmin(sender)) return names(() => true);
         return withActorContext(
             runtime,
             sender,
@@ -277,7 +286,7 @@ export function waypointNameSuggestions(runtime: WaypointCommandRuntime): Comman
  */
 export function onlinePlayerNameSuggestions(runtime: WaypointCommandRuntime): CommandSuggestionHandler<CommandSender> {
     return (sender, request) => {
-        if (!isAdmin(runtime, sender)) return [];
+        if (!isAdmin(sender)) return [];
         const prefix = suggestionPrefix(request.remaining);
         const players = runtime.server.getAllPlayers();
         let names: string[];
@@ -365,16 +374,12 @@ function quoteWaypointName(name: string): string {
 }
 
 // Pumpkin grants every permission to the console and RCON, so they pass this check.
-function isAdmin(runtime: WaypointCommandRuntime, sender: CommandSender): boolean {
-    return sender.hasPermission(runtime.server, ADMIN_PERMISSION);
+function isAdmin(sender: CommandSender): boolean {
+    return sender.hasPermission(ADMIN_PERMISSION);
 }
 
-function withAdmin(
-    runtime: WaypointCommandRuntime,
-    sender: CommandSender,
-    run: () => readonly CommandLine[],
-): CommandLine[] {
-    return isAdmin(runtime, sender) ? [...run()] : [errorLine(NOT_ADMIN)];
+function withAdmin(sender: CommandSender, run: () => readonly CommandLine[]): CommandLine[] {
+    return isAdmin(sender) ? [...run()] : [errorLine(NOT_ADMIN)];
 }
 
 /** For admin commands that read the sender's position or world. */
@@ -383,7 +388,7 @@ function withAdminPlayer(
     sender: CommandSender,
     run: (actor: Actor) => readonly CommandLine[],
 ): CommandLine[] {
-    return withAdmin(runtime, sender, () => withActor(runtime, sender, run));
+    return withAdmin(sender, () => withActor(runtime, sender, run));
 }
 
 function reloadLines(runtime: WaypointCommandRuntime): CommandLine[] {
@@ -460,7 +465,7 @@ function updateAccess(
     update: (current: Waypoint['access']) => Waypoint['access'],
     success: string,
 ): CommandLine[] {
-    return withAdmin(runtime, sender, () => {
+    return withAdmin(sender, () => {
         if (!runtime.catalog.isAvailable) return [errorLine(STORAGE_ERROR)];
         const waypoint = runtime.catalog.getByName(name);
         if (waypoint === undefined) return [errorLine('Waypoint not found.')];
@@ -513,19 +518,13 @@ function teleportSelf(runtime: WaypointCommandRuntime, sender: CommandSender, na
     return withActor(runtime, sender, (actor) => {
         const waypoint = accessibleWaypoint(runtime, actor, name);
         if (waypoint === undefined) return [errorLine(INACCESSIBLE)];
-        return withDestination(runtime, waypoint, (world) => {
-            try {
-                actor.player.teleport(
-                    [waypoint.position.x, waypoint.position.y, waypoint.position.z],
-                    actor.player.getYaw(),
-                    actor.player.getPitch(),
-                    world,
-                );
-                return [`Teleported to ${waypoint.name}.`];
-            } catch {
-                return [errorLine('The server could not teleport you to that waypoint.')];
-            }
-        });
+        const error = teleportPlayer(
+            runtime,
+            waypoint,
+            actor.player,
+            'The server could not teleport you to that waypoint.',
+        );
+        return [error ?? `Teleported to ${waypoint.name}.`];
     });
 }
 
@@ -544,7 +543,7 @@ function teleportTargets(
         try {
             for (const target of targets) {
                 const targetUuid = runtime.uuidFromString(target.id);
-                if (targetUuid === undefined) return [errorLine('One or more selected players are no longer online.')];
+                if (targetUuid == null) return [errorLine('One or more selected players are no longer online.')];
                 const player = runtime.server.getPlayerByUuid(targetUuid) ?? undefined;
                 if (
                     player === undefined ||
@@ -555,42 +554,42 @@ function teleportTargets(
                 }
                 resolved.push(player);
             }
-            return withDestination(runtime, waypoint, (world) => {
-                try {
-                    for (const target of resolved) {
-                        target.teleport(
-                            [waypoint.position.x, waypoint.position.y, waypoint.position.z],
-                            target.getYaw(),
-                            target.getPitch(),
-                            world,
-                        );
-                    }
-                    return [
-                        `Teleported ${resolved.length} player${resolved.length === 1 ? '' : 's'} to ${waypoint.name}.`,
-                    ];
-                } catch {
-                    return [errorLine('The server could not teleport every selected player.')];
-                }
-            });
+            for (const target of resolved) {
+                const error = teleportPlayer(
+                    runtime,
+                    waypoint,
+                    target,
+                    'The server could not teleport every selected player.',
+                );
+                if (error) return [error];
+            }
+            return [`Teleported ${resolved.length} player${resolved.length === 1 ? '' : 's'} to ${waypoint.name}.`];
         } finally {
             for (const player of resolved) disposeWasiResource(player);
         }
     });
 }
 
-function withDestination(
+function teleportPlayer(
     runtime: WaypointCommandRuntime,
     waypoint: Waypoint,
-    run: (world: NonNullable<ReturnType<Server['getWorldByName']>>) => readonly CommandLine[],
-): CommandLine[] {
-    const world = runtime.server.getWorldByName(waypoint.dimension) ?? undefined;
-    if (world === undefined) return [errorLine('The waypoint dimension is not currently available.')];
+    player: Player,
+    failure: string,
+): CommandLine | undefined {
+    // Each teleport transfers its world handle to Pumpkin.
+    const world = runtime.server.getWorldByName(waypoint.dimension);
+    if (world == null) return errorLine('The waypoint dimension is not currently available.');
     try {
-        if (waypoint.position.y < world.getMinY())
-            return [errorLine('The waypoint is below the dimension build limit.')];
-        return [...run(world)];
+        const { x, y, z } = waypoint.position;
+        if (y < world.getMinY()) return errorLine('The waypoint is below the dimension build limit.');
+        try {
+            player.teleport([x, y, z], player.getYaw(), player.getPitch(), world);
+            return undefined;
+        } catch {
+            return errorLine(failure);
+        }
     } catch {
-        return [errorLine('The server could not use the waypoint destination.')];
+        return errorLine('The server could not use the waypoint destination.');
     } finally {
         disposeWasiResource(world);
     }

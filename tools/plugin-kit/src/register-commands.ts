@@ -6,12 +6,12 @@ import {
     type CommandSuggestions,
     type ConsumedArgs,
     type SuggestionRequest,
-} from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { PermissionDefault } from 'pumpkin:plugin/permission@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { TextComponent } from 'pumpkin:plugin/text@0.1.0';
-import * as uuid from 'pumpkin:plugin/uuid@0.1.0';
+} from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { PermissionDefault } from 'pumpkin:plugin/permission@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { TextComponent } from 'pumpkin:plugin/text@0.2.0';
+import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
 import {
     type CommandArgumentSpec,
     type CommandArgumentValue,
@@ -52,7 +52,6 @@ export function registerCommands<T extends CommandTree>(
         ) => number;
     },
 ): void {
-    const server = ctx.getServer();
     const host: CommandHost<CommandSender> = {
         root: (name, description) => new Command([name], description),
         literal: (name) => CommandNode.literal(name),
@@ -84,7 +83,8 @@ export function registerCommands<T extends CommandTree>(
             // The host's error type for a command that failed. The runtime takes a thrown value as the `err` of the result.
             throw { tag: 'command-failed', val: text(message, 'error') };
         },
-        hasPermission: (sender, permission) => sender.hasPermission(server, permission),
+        // QuickJS may return a promise for this async WIT call. Only a synchronous grant allows execution.
+        hasPermission: (sender, permission) => sender.hasPermission(permission) === true,
     };
 
     for (const permission of commandPermissionInfos(tree)) {

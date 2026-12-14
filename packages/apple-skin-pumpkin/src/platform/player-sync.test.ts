@@ -185,6 +185,54 @@ describe('PlayerSync', () => {
         expect(player.flags(REGENERATION)).toEqual([false, true]);
     });
 
+    it('coalesces late AppleSkin channel registrations into one fresh snapshot on the next tick', () => {
+        const { player, server, sync } = setup();
+        sync.joined(player.host);
+        player.sent.length = 0;
+
+        sync.channelRegistered(player.host, 'other:saturation');
+        sync.tick(server.host);
+        expect(player.sent).toEqual([]);
+
+        for (const channel of [SATURATION, EXHAUSTION, REGENERATION]) sync.channelRegistered(player.host, channel);
+        expect(player.sent).toEqual([]);
+        sync.tick(server.host);
+        sync.tick(server.host);
+        expect(player.channels).toEqual([SATURATION, EXHAUSTION, REGENERATION]);
+    });
+
+    it('sends the destination world rule and fresh hunger after a respawn even if hunger is unchanged', () => {
+        const { player, server, sync } = setup();
+        sync.joined(player.host);
+        player.sent.length = 0;
+
+        sync.requestRefresh(player.host);
+        player.world = new FakeWorld('arena');
+        player.world.naturalRegeneration = false;
+        sync.tick(server.host);
+
+        expect(player.flags(REGENERATION)).toEqual([false]);
+        expect(player.floats(SATURATION)).toEqual([5]);
+        expect(player.floats(EXHAUSTION)).toEqual([Math.fround(0.4)]);
+    });
+
+    it('syncs regeneration when listing players consumes the world handle', () => {
+        const { player, server, sync, log } = setup();
+        const transferred = () => {
+            throw new Error('World handle transferred to Pumpkin');
+        };
+        server.getPlayersInWorld = (world) => {
+            world.getGameRule = transferred;
+            world.getName = transferred;
+            return [player.host];
+        };
+
+        sync.tick(server.host);
+
+        expect(player.flags(REGENERATION)).toEqual([true]);
+        expect(log.of('warn')).toEqual([]);
+    });
+
     it('reads the game rule once per world on a tick, however many players are in it', () => {
         const ada = new FakePlayer('ada');
         const grace = new FakePlayer('grace');

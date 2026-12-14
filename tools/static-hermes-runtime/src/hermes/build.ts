@@ -113,7 +113,7 @@ export async function buildHermesWithLockHeld(options: HermesBuildOptions): Prom
         const completedFingerprint = hermesBuildFingerprint(options, artifacts, environment, filesystem, runner);
         saveHermesBuildCache(completedFingerprint, buildStatePath, options.cacheRoot, filesystem);
     }
-    console.log(`Static Hermes is ready. Source: ${options.source}; WASI 2 libraries: ${options.wasiBuild}`);
+    console.log(`Static Hermes is ready. Source: ${options.source}; WASI 3 libraries: ${options.wasiBuild}`);
 }
 
 /**
@@ -167,8 +167,8 @@ export function hermesBuildFingerprint(
         ].map((filename) => [path.relative(options.packageRoot, filename), fileDigest(filename, filesystem)]),
         toolchain: {
             wasiSdk: options.wasiSdk,
-            wasiC: runner.output(wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip2-clang', platform), ['--version']),
-            wasiCxx: runner.output(wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip2-clang++', platform), [
+            wasiC: runner.output(wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip3-clang', platform), ['--version']),
+            wasiCxx: runner.output(wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip3-clang++', platform), [
                 '--version',
             ]),
             hostC: compilerIdentity(
@@ -192,7 +192,7 @@ export function hermesBuildFingerprint(
             wasiHostC: compilerIdentity(
                 options.wasiBuild,
                 'CMAKE_C_COMPILER',
-                wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip2-clang', platform),
+                wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip3-clang', platform),
                 filesystem,
                 runner,
                 platform,
@@ -201,7 +201,7 @@ export function hermesBuildFingerprint(
             wasiHostCxx: compilerIdentity(
                 options.wasiBuild,
                 'CMAKE_CXX_COMPILER',
-                wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip2-clang++', platform),
+                wasiSdkCompilerPath(options.wasiSdk, 'wasm32-wasip3-clang++', platform),
                 filesystem,
                 runner,
                 platform,
@@ -737,7 +737,7 @@ function configureAndBuildHermes(
     filesystem.mkdirSync(options.hostBuild, { recursive: true });
     filesystem.mkdirSync(options.wasiBuild, { recursive: true });
     if (!filesystem.existsSync(options.toolchainFile)) {
-        throw new Error(`WASI 2 Hermes toolchain file not found: ${options.toolchainFile}`);
+        throw new Error(`WASI 3 Hermes toolchain file not found: ${options.toolchainFile}`);
     }
     copyToolchainIntoWasiBuild(options, filesystem);
     for (const args of hermesCMakeCommands(options, environment)) runner.run('cmake', args);
@@ -767,7 +767,7 @@ function copyToolchainIntoWasiBuild(options: HermesBuildOptions, filesystem: Her
 }
 
 function wasiBuildToolchainFile(wasiBuild: string): string {
-    return path.resolve(wasiBuild, 'wasi-sdk-hermes-p2.cmake');
+    return path.resolve(wasiBuild, 'wasi-sdk-hermes-p3.cmake');
 }
 
 /**

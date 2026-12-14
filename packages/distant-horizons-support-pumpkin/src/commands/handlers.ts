@@ -1,4 +1,4 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import { CommandFailed, type CommandHandlers, type CommandLine, errorLine } from '@pumpkin-plugins/docs';
 import { color } from '@pumpkin-plugins/minecraft-colors';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';

@@ -3,10 +3,10 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { buildProbePlugin, type ProbePlugin, saveEvidence } from './fixtures/probe-plugin.ts';
 
 const source = /* TypeScript */ `
-import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { CommandFailed, defineCommands } from '@pumpkin-plugins/docs';
 import { runCommand } from '@pumpkin-plugins/plugin-kit/host';
 import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';

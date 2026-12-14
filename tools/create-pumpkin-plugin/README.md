@@ -37,7 +37,7 @@ The TypeScript template uses `src/plugin.ts`. The JavaScript template uses `src/
 | --- | --- |
 | Node.js minimum (creator CLI, JavaScript starter, TypeScript starter) | `>=24.21.0` |
 | CI Node.js pin | `24.21.0` |
-| Packed-consumer package manager | `pnpm` `12.11.2` |
+| Packed-consumer package manager | `pnpm` `12.29.0` |
 | Linux x64 runner | `ubuntu-26.04` |
 | macOS arm64 runner | `macos-15` |
 | Windows x64 runner | `windows-2025` |
@@ -50,8 +50,8 @@ The TypeScript template uses `src/plugin.ts`. The JavaScript template uses `src/
 
 | Starter | Package version | Package dependencies | Host WIT imports |
 | --- | --- | --- | --- |
-| JavaScript | `0.1.0` | `@pumpkin-plugins/build@^0.1.5`, `@pumpkin-plugins/pumpkin-api@^0.1.0` | `pumpkin:plugin/metadata@0.1.0` |
-| TypeScript | `0.1.0` | `@pumpkin-plugins/build@^0.1.5`, `@pumpkin-plugins/pumpkin-api@^0.1.0` | `pumpkin:plugin/metadata@0.1.0` |
+| JavaScript | `0.1.0` | `@pumpkin-plugins/build@^0.1.5`, `@pumpkin-plugins/pumpkin-api@^0.2.0` | `pumpkin:plugin/metadata@0.2.0` |
+| TypeScript | `0.1.0` | `@pumpkin-plugins/build@^0.1.5`, `@pumpkin-plugins/pumpkin-api@^0.2.0` | `pumpkin:plugin/metadata@0.2.0` |
 <!-- docs:end template-defaults -->
 
 The npm package dependency range and host WIT interface version identify separate compatibility layers. See the [ABI and runtime guide](../../docs/plugin-api/abi-and-runtime.md) for compatibility with Pumpkin server releases.

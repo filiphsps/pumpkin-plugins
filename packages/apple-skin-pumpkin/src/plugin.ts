@@ -1,5 +1,5 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { PlayerJoinEventData, PlayerLeaveEventData } from 'pumpkin:plugin/event@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { PlayerJoinEvent, PlayerLeaveEvent } from 'pumpkin:plugin/event@0.2.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { hostLogger } from '@pumpkin-plugins/plugin-kit/host';
 import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
@@ -15,15 +15,23 @@ class AppleSkinPumpkin extends PluginBase {
         super(info, __PLUGIN_VERSION__);
     }
 
-    /** Watches players arrive and leave, and reads everyone's hunger once per tick. */
+    /** Tracks client lifecycle changes and reads hunger at the end of each tick. */
     protected onPluginLoad(ctx: Context): void {
-        this.registerEvent(ctx, 'player-join-event', (_srv, evt: PlayerJoinEventData) => {
+        this.registerEvent(ctx, 'player-join', (_srv, evt: PlayerJoinEvent) => {
             this.sync.joined(evt.player);
         });
-        this.registerEvent(ctx, 'player-leave-event', (_srv, evt: PlayerLeaveEventData) => {
+        this.registerEvent(ctx, 'player-leave', (_srv, evt: PlayerLeaveEvent) => {
             this.sync.left(evt.player);
         });
-        this.registerEvent(ctx, 'server-tick-end-event', (srv) => {
+        this.registerEvent(ctx, 'player-register-channel', (_srv, evt) => {
+            if (!evt.cancelled) this.sync.channelRegistered(evt.player, evt.channel);
+        });
+        for (const event of ['player-respawn', 'player-changed-world'] as const) {
+            this.registerEvent(ctx, event, (_srv, evt) => {
+                this.sync.requestRefresh(evt.player);
+            });
+        }
+        this.registerEvent(ctx, 'server-tick-end', (srv) => {
             this.sync.tick(srv);
         });
     }

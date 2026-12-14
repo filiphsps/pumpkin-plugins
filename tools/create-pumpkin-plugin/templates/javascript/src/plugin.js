@@ -1,7 +1,7 @@
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 
 class StarterPlugin extends Plugin {
-    /** @returns {import('pumpkin:plugin/metadata@0.1.0').PluginMetadata} */
+    /** @returns {import('pumpkin:plugin/metadata@0.2.0').PluginMetadata} */
     metadata() {
         return {
             name: '__PLUGIN_NAME__',

@@ -1,10 +1,10 @@
-# Derived from wasi-sdk 34's share/cmake/wasi-sdk-p2.cmake.
+# Derived from wasi-sdk 34's share/cmake/wasi-sdk-p3.cmake.
 # Hermes' CMake checks UNIX while selecting its platform support sources.
 set(CMAKE_SYSTEM_NAME WASI)
 set(CMAKE_SYSTEM_VERSION 1)
 set(CMAKE_SYSTEM_PROCESSOR wasm32)
 set(CMAKE_EXECUTABLE_SUFFIX .wasm)
-set(triple wasm32-wasip2)
+set(triple wasm32-wasip3)
 
 if(CMAKE_HOST_WIN32)
     set(WASI_HOST_EXE_SUFFIX ".exe")

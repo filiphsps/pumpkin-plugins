@@ -108,7 +108,7 @@ it('prepares the pinned source, applies patches, and builds with resolved cache 
         patches,
     });
     expect(mocks.withBuildLock).toHaveBeenCalledWith('/cache/hermes', expect.any(Function), {
-        resources: ['/cache/hermes/source', '/cache/hermes/build-host', '/cache/hermes/build-wasip2'],
+        resources: ['/cache/hermes/source', '/cache/hermes/build-host', '/cache/hermes/build-wasip3'],
     });
     expect(mocks.buildHermesWithLockHeld).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -116,9 +116,9 @@ it('prepares the pinned source, applies patches, and builds with resolved cache 
             cacheRoot: '/cache/hermes',
             source: '/cache/hermes/source',
             hostBuild: '/cache/hermes/build-host',
-            wasiBuild: '/cache/hermes/build-wasip2',
+            wasiBuild: '/cache/hermes/build-wasip3',
             wasiSdk: '/toolchain/wasi-sdk',
-            toolchainFile: '/package/cmake/wasi-sdk-hermes-p2.cmake',
+            toolchainFile: '/package/cmake/wasi-sdk-hermes-p3.cmake',
             pin,
             patches,
             environment,

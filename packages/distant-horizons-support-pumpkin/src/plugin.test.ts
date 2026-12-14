@@ -1,7 +1,8 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LodCache } from './lod/cache.ts';
 import { CHANNEL, encodeSection, packet } from './protocol/messages.ts';
 
 // Only the host is fake here: Pumpkin's lifecycle base, WIT imports, the data folder and command
@@ -50,19 +51,19 @@ vi.mock('@pumpkin-plugins/plugin-kit/register-commands', () => ({
         host.commands = handlers;
     },
 }));
-vi.mock('pumpkin:plugin/logging@0.1.0', () => ({
+vi.mock('pumpkin:plugin/logging@0.2.0', () => ({
     log: (level: string, message: string) => {
         if (host.transitionLogFails && message.includes('PumpkinPIE provider is')) throw new Error('log unavailable');
         host.logs.push({ level, message });
     },
 }));
-vi.mock('pumpkin:plugin/scheduler@0.1.0', () => ({}));
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({ TextComponent: class {} }));
-vi.mock('pumpkin:plugin/world@0.1.0', () => ({
+vi.mock('pumpkin:plugin/scheduler@0.2.0', () => ({}));
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({ TextComponent: class {} }));
+vi.mock('pumpkin:plugin/world@0.2.0', () => ({
     blockStateToInfo: () => ({ name: 'minecraft:stone', properties: [] }),
 }));
 // PumpkinPIE is not installed until a test sets the provider's reply.
-vi.mock('pumpkin:plugin/ipc@0.1.0', () => ({
+vi.mock('pumpkin:plugin/ipc@0.2.0', () => ({
     sendIpcMessage: () =>
         host.ipcReply ? { tag: 'ok', val: host.ipcReply } : { tag: 'err', val: 'plugin not loaded' },
 }));
@@ -84,7 +85,7 @@ function workerTicks(): number {
 }
 
 function tickEnd(tickServer = server): void {
-    const handler = host.events.get('server-tick-end-event');
+    const handler = host.events.get('server-tick-end');
     if (!handler) throw new Error('Tick-end handler was not registered');
     handler(tickServer);
 }
@@ -107,9 +108,10 @@ function javaPlayers(names: readonly string[]) {
                     getName: () => 'world',
                     getDimension: () => 'minecraft:overworld',
                     getMinY: () => 0,
+                    getHeight: () => 384,
                     getWorldBorder: () =>
                         handle({ getCenterX: () => 0, getCenterZ: () => 0, getSize: () => 60_000_000 }),
-                    getChunk: () => handle({}),
+                    isChunkLoaded: () => true,
                     getBlockStateId: () => 1,
                     getBiome: () => 'plains',
                     getTopBlockY: () => 0,
@@ -125,7 +127,7 @@ function javaPlayers(names: readonly string[]) {
         },
     } as unknown as Server;
     const send = (name: string, data: Uint8Array) => {
-        const handler = host.events.get('player-custom-payload-event');
+        const handler = host.events.get('player-custom-payload');
         if (!handler) throw new Error('Custom payload handler was not registered');
         handler(server, { channel: CHANNEL, player: player(name), data });
     };
@@ -204,6 +206,39 @@ describe('DistantHorizonsSupportPumpkin lifecycle', () => {
 
         expect(Object.fromEntries(players.lookups)).toEqual({ Alice: 1, Bob: 1, Carol: 1 });
         expect(players.open()).toBe(0);
+        plugin.onPluginUnload(context);
+    });
+
+    it('invalidates only the reported world and sections, including breaks without a player', () => {
+        const files = host.files;
+        if (!files) throw new Error('Missing plugin files');
+        const cache = new LodCache(files, 0, 10);
+        for (const key of ['mine:0:0', 'mine:1:0', 'mine:-1:0', 'mine:0:1', 'world:0:0'])
+            cache.put(key, { updated: 1, data: new Uint8Array(100) });
+        const plugin = loadedPlugin();
+        plugin.onPluginLoad(context);
+        const targetWorld = { getName: () => 'mine' };
+        const changed = { targetWorld, cancelled: false };
+        host.events.get('block-break')?.(server, { ...changed, blockPos: { x: 0, y: 60, z: 0 } });
+        host.events.get('entity-explode')?.(server, {
+            ...changed,
+            affectedBlocks: [
+                { x: 64, y: 60, z: 0 },
+                { x: -1, y: 60, z: 0 },
+            ],
+        });
+        host.events.get('block-form')?.(server, {
+            targetWorld,
+            cancelled: true,
+            blockPos: { x: 0, y: 70, z: 64 },
+        });
+
+        const persisted = new LodCache(files, 0, 10);
+        expect(persisted.has('mine:0:0')).toBe(false);
+        expect(persisted.has('mine:1:0')).toBe(false);
+        expect(persisted.has('mine:-1:0')).toBe(false);
+        expect(persisted.has('world:0:0')).toBe(true);
+        expect(persisted.has('mine:0:1')).toBe(true);
         plugin.onPluginUnload(context);
     });
 

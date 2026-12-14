@@ -333,3 +333,32 @@ function runGit(args) {
 function errorMessage(error) {
     return (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim();
 }
+
+/**
+ * Run jco on the synchronous guest view used by wit-bindgen --sync all.
+ * The component still imports and exports the unmodified async WIT.
+ *
+ * @param {string} witDir - Pinned plugin world, possibly extended with WASI imports.
+ * @param {string} outputDirectory - Destination for guest types.
+ * @param {string} jco - Resolved jco CLI entry point.
+ */
+export function generateGuestTypes(witDir, outputDirectory, jco) {
+    fs.mkdirSync(outputDirectory, { recursive: true });
+    const view = fs.mkdtempSync(path.join(outputDirectory, '.wit-'));
+    try {
+        fs.cpSync(witDir, view, { recursive: true });
+        for (const name of fs.readdirSync(view)) {
+            if (!name.endsWith('.wit')) continue;
+            const file = path.join(view, name);
+            const source = fs.readFileSync(file, 'utf8');
+            fs.writeFileSync(file, source.replace(/\basync\s+func\s*\(/g, 'func('));
+        }
+        execFileSync(
+            process.execPath,
+            [jco, 'guest-types', view, '-n', 'plugin', '-o', outputDirectory, '--name', 'index', '--quiet'],
+            { stdio: 'inherit' },
+        );
+    } finally {
+        fs.rmSync(view, { recursive: true, force: true });
+    }
+}

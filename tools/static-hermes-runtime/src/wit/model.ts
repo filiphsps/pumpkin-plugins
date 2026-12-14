@@ -1,18 +1,6 @@
 /** Primitive WIT values emitted directly in wasm-tools' resolved JSON. */
 export type WitPrimitive =
-    | 'bool'
-    | 'u8'
-    | 'u16'
-    | 'u32'
-    | 'u64'
-    | 's8'
-    | 's16'
-    | 's32'
-    | 's64'
-    | 'f32'
-    | 'f64'
-    | 'char'
-    | 'string';
+    'bool' | 'u8' | 'u16' | 'u32' | 'u64' | 's8' | 's16' | 's32' | 's64' | 'f32' | 'f64' | 'char' | 'string';
 
 /** A primitive WIT value or an index into the resolved document's type table. */
 export type WitToolsTypeReference = WitPrimitive | number;
@@ -45,6 +33,7 @@ export type WitToolsTypeKind =
     | { option: WitToolsTypeReference }
     | { result: { ok: WitToolsTypeReference | null; err: WitToolsTypeReference | null } }
     | { list: WitToolsTypeReference }
+    | { future: null }
     | { tuple: { types: WitToolsTypeReference[] } }
     | { type: WitToolsTypeReference }
     | { handle: { borrow: number } | { own: number } };
@@ -230,8 +219,11 @@ function parseFunction(value: unknown, at: string): WitToolsFunction {
 }
 
 function parseFunctionKind(value: unknown, at: string): WitToolsFunctionKind {
-    if (value === 'freestanding') return value;
+    // wit-bindgen --sync all lowers async calls to the same C signatures as synchronous calls.
+    if (value === 'freestanding' || value === 'async-freestanding') return 'freestanding';
     const kind = objectAt(value, `${at}.kind`);
+    if (Object.hasOwn(kind, 'async-method'))
+        return { method: integerAt(kind['async-method'], `${at}.kind.async-method`) };
     for (const name of ['constructor', 'method', 'static'] as const) {
         if (Object.hasOwn(kind, name))
             return { [name]: integerAt(kind[name], `${at}.kind.${name}`) } as WitToolsFunctionKind;
@@ -264,6 +256,7 @@ function parseTypeKind(value: unknown, name: string): WitToolsTypeKind {
     const keys = Object.keys(kind);
     if (keys.length !== 1) throw new Error(`Invalid WIT JSON type kind for ${name}`);
     const key = keys[0];
+    if (key === 'future' && kind.future === null) return { future: null };
     switch (key) {
         case 'record': {
             const fields = arrayAt(objectAt(kind.record, `type ${name}.record`).fields, `type ${name}.fields`).map(
@@ -418,7 +411,7 @@ function typeReferences(kind: WitToolsTypeKind): WitToolsTypeReference[] {
     if (typeof kind === 'string') return [];
     if ('record' in kind) return kind.record.fields.flatMap(({ type }) => (type === null ? [] : [type]));
     if ('variant' in kind) return kind.variant.cases.flatMap(({ type }) => (type === null ? [] : [type]));
-    if ('enum' in kind || 'flags' in kind) return [];
+    if ('enum' in kind || 'flags' in kind || 'future' in kind) return [];
     if ('option' in kind || 'list' in kind || 'type' in kind) return [Object.values(kind)[0] as WitToolsTypeReference];
     if ('result' in kind)
         return [kind.result.ok, kind.result.err].filter((type): type is WitToolsTypeReference => type !== null);

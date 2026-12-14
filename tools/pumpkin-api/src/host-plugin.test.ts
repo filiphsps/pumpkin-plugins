@@ -1,5 +1,5 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const host = vi.hoisted(() => ({
@@ -10,7 +10,7 @@ const host = vi.hoisted(() => ({
     cancelFailure: false,
     cancelled: [] as number[],
 }));
-vi.mock('pumpkin:plugin/scheduler@0.1.0', () => ({
+vi.mock('pumpkin:plugin/scheduler@0.2.0', () => ({
     scheduleDelayedTask(handlerId: number, delayTicks: bigint) {
         host.scheduled.push(handlerId);
         host.scheduledTicks.push([delayTicks]);

@@ -1,4 +1,4 @@
-import type { ClientboundPacket } from 'pumpkin:plugin/java-packets@0.1.0';
+import type { ClientboundPacket } from 'pumpkin:plugin/java-packets@0.2.0';
 import { describe, expect, it } from 'vitest';
 import { createWaypoint, type Waypoint } from '../waypoints/model.ts';
 import type { WaypointHudRenderer, WaypointHudViewer } from './renderer.ts';

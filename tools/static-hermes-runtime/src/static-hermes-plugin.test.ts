@@ -75,7 +75,7 @@ async function bundle(
 describe('Static Hermes esbuild plugin', () => {
     it('dispatches a bundled Pumpkin facade call to its host adapter', async () => {
         const code = await bundle(
-            "import { blockStateToInfo } from 'pumpkin:plugin/world@0.1.0'; globalThis.result = blockStateToInfo(42);",
+            "import { blockStateToInfo } from 'pumpkin:plugin/world@0.2.0'; globalThis.result = blockStateToInfo(42);",
             { witDir: apiWitDir },
         );
         const hostResult = { name: 'stone' };

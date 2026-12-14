@@ -26,9 +26,9 @@ different viewers. It never changes player identities, skins or who appears in t
 
 ## Placeholders
 
-Templates can contain tokens such as `%player_name%`. Without any other plugin, TabDisplay fills in
-two of them itself: `%player_name%` and `%server_online%`, the number of players online. That covers
-the default config, so a fresh install shows real names and counts.
+Without any other plugin, TabDisplay fills in `%player_name%`, `%player_ping%` (latency in
+milliseconds) and `%server_online%` (the number of players online). To show a player’s ping
+beside their name, set `text = "%player_name% (%player_ping% ms)"` under `[entry]`.
 
 Every other token needs [PumpkinPIE](https://github.com/Rennex07/PumpkinPIE/releases), a separate
 plugin that TabDisplay doesn't bundle. Install a PumpkinPIE release built for your Pumpkin version

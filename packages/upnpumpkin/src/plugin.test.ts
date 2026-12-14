@@ -1,4 +1,4 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface LoadedPlugin {
@@ -63,6 +63,9 @@ vi.mock('./platform/wasi-network.ts', () => ({
 }));
 vi.mock('./platform/wasi-sockets.ts', () => ({ wasiSockets: {} }));
 
+const server = { getPort: () => 25565, getBedrockIp: () => '127.0.0.1', [Symbol.dispose]: vi.fn() };
+const context = { getServer: () => server } as unknown as Context;
+
 describe('UPnPumpkin lifecycle', () => {
     beforeEach(async () => {
         vi.resetModules();
@@ -78,7 +81,6 @@ describe('UPnPumpkin lifecycle', () => {
         const files = state.files;
         if (plugin === undefined || files === undefined) throw new Error('Missing plugin fixture');
         const module = await import('./plugin.ts');
-        const context = {} as Context;
 
         plugin.onPluginLoad(context);
         expect(module.handleIpcMessage('TestPlugin', new Uint8Array())).toEqual(new Uint8Array([1]));
@@ -99,7 +101,7 @@ describe('UPnPumpkin lifecycle', () => {
             throw new Error('registration failed');
         });
 
-        expect(() => plugin.onPluginLoad({} as Context)).toThrow('registration failed');
+        expect(() => plugin.onPluginLoad(context)).toThrow('registration failed');
 
         expect.soft(state.stopForwarder).toHaveBeenCalledOnce();
         expect.soft(state.cancelTask).toHaveBeenCalledOnce();
@@ -113,7 +115,6 @@ describe('UPnPumpkin lifecycle', () => {
         state.cancelTask.mockImplementationOnce(() => {
             throw new Error('cancellation failed');
         });
-        const context = {} as Context;
         plugin.onPluginLoad(context);
 
         expect(() => plugin.onPluginUnload(context)).toThrow('cancellation failed');
@@ -138,8 +139,9 @@ describe('UPnPumpkin lifecycle', () => {
             throw new Error('start failed');
         });
 
-        expect(() => plugin.onPluginLoad({} as Context)).toThrow('start failed');
+        expect(() => plugin.onPluginLoad(context)).toThrow('start failed');
 
+        expect(server[Symbol.dispose]).toHaveBeenCalledOnce();
         expect.soft(state.stopForwarder).toHaveBeenCalledOnce();
         expect(state.cancelTask).not.toHaveBeenCalled();
         expect.soft(files[Symbol.dispose]).toHaveBeenCalledOnce();
@@ -153,7 +155,7 @@ describe('UPnPumpkin lifecycle', () => {
             throw new Error('network setup failed');
         });
 
-        expect(() => plugin.onPluginLoad({} as Context)).toThrow('network setup failed');
+        expect(() => plugin.onPluginLoad(context)).toThrow('network setup failed');
 
         expect(files[Symbol.dispose]).toHaveBeenCalledOnce();
     });

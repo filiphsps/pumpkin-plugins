@@ -18,6 +18,7 @@ permissions, resource ownership, and runtime limits.
 | Dependency aliases and resolved WIT types | [`src/wit/resolver.ts`](../src/wit/resolver.ts) |
 | Used methods, feature closure, event fields, and adapter plans | [`src/wit/analysis.ts`](../src/wit/analysis.ts) |
 | JavaScript facades and native adapter emission | [`src/wit/emitters.ts`](../src/wit/emitters.ts) |
+| WASI 0.3 HTTP bindings, filesystem and IPv4 socket adapters | [`src/component/templates/`](../src/component/templates/) |
 | Runtime shim and API enum generation | [`src/wit/generation.ts`](../src/wit/generation.ts) |
 | Hermes preparation stages | [`src/hermes/prepare.ts`](../src/hermes/prepare.ts) |
 | Hermes source pin and checkout | [`src/hermes/source.ts`](../src/hermes/source.ts) |

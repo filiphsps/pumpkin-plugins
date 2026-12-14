@@ -1,4 +1,4 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { CommandHost } from '@pumpkin-plugins/plugin-kit/commands';
 import { buildCommands } from '@pumpkin-plugins/plugin-kit/commands';
 import { FakeCommandHost, type FakeNode, MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';

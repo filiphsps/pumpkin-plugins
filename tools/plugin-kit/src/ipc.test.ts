@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const host = vi.hoisted(() => ({ send: vi.fn() }));
-vi.mock('pumpkin:plugin/ipc@0.1.0', () => ({ sendIpcMessage: host.send }));
+vi.mock('pumpkin:plugin/ipc@0.2.0', () => ({ sendIpcMessage: host.send }));
 
 import { ipcSend } from './ipc.ts';
 

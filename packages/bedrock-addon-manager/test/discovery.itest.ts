@@ -28,13 +28,23 @@ describe('pack discovery', () => {
     });
 
     it('warns about a broken pack and lists the good ones', async () => {
+        // A high-bit local header offset must not turn into zero in the compiled plugin.
+        const offsetPack = makeMcpack();
+        const zip = new DataView(offsetPack.buffer, offsetPack.byteOffset, offsetPack.byteLength);
+        const directory = zip.getUint32(offsetPack.length - 22 + 16, true);
+        zip.setUint32(directory + 42, 0x80000000, true);
         const r = await start({
             name: 'broken',
             config: (port) => portConfig(port),
-            files: { 'packs/good.mcpack': makeMcpack(), 'packs/bad.mcpack': 'not a zip' },
+            files: {
+                'packs/good.mcpack': makeMcpack(),
+                'packs/bad.mcpack': 'not a zip',
+                'packs/offset.mcpack': offsetPack,
+            },
         });
         await r.server.waitForLog(/Found 1 Bedrock pack: good\.mcpack/);
         await r.server.waitForLog(/bad\.mcpack: not a valid zip archive/);
+        expect(r.server.logs()).toContain('offset.mcpack: not a valid zip archive');
     });
 
     it('lists packs that share a UUID only once', async () => {

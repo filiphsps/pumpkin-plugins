@@ -26,9 +26,11 @@ Players outside your home network can only connect if your router forwards the s
 this machine. UPnPumpkin asks the router to do that, with UPnP or NAT-PMP, so you don't have to log
 in to it:
 
-- It opens the Java Edition port (TCP 25565) and the Bedrock Edition port (19132, both TCP and UDP:
-  Bedrock clients set up the connection over TCP, then use UDP for the server list and for play).
-  Change them in `config.toml` if your server listens elsewhere.
+- It reads the Java TCP port from Pumpkin. An explicit `java.port` in `config.toml` takes precedence.
+  Remove that setting from older configs to follow Pumpkin's port automatically. If you run a
+  Bedrock-only server, set `java.enabled = false` because Pumpkin reports the Java port even then.
+- When Bedrock and NetherNet are enabled, it opens the Bedrock port over TCP and UDP.
+  Pumpkin reports the Bedrock address only, so set `bedrock.port` if you use a port other than 19132.
 - Ports are leased and renewed at half the lease time or every five minutes, whichever comes first,
   and they are closed again when the server stops. If the server dies, the router drops them when
   the lease runs out. Routers that only accept permanent mappings keep them after a crash until you
@@ -146,8 +148,8 @@ Settings live in `plugins/data/UPnPumpkin/config.toml`. The plugin creates the f
 | `router.upnp_search` | string | `"239.255.255.250:1900"` | Where UPnP searches are sent. The default is the multicast address every router listens on. Set the router's own address (for example "192.168.1.1:1900") when multicast is blocked on your network. |
 | `router.nat_pmp_gateway` | string | `""` | The router to use for NAT-PMP, as "address:5351". Empty means the first and last address of the local network are tried. |
 | `java.enabled` | boolean | `true` | Open the Java Edition port. |
-| `java.port` | integer | `25565` | Port of the Java Edition listener. |
-| `bedrock.enabled` | boolean | `true` | Open the Bedrock Edition port for UDP and TCP. |
+| `java.port` | integer | none | Override the Java port reported by Pumpkin. Leave this unset to follow the server port. |
+| `bedrock.enabled` | boolean | `true` | Open the Bedrock port for UDP and TCP when Pumpkin has NetherNet enabled. |
 | `bedrock.port` | integer | `19132` | Port of the Bedrock Edition listener. |
 | `plugins.allow_requests` | boolean | `true` | Let other plugins ask for ports to be opened, for example BedrockAddonManager for its pack downloads. They are closed again when the plugin stops asking. |
 | `plugins.allowed` | string[] | `["BedrockAddonManager"]` | The plugins that may ask for ports. Any port a plugin asks for is opened to the internet, so only list plugins you trust with that. |
@@ -190,14 +192,14 @@ nat_pmp_gateway = ""
 # Open the Java Edition port.
 enabled = true
 
-# Port of the Java Edition listener.
-port = 25565
+# Override the Java port reported by Pumpkin. Leave this unset to follow the server port.
+# port = 25565
 
 # The Bedrock Edition port. It is opened for UDP and TCP: Bedrock players connect over UDP, and the
 # connection is set up over TCP on the same port.
 [bedrock]
 
-# Open the Bedrock Edition port for UDP and TCP.
+# Open the Bedrock port for UDP and TCP when Pumpkin has NetherNet enabled.
 enabled = true
 
 # Port of the Bedrock Edition listener.

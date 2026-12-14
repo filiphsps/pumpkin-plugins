@@ -109,12 +109,12 @@ export const schema = defineConfig(PLUGIN_NAME, {
     }),
     worlds: table({
         description:
-            'Per-world terrain capture settings. Vanilla dimensions use their standard heights; unknown dimensions require a height override.',
+            'Per-world terrain capture settings. By default the plugin reads each dimension’s height from Pumpkin.',
         entryName: 'world',
         exampleKey: 'world',
         fields: {
             height: int({
-                description: 'World height in blocks above its minimum Y.',
+                description: 'Override the height reported by Pumpkin, in blocks above the minimum Y.',
                 example: 384,
                 min: 1,
                 max: 4095,

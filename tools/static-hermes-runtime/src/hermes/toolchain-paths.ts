@@ -40,13 +40,13 @@ export function configuredExecutablePath(filename: string, platform: NodeJS.Plat
  * Return the target compiler path in an installed WASI SDK.
  *
  * @param sdkRoot - Installed WASI SDK directory.
- * @param compiler - C or C++ `wasm32-wasip2` compiler name.
+ * @param compiler - C or C++ WASI SDK compiler name.
  * @param platform - Host platform; defaults to the current process platform.
  * @returns The compiler path inside the SDK.
  */
 export function wasiSdkCompilerPath(
     sdkRoot: string,
-    compiler: 'wasm32-wasip2-clang' | 'wasm32-wasip2-clang++',
+    compiler: 'wasm32-wasip3-clang' | 'wasm32-wasip3-clang++',
     platform: NodeJS.Platform = process.platform,
 ): string {
     return executablePath(path.join(sdkRoot, 'bin'), compiler, platform);

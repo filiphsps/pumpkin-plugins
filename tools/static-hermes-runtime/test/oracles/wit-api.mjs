@@ -2803,8 +2803,8 @@ function parseVariants(body, witPath) {
 function parseFunctions(body, witPath, includeConstructors = false) {
     const functions = [];
     const pattern = includeConstructors
-        ? /\bconstructor\s*\(|\b%?([a-zA-Z][\w-]*)\s*:\s*(static\s+)?func\s*\(/g
-        : /\b%?([a-zA-Z][\w-]*)\s*:\s*func\s*\(/g;
+        ? /\bconstructor\s*\(|\b%?([a-zA-Z][\w-]*)\s*:\s*(static\s+)?(?:async\s+)?func\s*\(/g
+        : /\b%?([a-zA-Z][\w-]*)\s*:\s*(?:async\s+)?func\s*\(/g;
     for (const match of body.matchAll(pattern)) {
         const isConstructor = match[0].startsWith('constructor');
         const open = match.index + match[0].lastIndexOf('(');

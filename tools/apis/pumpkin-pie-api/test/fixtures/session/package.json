@@ -16,7 +16,7 @@
     "pumpkinPlugin": {
         "entry": "src/plugin.ts",
         "output": "pumpkin-pie-session-fixture.wasm",
-        "engine": "quickjs",
+        "engine": "static-hermes",
         "wasi": []
     }
 }

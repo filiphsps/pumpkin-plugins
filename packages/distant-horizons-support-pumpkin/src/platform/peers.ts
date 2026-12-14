@@ -1,7 +1,7 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { TextComponent } from 'pumpkin:plugin/text@0.1.0';
-import { blockStateToInfo } from 'pumpkin:plugin/world@0.1.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { TextComponent } from 'pumpkin:plugin/text@0.2.0';
+import { blockStateToInfo } from 'pumpkin:plugin/world@0.2.0';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { TerrainAccess, TerrainRegion } from '@pumpkin-plugins/terrain';
 import type { Settings } from '../config/schema.ts';
@@ -43,13 +43,7 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
     if (!/^(?=.{1,150}$)([a-zA-Z0-9_-]+@)?[a-zA-Z0-9_-]+(:[a-zA-Z0-9_-]+)?$/.test(level))
         throw new Error('World name is not a valid DH level key');
     const minY = world.getMinY();
-    const height =
-        settings.worlds[level]?.height ??
-        (dimension === 'minecraft:overworld'
-            ? 384
-            : dimension === 'minecraft:the_nether' || dimension === 'minecraft:the_end'
-              ? 256
-              : 0);
+    const height = settings.worlds[level]?.height ?? world.getHeight();
     const border = held(handles, world.getWorldBorder());
     const borderX = border.getCenterX(),
         borderZ = border.getCenterZ(),
@@ -88,10 +82,9 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
             const lastChunkZ = Math.floor((region.originZ + region.depth - 1) / CHUNK_SIZE_BLOCKS);
             for (let x = firstChunkX; x <= lastChunkX; x++) {
                 for (let z = firstChunkZ; z <= lastChunkZ; z++) {
-                    // The pinned API can only read loaded chunks; it cannot load saved ones or generate new ones.
-                    let chunk: ReturnType<typeof world.getChunk>;
                     try {
-                        chunk = world.getChunk(x, z);
+                        if (!world.isChunkLoaded(x, z))
+                            return { status: 'unavailable', reason: `Chunk ${x}, ${z} is not loaded` };
                     } catch (err) {
                         // Host world resources can become unavailable while Pumpkin is stopping.
                         return {
@@ -99,9 +92,6 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
                             reason: `Chunk ${x}, ${z} could not be checked: ${String(err)}`,
                         };
                     }
-                    // Generated types say undefined for WIT option-none; Static Hermes lifts it as null.
-                    if (!chunk) return { status: 'unavailable', reason: `Chunk ${x}, ${z} is not loaded` };
-                    disposeWasiResource(chunk);
                 }
             }
             return { status: 'ready' };

@@ -31,8 +31,8 @@ changed, so no light block can replace terrain or be left behind after a crash.
 
 The light from a held item is shown only to the player holding it. Other players don't see it.
 
-DynamicLightsPumpkin supports Java Edition only. Pumpkin sends client-only block changes only to Java
-clients, so Bedrock players get no light.
+Pumpkin sends client-only block changes to Java and Bedrock players. How these lights appear on
+Bedrock clients still needs in-game verification.
 
 Built-in sources, including torches and lava buckets, are listed in `config.toml`. Remove an entry to
 disable it, change its `light_level`, or add any item ID you want to support.
@@ -41,9 +41,8 @@ Entity lights are enabled by default and also cover dropped items, so turning `e
 off turns off dropped-item lights too. The plugin checks entities within 15 blocks of each player along each axis every
 10 ticks by default and sends changes only when a configured entity light moves, changes level or leaves
 range. Configure `entity_sources` with Pumpkin entity names such as `blaze`, `magma-cube`, `glow-squid` or
-`glow-item-frame`. Dropped items use the same configured level as their held form when the plugin observes them
-spawn or drop. A player drop is identified only when exactly one new nearby item entity appears;
-ambiguous drops and existing drops after a plugin or server restart are deliberately not guessed at.
+`glow-item-frame`. Each refresh reads the actual stack of each nearby dropped item and uses its held
+light level. This also covers simultaneous drops and items already on the ground at startup.
 
 Use `/dynamiclights` to toggle dynamic lights for yourself. It is available to all players by default and
 remembers your choice, even after a name change. Overlapping sources use the brightest level, and

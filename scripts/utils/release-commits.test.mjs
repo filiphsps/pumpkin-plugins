@@ -303,11 +303,11 @@ describe('bundled release commits', () => {
         ];
         const catalogChangesByCommit = new Map([
             ['extension-support', []],
-            ['typescript-catalog', ['default:typescript']],
+            ['typescript-catalog', ['compiler-api:typescript']],
             ['vscode-catalog', ['default:@types/vscode']],
         ]);
 
-        assert.ok(inputs.catalogs.has('default:typescript'));
+        assert.ok(inputs.catalogs.has('compiler-api:typescript'));
         assert.ok(!inputs.catalogs.has('default:@types/vscode'));
         assert.ok(inputs.paths.has('tools/wasi-capabilities/src/index.ts'));
         assert.deepEqual(

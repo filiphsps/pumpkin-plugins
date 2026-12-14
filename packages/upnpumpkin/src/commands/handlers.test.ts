@@ -17,7 +17,7 @@ import { COMMAND_PERMISSION, commands } from './spec.ts';
 function setup(igd = new FakeIgd()) {
     const net = new FakeNetwork([igd]);
     const files = new MemoryFiles();
-    const forwarder = new PortForwarder(files, new MemoryLogger(), net);
+    const forwarder = new PortForwarder(files, new MemoryLogger(), net, { javaPort: 25565, bedrockEnabled: true });
     forwarder.start();
     const host = new FakeCommandHost();
     const built = buildCommands(host, commands, commandHandlers(forwarder));

@@ -54,7 +54,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "fast-xml-parser": "5.11.2",
+        "fast-xml-parser": "5.12.1",
         "fflate": "catalog:"
     },
     "devDependencies": {

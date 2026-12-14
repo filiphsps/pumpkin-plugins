@@ -15,7 +15,7 @@
     "pumpkinPlugin": {
         "entry": "src/plugin.ts",
         "output": "waypoints-pie-consumer-fixture.wasm",
-        "engine": "quickjs",
+        "engine": "static-hermes",
         "wasi": []
     }
 }

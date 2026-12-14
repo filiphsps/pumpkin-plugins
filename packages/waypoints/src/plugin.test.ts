@@ -1,5 +1,5 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { MemoryFiles } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WaypointCommandRuntime } from './commands/handlers.ts';
@@ -29,8 +29,8 @@ const state = vi.hoisted(() => ({
     routedMessage: undefined as Uint8Array | undefined,
 }));
 
-vi.mock('pumpkin:plugin/item-stack@0.1.0', () => ({ ItemStack: class {} }));
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({
+vi.mock('pumpkin:plugin/item-stack@0.2.0', () => ({ ItemStack: class {} }));
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({
     TextComponent: class {
         static fromJson() {
             return new this();
@@ -41,7 +41,7 @@ vi.mock('pumpkin:plugin/text@0.1.0', () => ({
         }
     },
 }));
-vi.mock('pumpkin:plugin/uuid@0.1.0', () => ({
+vi.mock('pumpkin:plugin/uuid@0.2.0', () => ({
     generate: () => ({ high: 3n, low: 4n }),
     parse: () => ({ high: 1n, low: 2n }),
     toString: () => '11111111-1111-4111-8111-111111111111',
@@ -199,7 +199,7 @@ describe('Waypoints plugin lifecycle', () => {
         const consume = state.commandRuntime?.consumePendingItemIconInput;
         if (consume === undefined) throw new Error('Command runtime was not registered');
         const playerSender = { isPlayer: () => true, getName: () => 'Alex' } as never;
-        state.events.get('player-command-send-event')?.(server, {
+        state.events.get('player-command-preprocess')?.(server, {
             player: { getName: () => 'Alex' },
             command: 'wp set icon Pumpkin minecraft:pumpkin_pie',
         });
@@ -208,7 +208,7 @@ describe('Waypoints plugin lifecycle', () => {
 
         const consoleSender = { isPlayer: () => false, isConsole: () => true, getName: () => 'Server' } as never;
         const rconSender = { isPlayer: () => false, isConsole: () => false, getName: () => 'Rcon' } as never;
-        state.events.get('server-command-event')?.(server, { command: 'wp set icon Pumpkin pumpkin_pie' });
+        state.events.get('server-command')?.(server, { command: 'wp set icon Pumpkin pumpkin_pie' });
         expect(consume(rconSender)).toBeUndefined();
         expect(consume(consoleSender)).toBe('pumpkin_pie');
         expect(consume(consoleSender)).toBeUndefined();

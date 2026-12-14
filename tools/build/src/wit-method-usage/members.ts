@@ -90,7 +90,8 @@ function collectMethod(analysis: Analysis, name: ts.Node, receiver?: ts.Node, me
         // infers types such as rest objects without the members code reads from them. Keep every
         // matching WIT operation rather than mistaking an unresolved member for unused code.
         if (isUntyped(receiverType) || (members.size === 0 && /\.[cm]?jsx?$/.test(receiver.getSourceFile().fileName))) {
-            for (const declaration of analysis.witDeclarations.get(memberName) ?? []) members.add(declaration);
+            for (const declaration of analysis.witDeclarations.get(memberName) ?? [])
+                analysis.report.addOperation(declaration, true);
         }
         for (const member of members) declarations.add(member);
     }

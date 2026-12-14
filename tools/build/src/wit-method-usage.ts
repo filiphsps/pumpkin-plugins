@@ -83,7 +83,16 @@ export function findUsedWitMethods({
         ts.forEachChild(node, visit);
     };
     for (const source of pluginSources) visit(source);
-    return report.result();
+    const result = report.result();
+    // Structural method discovery also matches ordinary .register() and .until() calls.
+    // GameTest resources are only reachable through an explicit import of that interface.
+    if (result && !pluginSources.some((source) => source.text.includes('pumpkin:plugin/gametest@'))) {
+        result.pumpkinMethods = result.pumpkinMethods.filter((name) => !name.startsWith('gametest.'));
+    }
+    // Only socket writes can produce an output stream for the outgoing GET client.
+    if (result && !result.wasiMethods.some((method) => method.startsWith('wasi:sockets/')))
+        result.wasiMethods = result.wasiMethods.filter((name) => !name.includes('#output-stream.'));
+    return result;
 }
 
 /**

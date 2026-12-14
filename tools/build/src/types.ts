@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
+import { generateGuestTypes } from '@pumpkin-plugins/pumpkin-api/wit';
 import { BuildError } from './errors.ts';
 import { replaceOutput } from './replace-output.ts';
 
@@ -24,11 +24,7 @@ export function generateTypes(witDir: string, outDir: string): void {
     try {
         fs.mkdirSync(generated);
         try {
-            execFileSync(
-                process.execPath,
-                [jco, 'guest-types', witDir, '-n', 'plugin', '-o', generated, '--name', 'index', '--quiet'],
-                { stdio: 'inherit' },
-            );
+            generateGuestTypes(witDir, generated, jco);
         } catch (error) {
             // jco has already written its diagnostics to the inherited stderr.
             const status = typeof error === 'object' && error !== null && 'status' in error ? error.status : undefined;

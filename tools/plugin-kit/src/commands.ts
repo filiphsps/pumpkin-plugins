@@ -1,4 +1,4 @@
-import type { Command, CommandNode } from 'pumpkin:plugin/command@0.1.0';
+import type { Command, CommandNode } from 'pumpkin:plugin/command@0.2.0';
 import {
     type CommandArgumentSpec,
     type CommandArgumentValue,
