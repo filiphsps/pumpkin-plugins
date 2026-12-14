@@ -213,6 +213,9 @@ describe('registerCommands', () => {
         });
         expect(hasPermission).toHaveBeenNthCalledWith(1, 'Demo:command.demo.public');
         expect(hasPermission).toHaveBeenNthCalledWith(2, 'Demo:command.demo.public');
+
+        hasPermission.mockResolvedValueOnce(false);
+        expect(() => publicCommand({ hasPermission })).toThrow(expect.objectContaining({ tag: 'command-failed' }));
     });
 
     it('registers the shared root-access permission once for multiple command groups', () => {

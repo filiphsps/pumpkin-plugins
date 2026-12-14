@@ -63,7 +63,9 @@ symlink removes the link, not its target.
 
 The command helpers build a typed command tree and register its handlers. The same tree supplies
 the documented command paths, so the registered commands and their documentation stay aligned.
-The generated API reference lists the kit's module entry points and exact types.
+Use Static Hermes for subcommands registered with `registerCommands`. The kit requires an immediate
+`true` from `sender.hasPermission`. In QuickJS, register a custom async handler and await that check
+before running the command.
 
 For unit tests, use `MemoryFiles`, the fake command host, and the in-memory logger to stand in for
 filesystem, command, and logging services. These fakes also expose common mistakes: for example,
