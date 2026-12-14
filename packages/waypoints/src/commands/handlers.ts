@@ -31,7 +31,7 @@ export interface WaypointCommandRuntime {
     consumePendingItemIconInput?(sender: CommandSender): string | undefined;
     createWaypointId(): string;
     readonly server: Server;
-    uuidFromString(id: string): Uuid | undefined;
+    uuidFromString(id: string): Uuid | null | undefined;
     uuidToString(id: Uuid): string;
     /** Checks an item key against Pumpkin's item registry without persisting an item stack. */
     validateItemIcon(key: string): boolean;
@@ -176,7 +176,7 @@ export function commandHandlers(runtime: WaypointCommandRuntime): CommandHandler
         'wp access revoke player <name> <player>': (sender, { name, player }) =>
             withAdmin(sender, () => {
                 // An offline player can only be named by UUID, which `/wp access list` shows.
-                if (runtime.uuidFromString(player) !== undefined) {
+                if (runtime.uuidFromString(player) != null) {
                     return updateGrant(runtime, name, { type: 'player', playerId: player.toLowerCase() }, false);
                 }
                 return withOnlinePlayer(
@@ -503,19 +503,13 @@ function teleportSelf(runtime: WaypointCommandRuntime, sender: CommandSender, na
     return withActor(runtime, sender, (actor) => {
         const waypoint = accessibleWaypoint(runtime, actor, name);
         if (waypoint === undefined) return [errorLine(INACCESSIBLE)];
-        return withDestination(runtime, waypoint, (world) => {
-            try {
-                actor.player.teleport(
-                    [waypoint.position.x, waypoint.position.y, waypoint.position.z],
-                    actor.player.getYaw(),
-                    actor.player.getPitch(),
-                    world,
-                );
-                return [`Teleported to ${waypoint.name}.`];
-            } catch {
-                return [errorLine('The server could not teleport you to that waypoint.')];
-            }
-        });
+        const error = teleportPlayer(
+            runtime,
+            waypoint,
+            actor.player,
+            'The server could not teleport you to that waypoint.',
+        );
+        return [error ?? `Teleported to ${waypoint.name}.`];
     });
 }
 
@@ -534,7 +528,7 @@ function teleportTargets(
         try {
             for (const target of targets) {
                 const targetUuid = runtime.uuidFromString(target.id);
-                if (targetUuid === undefined) return [errorLine('One or more selected players are no longer online.')];
+                if (targetUuid == null) return [errorLine('One or more selected players are no longer online.')];
                 const player = runtime.server.getPlayerByUuid(targetUuid) ?? undefined;
                 if (
                     player === undefined ||
@@ -545,42 +539,42 @@ function teleportTargets(
                 }
                 resolved.push(player);
             }
-            return withDestination(runtime, waypoint, (world) => {
-                try {
-                    for (const target of resolved) {
-                        target.teleport(
-                            [waypoint.position.x, waypoint.position.y, waypoint.position.z],
-                            target.getYaw(),
-                            target.getPitch(),
-                            world,
-                        );
-                    }
-                    return [
-                        `Teleported ${resolved.length} player${resolved.length === 1 ? '' : 's'} to ${waypoint.name}.`,
-                    ];
-                } catch {
-                    return [errorLine('The server could not teleport every selected player.')];
-                }
-            });
+            for (const target of resolved) {
+                const error = teleportPlayer(
+                    runtime,
+                    waypoint,
+                    target,
+                    'The server could not teleport every selected player.',
+                );
+                if (error) return [error];
+            }
+            return [`Teleported ${resolved.length} player${resolved.length === 1 ? '' : 's'} to ${waypoint.name}.`];
         } finally {
             for (const player of resolved) disposeWasiResource(player);
         }
     });
 }
 
-function withDestination(
+function teleportPlayer(
     runtime: WaypointCommandRuntime,
     waypoint: Waypoint,
-    run: (world: NonNullable<ReturnType<Server['getWorldByName']>>) => readonly CommandLine[],
-): CommandLine[] {
-    const world = runtime.server.getWorldByName(waypoint.dimension) ?? undefined;
-    if (world === undefined) return [errorLine('The waypoint dimension is not currently available.')];
+    player: Player,
+    failure: string,
+): CommandLine | undefined {
+    // Each teleport transfers its world handle to Pumpkin.
+    const world = runtime.server.getWorldByName(waypoint.dimension);
+    if (world == null) return errorLine('The waypoint dimension is not currently available.');
     try {
-        if (waypoint.position.y < world.getMinY())
-            return [errorLine('The waypoint is below the dimension build limit.')];
-        return [...run(world)];
+        const { x, y, z } = waypoint.position;
+        if (y < world.getMinY()) return errorLine('The waypoint is below the dimension build limit.');
+        try {
+            player.teleport([x, y, z], player.getYaw(), player.getPitch(), world);
+            return undefined;
+        } catch {
+            return errorLine(failure);
+        }
     } catch {
-        return [errorLine('The server could not use the waypoint destination.')];
+        return errorLine('The server could not use the waypoint destination.');
     } finally {
         disposeWasiResource(world);
     }
