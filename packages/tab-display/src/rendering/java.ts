@@ -70,6 +70,11 @@ export class JavaTabDisplayHost implements TabDisplayHost {
         }
     }
 
+    /** Reads the current player's latency only when a fallback template requests it. */
+    ping(uuidValue: string): number | undefined {
+        return this.activePlayers.get(uuidValue)?.player.getPing();
+    }
+
     /** Applies a literal styled custom tab row name on supported Java clients. */
     setEntryName(uuidValue: string, value: RenderedLine | undefined): ApplyResult {
         const active = this.activePlayers.get(uuidValue);

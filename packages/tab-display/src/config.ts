@@ -78,7 +78,7 @@ export const configSchema = defineConfig(PLUGIN_NAME, {
             }),
             missing_provider: str({
                 description:
-                    'Text to show for tokens other than `%player_name%` and `%server_online%` when PumpkinPIE is unavailable: `literal` keeps them, `empty` removes them.',
+                    'When PumpkinPIE is unavailable, `%player_name%`, `%player_ping%` (milliseconds) and `%server_online%` still work. For other tokens, `literal` keeps them and `empty` removes them.',
                 default: 'literal',
                 check: fallbackPolicy,
             }),
