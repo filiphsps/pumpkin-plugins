@@ -1,5 +1,5 @@
 import type { DataFiles } from '@pumpkin-plugins/plugin-kit/files';
-import { Reader, Writer } from '../protocol/bytes.ts';
+import { Reader, unsignedWord, Writer } from '../protocol/bytes.ts';
 import { MIN_DTO_BYTES } from './builder.ts';
 
 const MAX_CACHE_FILE_BYTES = 16 * 1024 * 1024;
@@ -73,7 +73,7 @@ export class LodCache {
                 const input = new Reader(this.files.readFile(path));
                 if (input.int() !== 0x44485031) throw new Error('Invalid cache format');
                 if (input.string() !== key) throw new Error('Cache key mismatch');
-                const expected = input.int() >>> 0;
+                const expected = unsignedWord(input.int());
                 const updated = input.timestamp();
                 const data = input.bytes(input.int());
                 input.end();
@@ -279,6 +279,6 @@ export class LodCache {
 
 function checksum(bytes: Uint8Array, seed = 0x811c9dc5): number {
     let hash = seed;
-    for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619) >>> 0;
-    return hash;
+    for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619);
+    return unsignedWord(hash);
 }

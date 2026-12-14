@@ -82,10 +82,9 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
             const lastChunkZ = Math.floor((region.originZ + region.depth - 1) / CHUNK_SIZE_BLOCKS);
             for (let x = firstChunkX; x <= lastChunkX; x++) {
                 for (let z = firstChunkZ; z <= lastChunkZ; z++) {
-                    // The pinned API can only read loaded chunks; it cannot load saved ones or generate new ones.
-                    let chunk: ReturnType<typeof world.getChunk>;
                     try {
-                        chunk = world.getChunk(x, z);
+                        if (!world.isChunkLoaded(x, z))
+                            return { status: 'unavailable', reason: `Chunk ${x}, ${z} is not loaded` };
                     } catch (err) {
                         // Host world resources can become unavailable while Pumpkin is stopping.
                         return {
@@ -93,9 +92,6 @@ function openPlayerTerrain(player: Player, settings: Settings, handles: Handle[]
                             reason: `Chunk ${x}, ${z} could not be checked: ${String(err)}`,
                         };
                     }
-                    // Generated types say undefined for WIT option-none; Static Hermes lifts it as null.
-                    if (!chunk) return { status: 'unavailable', reason: `Chunk ${x}, ${z} is not loaded` };
-                    disposeWasiResource(chunk);
                 }
             }
             return { status: 'ready' };

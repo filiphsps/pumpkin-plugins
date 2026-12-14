@@ -24,7 +24,7 @@ describe('host resource compatibility', () => {
             getTopBlockY: () => 64,
             getSkyLight: () => 15,
             getBlockLight: () => 0,
-            getChunk: () => ({}),
+            isChunkLoaded: () => true,
         };
         const player = {
             asJava: () => java,

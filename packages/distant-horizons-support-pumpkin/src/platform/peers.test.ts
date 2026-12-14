@@ -291,10 +291,13 @@ describe('Pumpkin terrain adapter', () => {
         ]);
         for (const handle of [border, world, java]) expect(handle[Symbol.dispose]).toHaveBeenCalledOnce();
     });
-    it('checks all chunks before block reads and releases acquired chunks when the last one is missing', () => {
+    it.each([
+        [0, -4, -8],
+        [7, -3, -5],
+        [15, -1, -5],
+    ])('stops at unloaded chunk %i without sampling or loading it', (missingAt, chunkX, chunkZ) => {
         const values = defaultValues(schema);
-        const chunks = Array.from({ length: 15 }, () => ({ [Symbol.dispose]: vi.fn() }));
-        const getChunk = vi.fn(() => chunks[getChunk.mock.calls.length - 1]);
+        const isChunkLoaded = vi.fn((x: number, z: number) => x !== chunkX || z !== chunkZ);
         const border = { getCenterX: () => 0, getCenterZ: () => 0, getSize: () => 60000000, [Symbol.dispose]: vi.fn() };
         const world = {
             getName: () => 'world',
@@ -302,69 +305,9 @@ describe('Pumpkin terrain adapter', () => {
             getMinY: () => -64,
             getHeight: () => 384,
             getWorldBorder: () => border,
-            getChunk,
-            [Symbol.dispose]: vi.fn(),
-        };
-        const java = { [Symbol.dispose]: vi.fn() };
-        const player = {
-            asJava: () => java,
-            getWorld: () => world,
-            getName: () => 'Alice',
-            getPosition: () => [0, 64, 0],
-        };
-        expect(
-            withPlayer(player as unknown as Player, { ...values.support, worlds: values.worlds }, (peer) => {
-                expect(
-                    peer.terrain.prepare?.({
-                        originX: -64,
-                        originZ: -128,
-                        width: 64,
-                        depth: 64,
-                        minY: -64,
-                        height: 384,
-                    }),
-                ).toMatchObject({
-                    status: 'unavailable',
-                    reason: expect.stringContaining('Chunk -1, -5 is not loaded'),
-                });
-            }),
-        ).toBe(true);
-        expect(getChunk).toHaveBeenCalledTimes(16);
-        expect(getChunk).toHaveBeenNthCalledWith(1, -4, -8);
-        for (const handle of [...chunks, border, world, java]) expect(handle[Symbol.dispose]).toHaveBeenCalledOnce();
-    });
-
-    it.each([
-        [0, 0, 0],
-        [7, 1, 3],
-        [15, 3, 3],
-    ])('rejects a null host chunk at lookup %i without sampling or leaking handles', (missingAt, chunkX, chunkZ) => {
-        const values = defaultValues(schema),
-            settings = { ...values.support, worlds: values.worlds };
-        const chunks = Array.from({ length: 16 }, () => ({ [Symbol.dispose]: vi.fn() }));
-        let lookup = 0;
-        const getChunk = vi.fn(() => {
-            const index = lookup++;
-            const chunk = chunks[index];
-            if (index === missingAt) return null;
-            if (!chunk) throw new Error(`Chunk lookup ${index} was outside the test fixture`);
-            return chunk;
-        });
-        const getBlockStateId = vi.fn(() => 0);
-        const border = {
-            getCenterX: () => 0,
-            getCenterZ: () => 0,
-            getSize: () => 60_000_000,
-            [Symbol.dispose]: vi.fn(),
-        };
-        const world = {
-            getName: () => 'world',
-            getDimension: () => 'minecraft:overworld',
-            getMinY: () => -64,
-            getHeight: () => 384,
-            getWorldBorder: () => border,
-            getChunk,
-            getBlockStateId,
+            isChunkLoaded,
+            getBlockStateId: vi.fn(),
+            loadChunk: vi.fn(),
             [Symbol.dispose]: vi.fn(),
         };
         const java = { [Symbol.dispose]: vi.fn() };
@@ -375,11 +318,11 @@ describe('Pumpkin terrain adapter', () => {
             getPosition: () => [0, 64, 0],
         };
 
-        withPlayer(player as unknown as Player, settings, (peer) => {
+        withPlayer(player as unknown as Player, { ...values.support, worlds: values.worlds }, (peer) => {
             expect(
                 peer.terrain.prepare?.({
-                    originX: 0,
-                    originZ: 0,
+                    originX: -64,
+                    originZ: -128,
                     width: 64,
                     depth: 64,
                     minY: -64,
@@ -391,10 +334,9 @@ describe('Pumpkin terrain adapter', () => {
             });
         });
 
-        expect(getChunk).toHaveBeenCalledTimes(missingAt + 1);
-        expect(getBlockStateId).not.toHaveBeenCalled();
-        for (const chunk of chunks.slice(0, missingAt)) expect(chunk[Symbol.dispose]).toHaveBeenCalledOnce();
-        for (const chunk of chunks.slice(missingAt)) expect(chunk[Symbol.dispose]).not.toHaveBeenCalled();
+        expect(isChunkLoaded).toHaveBeenCalledTimes(missingAt + 1);
+        expect(world.getBlockStateId).not.toHaveBeenCalled();
+        expect(world.loadChunk).not.toHaveBeenCalled();
         for (const handle of [border, world, java]) expect(handle[Symbol.dispose]).toHaveBeenCalledOnce();
     });
 
@@ -408,7 +350,7 @@ describe('Pumpkin terrain adapter', () => {
             getMinY: () => 0,
             getHeight: () => 384,
             getWorldBorder: () => border,
-            getChunk: vi.fn(() => {
+            isChunkLoaded: vi.fn(() => {
                 throw new Error('server stopped');
             }),
             [Symbol.dispose]: vi.fn(),
@@ -437,7 +379,7 @@ describe('Pumpkin terrain adapter', () => {
             });
         });
 
-        expect(world.getChunk).toHaveBeenCalledOnce();
+        expect(world.isChunkLoaded).toHaveBeenCalledOnce();
         for (const handle of [border, world, java]) expect(handle[Symbol.dispose]).toHaveBeenCalledOnce();
     });
 
