@@ -15,7 +15,7 @@ class AppleSkinPumpkin extends PluginBase {
         super(info, __PLUGIN_VERSION__);
     }
 
-    /** Watches players arrive and leave, and reads everyone's hunger once per tick. */
+    /** Tracks client lifecycle changes and reads hunger at the end of each tick. */
     protected onPluginLoad(ctx: Context): void {
         this.registerEvent(ctx, 'player-join', (_srv, evt: PlayerJoinEvent) => {
             this.sync.joined(evt.player);
@@ -23,6 +23,14 @@ class AppleSkinPumpkin extends PluginBase {
         this.registerEvent(ctx, 'player-leave', (_srv, evt: PlayerLeaveEvent) => {
             this.sync.left(evt.player);
         });
+        this.registerEvent(ctx, 'player-register-channel', (_srv, evt) => {
+            if (!evt.cancelled) this.sync.channelRegistered(evt.player, evt.channel);
+        });
+        for (const event of ['player-respawn', 'player-changed-world'] as const) {
+            this.registerEvent(ctx, event, (_srv, evt) => {
+                this.sync.requestRefresh(evt.player);
+            });
+        }
         this.registerEvent(ctx, 'server-tick-end', (srv) => {
             this.sync.tick(srv);
         });

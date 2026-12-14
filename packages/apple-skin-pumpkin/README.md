@@ -25,8 +25,9 @@ Download `apple-skin-pumpkin.wasm` from the plugin's GitHub release, put it in y
 Vanilla tells a client about saturation only when it reaches zero, and never sends exhaustion at
 all, which leaves the food tooltips AppleSkin draws behind by a tick. So the plugin reads every
 online player once per tick and sends the two values, plus whether the world heals players by food.
-It reads that game rule once per world rather than once per player, and sends only what moved since
-the last packet, so it sends nothing for a still player.
+It reads the game rule once per world and normally sends only changed values. After a respawn,
+world change, or late AppleSkin channel registration, the next tick sends a fresh snapshot even
+when those values stayed the same.
 
 AppleSkin is a Java Edition mod, so Bedrock players are skipped.
 
