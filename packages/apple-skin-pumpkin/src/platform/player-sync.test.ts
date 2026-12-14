@@ -185,6 +185,23 @@ describe('PlayerSync', () => {
         expect(player.flags(REGENERATION)).toEqual([false, true]);
     });
 
+    it('syncs regeneration when listing players consumes the world handle', () => {
+        const { player, server, sync, log } = setup();
+        const transferred = () => {
+            throw new Error('World handle transferred to Pumpkin');
+        };
+        server.getPlayersInWorld = (world) => {
+            world.getGameRule = transferred;
+            world.getName = transferred;
+            return [player.host];
+        };
+
+        sync.tick(server.host);
+
+        expect(player.flags(REGENERATION)).toEqual([true]);
+        expect(log.of('warn')).toEqual([]);
+    });
+
     it('reads the game rule once per world on a tick, however many players are in it', () => {
         const ada = new FakePlayer('ada');
         const grace = new FakePlayer('grace');
