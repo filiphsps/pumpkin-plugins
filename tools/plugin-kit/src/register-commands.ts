@@ -83,7 +83,8 @@ export function registerCommands<T extends CommandTree>(
             // The host's error type for a command that failed. The runtime takes a thrown value as the `err` of the result.
             throw { tag: 'command-failed', val: text(message, 'error') };
         },
-        hasPermission: (sender, permission) => sender.hasPermission(permission),
+        // QuickJS may return a promise for this async WIT call. Only a synchronous grant allows execution.
+        hasPermission: (sender, permission) => sender.hasPermission(permission) === true,
     };
 
     for (const permission of commandPermissionInfos(tree)) {
