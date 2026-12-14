@@ -50,14 +50,22 @@ export const configSchema = defineConfig(PLUGIN_NAME, {
         description: 'The Java Edition port (TCP).',
         fields: {
             enabled: bool({ description: 'Open the Java Edition port.', default: true }),
-            port: int({ description: 'Port of the Java Edition listener.', default: 25565, min: 1, max: 65535 }),
+            port: int({
+                description: 'Override the Java port reported by Pumpkin. Leave this unset to follow the server port.',
+                example: 25565,
+                min: 1,
+                max: 65535,
+            }),
         },
     }),
     bedrock: section({
         description:
             'The Bedrock Edition port. It is opened for UDP and TCP: Bedrock players connect over UDP, and the connection is set up over TCP on the same port.',
         fields: {
-            enabled: bool({ description: 'Open the Bedrock Edition port for UDP and TCP.', default: true }),
+            enabled: bool({
+                description: 'Open the Bedrock port for UDP and TCP when Pumpkin has NetherNet enabled.',
+                default: true,
+            }),
             port: int({ description: 'Port of the Bedrock Edition listener.', default: 19132, min: 1, max: 65535 }),
         },
     }),

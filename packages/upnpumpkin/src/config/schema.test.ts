@@ -13,7 +13,7 @@ describe('configSchema', () => {
                 upnp_search: '239.255.255.250:1900',
                 nat_pmp_gateway: '',
             },
-            java: { enabled: true, port: 25565 },
+            java: { enabled: true },
             bedrock: { enabled: true, port: 19132 },
             plugins: { allow_requests: true, allowed: ['BedrockAddonManager'], max_requests_per_plugin: 16 },
         });

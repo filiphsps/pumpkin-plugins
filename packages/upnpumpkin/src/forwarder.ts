@@ -65,6 +65,7 @@ export class PortForwarder {
         private readonly files: DataFiles,
         private readonly log: Logger,
         private readonly net: Network,
+        private readonly listeners: { javaPort: number; bedrockEnabled: boolean },
     ) {}
 
     /** The current settings. Only available after `start`. */
@@ -257,7 +258,12 @@ export class PortForwarder {
     private applyOwnPorts(): void {
         const mapper = this.mapper;
         if (!mapper) return;
-        const { java, bedrock } = this.config;
+        const javaPort = this.config.java.port ?? this.listeners.javaPort;
+        const java = { port: javaPort, enabled: this.config.java.enabled && javaPort !== 0 };
+        const bedrock = {
+            port: this.config.bedrock.port,
+            enabled: this.config.bedrock.enabled && this.listeners.bedrockEnabled,
+        };
         // Bedrock players reach the server over UDP, but Pumpkin's NetherNet listener sets each
         // connection up over HTTP on the same port number, so Bedrock needs both protocols.
         const own = [
