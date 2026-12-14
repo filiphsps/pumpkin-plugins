@@ -56,7 +56,7 @@ function setup(isOperator = false, pendingItemIconInput?: string, isAdmin = isOp
         catalog,
         createWaypointId: () => waypointId,
         uuidToString: () => playerId,
-        uuidFromString: (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? ({ high: 1n, low: 2n } as never) : undefined),
+        uuidFromString: (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? { high: 1n, low: 2n } : null),
         consumePendingItemIconInput: () => pendingItemIconInput,
         validateItemIcon: () => true,
     };
@@ -464,5 +464,31 @@ describe('/wp handlers', () => {
         expect(player.teleport).toHaveBeenCalledWith([10.25, 71.5, -4.75], 135, -12, world);
         expect(server.getWorldByName).toHaveBeenCalledWith('world');
         expect(world[Symbol.dispose]).toHaveBeenCalledOnce();
+    });
+
+    it('teleports every selected player when Pumpkin consumes each destination handle', () => {
+        const { catalog, player, runtime, sender, server, world } = setup(true);
+        catalog.create({ id: waypointId, name: 'Base', dimension: 'world', position: { x: 0, y: 64, z: 0 } });
+        const secondId = '33333333-3333-4333-8333-333333333333';
+        const second = { ...player, getId: () => ({ high: 1n, low: 3n }) };
+        server.getPlayerByUuid = vi.fn().mockReturnValueOnce(player).mockReturnValueOnce(second);
+        server.getWorldByName = vi.fn().mockImplementation(() => ({ ...world }));
+        const transferred = new Set();
+        vi.mocked(player.teleport).mockImplementation((_pos, _yaw, _pitch, destination) => {
+            if (transferred.has(destination)) throw new Error('World handle transferred to Pumpkin');
+            transferred.add(destination);
+        });
+        const handlers = commandHandlers({ ...runtime, uuidToString: ({ low }) => (low === 3n ? secondId : playerId) });
+
+        expect(
+            handlers['wp tp <name> <targets>'](sender, {
+                name: 'Base',
+                targets: [
+                    { id: playerId, name: 'Alex' },
+                    { id: secondId, name: 'Steve' },
+                ],
+            }),
+        ).toEqual(['Teleported 2 players to Base.']);
+        expect(transferred.size).toBe(2);
     });
 });

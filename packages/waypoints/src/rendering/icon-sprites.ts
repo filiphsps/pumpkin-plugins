@@ -1,4 +1,4 @@
-// Generated from Minecraft 26.3 by scripts/generate-icon-sprites.mjs.
+// Generated from Minecraft 26.4 by scripts/generate-icon-sprites.mjs.
 /** Vanilla items whose representative sprite differs from item/{registry path}. */
 export const ITEM_ICON_SPRITES: { readonly [key: string]: string } = {
     acacia_sapling: 'block/acacia_sapling',
