@@ -107,6 +107,7 @@ function javaPlayers(names: readonly string[]) {
                     getName: () => 'world',
                     getDimension: () => 'minecraft:overworld',
                     getMinY: () => 0,
+                    getHeight: () => 384,
                     getWorldBorder: () =>
                         handle({ getCenterX: () => 0, getCenterZ: () => 0, getSize: () => 60_000_000 }),
                     getChunk: () => handle({}),
