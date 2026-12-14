@@ -1,5 +1,5 @@
 import * as ts from 'typescript';
-import { isUnknownDynamicHostCall, isUntyped, literalKeys, type Analysis } from './analysis.ts';
+import { type Analysis, isUnknownDynamicHostCall, isUntyped, literalKeys } from './analysis.ts';
 
 /**
  * Records the event types that one node of plugin code registers with a literal name. Marks the

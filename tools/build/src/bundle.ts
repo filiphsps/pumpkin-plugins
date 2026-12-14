@@ -1,9 +1,9 @@
-import { EXTERNAL_MODULES } from '@pumpkin-plugins/wasi-capabilities';
-import * as esbuild from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
+import { EXTERNAL_MODULES } from '@pumpkin-plugins/wasi-capabilities';
+import * as esbuild from 'esbuild';
 import { BuildError, runtimeBuildError } from './errors.ts';
 import type { BuildOutputMessage } from './output.ts';
 import type { PluginEngine, StaticHermesGc, StaticHermesRuntime } from './plugin-config.ts';

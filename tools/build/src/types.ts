@@ -1,7 +1,7 @@
-import { generateGuestTypes } from '@pumpkin-plugins/pumpkin-api/wit';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
+import { generateGuestTypes } from '@pumpkin-plugins/pumpkin-api/wit';
 import { BuildError } from './errors.ts';
 import { replaceOutput } from './replace-output.ts';
 

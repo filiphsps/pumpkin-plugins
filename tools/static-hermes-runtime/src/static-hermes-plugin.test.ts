@@ -1,11 +1,11 @@
-import { WASI_VERSION } from '@pumpkin-plugins/wasi-capabilities';
-import * as esbuild from 'esbuild';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { WASI_VERSION } from '@pumpkin-plugins/wasi-capabilities';
+import * as esbuild from 'esbuild';
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import { staticHermesImportsPlugin, type StaticHermesImportsOptions } from './esbuild-plugin.ts';
+import { type StaticHermesImportsOptions, staticHermesImportsPlugin } from './esbuild-plugin.ts';
 
 declare module 'vitest' {
     interface ProvidedContext {

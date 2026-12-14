@@ -9,6 +9,11 @@ allowBuilds:
   esbuild: true
   "@vscode/vsce-sign": true
   tsc-rs: true
+# The upstream ranges still resolve to releases flagged by pnpm audit.
+overrides:
+  "@bytecodealliance/weval>tar": 8.1.8
+  "test-exclude>glob": 15.0.3
+  "minimatch@10": 11.0.13
 catalog:
   "@pumpkin-plugins/pumpkin-api": workspace:*
   "@pumpkin-plugins/pumpkin-pie-api": workspace:*
@@ -35,3 +40,7 @@ catalog:
 catalogs:
   compiler-api:
     typescript: 6.0.3
+# Adapt weval to tar 8 buffer input and TypeDoc to minimatch 11 partial matching.
+patchedDependencies:
+  "@bytecodealliance/weval@0.5.1": patches/@bytecodealliance__weval@0.5.1.patch
+  typedoc@0.28.20: patches/typedoc@0.28.20.patch

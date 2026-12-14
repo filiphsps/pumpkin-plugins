@@ -2,7 +2,7 @@ import { defaultValues } from '@pumpkin-plugins/config';
 import { describe, expect, it, vi } from 'vitest';
 import { configSchema } from './config.ts';
 import type { ApplyResult, PlayerSnapshot, RenderedLine } from './model.ts';
-import { TabDisplayService, type TabDisplayHost, type TabPlaceholderResolver } from './service.ts';
+import { type TabDisplayHost, TabDisplayService, type TabPlaceholderResolver } from './service.ts';
 
 class FakeHost implements TabDisplayHost {
     readonly names = new Map<string, string | undefined>();

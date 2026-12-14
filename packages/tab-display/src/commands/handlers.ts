@@ -1,6 +1,6 @@
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { CommandHandlers, CommandPlayerReference } from '@pumpkin-plugins/docs';
 import { errorLine } from '@pumpkin-plugins/docs';
-import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { TabDisplayStatus } from '../model.ts';
 import type { commands } from './spec.ts';
 

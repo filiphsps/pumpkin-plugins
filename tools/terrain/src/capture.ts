@@ -31,9 +31,7 @@ export interface TerrainAccess extends TerrainSource {
 
 /** Whether a rectangular terrain region is ready to sample. */
 export type TerrainPreparationResult =
-    | { status: 'ready' }
-    | { status: 'pending' }
-    | { status: 'unavailable'; reason: string };
+    { status: 'ready' } | { status: 'pending' } | { status: 'unavailable'; reason: string };
 
 /** One run of material and light values within a captured column. */
 export interface TerrainSegment {

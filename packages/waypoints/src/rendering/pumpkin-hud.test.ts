@@ -1,6 +1,6 @@
-import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
 import type { Player } from 'pumpkin:plugin/player@0.2.0';
 import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WaypointCatalog } from '../waypoints/catalog.ts';
 import { WaypointStore } from '../waypoints/store.ts';

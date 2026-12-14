@@ -1,6 +1,6 @@
-import { startPumpkin, type PumpkinInstance } from '@pumpkin-plugins/test-harness';
+import { type PumpkinInstance, startPumpkin } from '@pumpkin-plugins/test-harness';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { buildProbePlugin, saveEvidence, type ProbePlugin } from './fixtures/probe-plugin.ts';
+import { buildProbePlugin, type ProbePlugin, saveEvidence } from './fixtures/probe-plugin.ts';
 
 const source = /* TypeScript */ `
 import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';

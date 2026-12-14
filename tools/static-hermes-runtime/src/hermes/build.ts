@@ -2,9 +2,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { HermesGcVariant } from './gc.ts';
-import { ensurePatchOnlyChanges, verifyHermesPatchSeriesApplied, type HermesPatch } from './patch.ts';
+import { ensurePatchOnlyChanges, type HermesPatch, verifyHermesPatchSeriesApplied } from './patch.ts';
 import type { HermesSourcePin } from './source.ts';
-import { hermesFileSystem, hermesProcess, type HermesFileSystem, type HermesProcessRunner } from './system.ts';
+import { type HermesFileSystem, type HermesProcessRunner, hermesFileSystem, hermesProcess } from './system.ts';
 import { executablePath, hermesHostCompilerPath, wasiSdkCompilerPath } from './toolchain-paths.ts';
 
 /** Paths, pins, patches, and injectable dependencies used to prepare Hermes artifacts. */

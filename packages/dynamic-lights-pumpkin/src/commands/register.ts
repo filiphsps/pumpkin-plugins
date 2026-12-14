@@ -1,5 +1,5 @@
-import { registerCommands as register } from '@pumpkin-plugins/plugin-kit/register-commands';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import { registerCommands as register } from '@pumpkin-plugins/plugin-kit/register-commands';
 import { commandHandlers, type PlayerLightToggler } from './handlers.ts';
 import { commands } from './spec.ts';
 

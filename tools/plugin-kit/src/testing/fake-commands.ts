@@ -1,5 +1,5 @@
-import type { CommandArgumentSpec, CommandArgumentValue } from '@pumpkin-plugins/docs';
 import type { Command, CommandNode } from 'pumpkin:plugin/command@0.2.0';
+import type { CommandArgumentSpec, CommandArgumentValue } from '@pumpkin-plugins/docs';
 import type { CommandHost, CommandSuggestionHandler, CommandSuggestionRequest } from '../commands.ts';
 
 /** A node of a fake command tree, with what was attached to it. */

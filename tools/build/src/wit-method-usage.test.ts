@@ -1,8 +1,8 @@
-import * as esbuild from 'esbuild';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BuildError } from './errors.ts';
 import { findUsedWitMethods, type UsedWitMethods } from './wit-method-usage.ts';

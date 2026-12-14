@@ -1,12 +1,12 @@
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
 import type { CommandHost } from '@pumpkin-plugins/plugin-kit/commands';
 import { buildCommands } from '@pumpkin-plugins/plugin-kit/commands';
-import { FakeCommandHost, MemoryFiles, MemoryLogger, type FakeNode } from '@pumpkin-plugins/plugin-kit/testing';
-import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
+import { FakeCommandHost, type FakeNode, MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { readSettings } from '../config/load.ts';
 import { info } from '../info.ts';
 import { LodCache } from '../lod/cache.ts';
-import { Sessions, sectionKey, type Peer } from '../session.ts';
+import { type Peer, Sessions, sectionKey } from '../session.ts';
 import { commandHandlers } from './handlers.ts';
 import { commands } from './spec.ts';
 

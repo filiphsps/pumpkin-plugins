@@ -1,4 +1,3 @@
-import type { PluginBase } from '@pumpkin-plugins/plugin-kit/plugin';
 import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import type {
     EntityRemoveEvent,
@@ -15,6 +14,7 @@ import type {
     PlayerSwapHandsEvent,
     PlayerTeleportEvent,
 } from 'pumpkin:plugin/event@0.2.0';
+import type { PluginBase } from '@pumpkin-plugins/plugin-kit/plugin';
 import type { LightSync } from './light-sync.ts';
 import type { DroppedItemLightLevels } from './lights/dropped-items.ts';
 

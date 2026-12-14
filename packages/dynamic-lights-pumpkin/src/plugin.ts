@@ -1,12 +1,12 @@
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { PlayerJoinEvent } from 'pumpkin:plugin/event@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
 import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
 import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
-import type { Context } from 'pumpkin:plugin/context@0.2.0';
-import type { PlayerJoinEvent } from 'pumpkin:plugin/event@0.2.0';
-import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { registerCommands } from './commands/register.ts';
 import { loadPluginConfig } from './config/load.ts';
 import { registerDroppedItemEvents, registerPlayerEvents } from './events.ts';

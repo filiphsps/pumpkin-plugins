@@ -1,5 +1,5 @@
 import * as ts from 'typescript';
-import { isUnknownDynamicHostCall, isUntyped, literalKeys, type Analysis } from './analysis.ts';
+import { type Analysis, isUnknownDynamicHostCall, isUntyped, literalKeys } from './analysis.ts';
 import { resolveAlias } from './imports.ts';
 
 /**
