@@ -27,6 +27,7 @@ function setup(isOperator = false, pendingItemIconInput?: string, isAdmin = isOp
         getYaw: () => 135,
         getPitch: () => -12,
         getWorld: () => world,
+        lookAt: vi.fn(),
         teleport: vi.fn(),
         hasPermission: vi.fn(() => true),
         [Symbol.dispose]: vi.fn(),
@@ -448,6 +449,33 @@ describe('/wp handlers', () => {
         expect(privateInfo).toEqual([{ text: 'Waypoint not found or you do not have access.', tone: 'error' }]);
         expect(missingInfo).toEqual(privateInfo);
         expect(disabledInfo).toEqual(privateInfo);
+    });
+
+    it('points at an accessible waypoint without teleporting and reports a heading for both editions', () => {
+        const { handlers, catalog, sender, player } = setup();
+        catalog.create({
+            id: waypointId,
+            name: 'Harbor',
+            dimension: 'world',
+            position: { x: 15.375, y: 68.5, z: -8.25 },
+            access: { mode: 'public', grants: [] },
+        });
+
+        expect(handlers['wp look <name>'](sender, { name: 'Harbor' })).toEqual(['Harbor · E · 5m']);
+        expect(player.lookAt).toHaveBeenCalledWith([15.375, 68.5, -8.25]);
+        expect(player.teleport).not.toHaveBeenCalled();
+    });
+
+    it('does not expose a private target or point across worlds', () => {
+        const { handlers, catalog, sender, player } = setup();
+        catalog.create({ id: waypointId, name: 'Vault', dimension: 'nether', position: { x: 0, y: 64, z: 0 } });
+        const look = handlers['wp look <name>'];
+        expect(look(sender, { name: 'Vault' })).toEqual(look(sender, { name: 'Unknown' }));
+        catalog.update('Vault', { access: { mode: 'public', grants: [] } });
+        expect(look(sender, { name: 'Vault' })).toEqual([
+            { text: 'That waypoint is in another world.', tone: 'error' },
+        ]);
+        expect(player.lookAt).not.toHaveBeenCalled();
     });
 
     it('teleports an authorized player to the exact destination while preserving their facing', () => {

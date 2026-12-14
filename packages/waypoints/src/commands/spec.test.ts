@@ -17,6 +17,7 @@ describe('waypoint commands', () => {
             '/wp relocate <name> <x> <y> <z>',
             '/wp list',
             '/wp info <name>',
+            '/wp look <name>',
             '/wp teleport',
             '/wp teleport <name>',
             '/wp teleport <name> <targets>',
