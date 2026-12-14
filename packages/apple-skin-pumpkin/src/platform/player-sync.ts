@@ -30,11 +30,32 @@ export class PlayerSync {
         this.syncPlayer(player);
     }
 
+    /** Refreshes a client that registered its AppleSkin channels after joining. */
+    channelRegistered(player: Player, channel: string): void {
+        if (
+            channel === SATURATION_CHANNEL ||
+            channel === EXHAUSTION_CHANNEL ||
+            channel === NATURAL_REGENERATION_CHANNEL
+        ) {
+            this.requestRefresh(player);
+        }
+    }
+
+    /** Sends a full snapshot at tick end, once the player's new world and hunger are available. */
+    requestRefresh(player: Player): void {
+        this.forgetSent(playerKey(player));
+    }
+
+    private forgetSent(id: string): void {
+        this.sent.forget(id);
+        this.lastRegeneration.delete(id);
+    }
+
     /** Forgets a player who left, so that their next join starts from scratch. */
     left(player: Player): void {
-        this.sent.forget(playerKey(player));
-        this.lastRegeneration.delete(playerKey(player));
-        this.failed.delete(playerKey(player));
+        const key = playerKey(player);
+        this.forgetSent(key);
+        this.failed.delete(key);
         this.log.debug(`${ansi.named.name(player.getName())} left, forgetting their hunger.`);
     }
 
@@ -75,10 +96,7 @@ export class PlayerSync {
                 id = playerKey(player);
                 tick?.online.add(id);
                 const key = id;
-                if (joined) {
-                    this.sent.forget(key);
-                    this.lastRegeneration.delete(key);
-                }
+                if (joined) this.forgetSent(key);
                 const sent = this.withJavaClient(player, (java) => {
                     if (joined) {
                         this.log.debug(`${ansi.named.name(player.getName())} joined, sending their current hunger.`);

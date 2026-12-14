@@ -16,8 +16,9 @@ can't show that prompt.
 At the end of each server tick, the plugin checks every online player and sends updated values when
 saturation changes or exhaustion moves far enough to matter. Vanilla doesn't regularly send these
 values in the form AppleSkin needs, so the plugin sends them directly. It also tells AppleSkin
-whether natural health regeneration is enabled in the player's world. Bedrock players are skipped
-because AppleSkin is a Java Edition mod.
+whether natural health regeneration is enabled in the player's world. When a player respawns, changes
+worlds, or registers AppleSkin channels after joining, the next tick sends all three values again.
+Bedrock players are skipped because AppleSkin is a Java Edition mod.
 
 ## Diagnose updates
 
