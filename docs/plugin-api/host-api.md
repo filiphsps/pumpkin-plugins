@@ -9,7 +9,7 @@ description: "What plugins can ask Pumpkin to do, and when they need WASI capabi
 
 Use the Pumpkin host API when your plugin needs to work with the running server. It covers plugin
 setup, commands and events, server and game state, and Minecraft features such as inventories,
-entities, text and scoreboards. The host interfaces come from the pinned `pumpkin:plugin@0.1.0` WIT
+entities, text and scoreboards. The host interfaces come from the pinned `pumpkin:plugin@0.2.0` WIT
 package. The build tool generates TypeScript declarations from that WIT, including its resources,
 records, variants, enums and result types.
 
@@ -40,7 +40,7 @@ sockets; these are not Pumpkin host API operations. Declare the required capabil
 | `sockets` | TCP sockets |
 | `udp` | UDP sockets |
 
-The builder adds the corresponding WASI 0.2.3 imports, along with shared clock, stream and polling
-interfaces. The server must provide those imports, and the selected engine must support the
-operations your plugin uses. See [Building](../building.md#runtime-caveats) for the engine-specific
+The builder adds the corresponding WASI 0.2.3 JavaScript declarations, along with shared clock,
+stream and polling interfaces. Static Hermes translates the supported operations to WASI 0.3 host
+imports. See [Building](../building.md#runtime-caveats) for the engine-specific
 limits and [Setup and build](setup-and-build.md) for the `package.json` configuration.

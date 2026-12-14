@@ -63,14 +63,14 @@ it('links repository files and folders without a site page to GitHub', () => {
     assert.deepEqual(
         transformLinks('tools/static-hermes-runtime/docs/maintaining-hermes.md', [
             '../hermes-patches',
-            '../cmake/wasi-sdk-hermes-p2.cmake',
+            '../cmake/wasi-sdk-hermes-p3.cmake',
             '../package.json#L2',
             '../missing.cmake',
             '../../../README.md',
         ]),
         [
             `${repoUrl}/tree/master/tools/static-hermes-runtime/hermes-patches`,
-            `${repoUrl}/blob/master/tools/static-hermes-runtime/cmake/wasi-sdk-hermes-p2.cmake`,
+            `${repoUrl}/blob/master/tools/static-hermes-runtime/cmake/wasi-sdk-hermes-p3.cmake`,
             `${repoUrl}/blob/master/tools/static-hermes-runtime/package.json#L2`,
             '../missing.cmake',
             '../../../README.md',

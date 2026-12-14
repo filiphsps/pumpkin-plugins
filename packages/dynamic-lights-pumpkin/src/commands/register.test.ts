@@ -1,5 +1,5 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
 import { commandInfos } from '@pumpkin-plugins/docs';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => ({ register: vi.fn() }));

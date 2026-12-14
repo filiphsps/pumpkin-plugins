@@ -480,6 +480,7 @@ std::string eventName(pumpkin_plugin_event_event_type_t tag) {
 
 /* <PUMPKIN_WASI_RUNTIME> */
 
+#ifndef PUMPKIN_RESOURCE_EVENTS
 Object makeEvent(Runtime &runtime, plugin_event_t *event,
                  std::vector<std::shared_ptr<ResourceState>> *ownedResources) {
     Object result(runtime);
@@ -496,6 +497,7 @@ void returnEvent(Runtime &rt, const Value &value, plugin_event_t *event,
                  std::vector<std::shared_ptr<ResourceState>> *eventResources) {
     /* <PUMPKIN_WIT_EVENT_RESULT> */
 }
+#endif
 
 } // namespace
 
@@ -574,6 +576,7 @@ bool exports_plugin_on_unload(plugin_own_context_t context,
     return unloaded;
 }
 
+#ifndef PUMPKIN_RESOURCE_EVENTS
 void exports_plugin_handle_event(uint32_t event_id,
                                  plugin_own_server_instance_t server,
                                  plugin_event_t *event, plugin_event_t *ret) {
@@ -604,6 +607,37 @@ void exports_plugin_handle_event(uint32_t event_id,
     for (const auto &resource : eventResources)
         resource->transfer();
 }
+
+#else
+void exports_plugin_handle_event(uint32_t event_id,
+                                 plugin_own_server_instance_t server,
+                                 plugin_borrow_event_t event) {
+    std::shared_ptr<ResourceState> serverState;
+    std::shared_ptr<ResourceState> eventState;
+    WitScopeGuard cleanup([&] {
+        if (eventState)
+            eventState->valid = false;
+        pumpkin_plugin_event_event_drop_borrow(event);
+        if (serverState)
+            serverState->drop();
+        else
+            pumpkin_plugin_server_server_drop_own(server);
+    });
+    try {
+        initializeRuntime();
+        serverState = std::make_shared<ResourceState>(
+            ResourceState{server.__handle, true, "server", "server"});
+        eventState = std::make_shared<ResourceState>(
+            ResourceState{event.__handle, false, "event", "event"});
+        Value args[] = {Value(static_cast<double>(event_id)),
+                        wrapResourceObject(*jsRuntime, makeWitResourceObject(serverState)),
+                        wrapResourceObject(*jsRuntime, makeWitResourceObject(eventState))};
+        callExport("handleEvent", args, 3);
+    } catch (const std::exception &exception) {
+        logPluginError(exception.what());
+    }
+}
+#endif
 
 bool exports_plugin_handle_command(uint32_t command_id,
                                    plugin_own_command_sender_t sender,
@@ -1009,5 +1043,43 @@ void exports_pumpkin_plugin_metadata_get_metadata(
         useFallbackMetadata(ret, "unknown exception");
     }
 }
+
+#ifdef PUMPKIN_GAME_TEST_CALLBACKS
+// The plugin API requires these exports even when no GameTest is registered.
+void exports_pumpkin_plugin_gametest_callbacks_invoke_void(
+    exports_pumpkin_plugin_gametest_callbacks_void_callback_id_t *) {
+    logPluginError("Unregistered GameTest callback");
+}
+
+void exports_pumpkin_plugin_gametest_callbacks_invoke_test(
+    exports_pumpkin_plugin_gametest_callbacks_test_callback_id_t *,
+    exports_pumpkin_plugin_gametest_callbacks_own_test_t test) {
+    pumpkin_plugin_gametest_test_drop_own(test);
+    logPluginError("Unregistered GameTest callback");
+}
+
+void exports_pumpkin_plugin_gametest_callbacks_invoke_async_test(
+    exports_pumpkin_plugin_gametest_callbacks_async_test_callback_id_t *,
+    exports_pumpkin_plugin_gametest_callbacks_own_test_t test) {
+    pumpkin_plugin_gametest_test_drop_own(test);
+    logPluginError("Unregistered GameTest callback");
+}
+
+bool exports_pumpkin_plugin_gametest_callbacks_invoke_block_predicate(
+    exports_pumpkin_plugin_gametest_callbacks_block_predicate_callback_id_t *,
+    exports_pumpkin_plugin_gametest_callbacks_block_permutation_t *block) {
+    exports_pumpkin_plugin_gametest_callbacks_block_permutation_free(block);
+    logPluginError("Unregistered GameTest predicate");
+    return false;
+}
+
+bool exports_pumpkin_plugin_gametest_callbacks_invoke_entity_predicate(
+    exports_pumpkin_plugin_gametest_callbacks_entity_predicate_callback_id_t *,
+    exports_pumpkin_plugin_gametest_callbacks_borrow_entity_t entity) {
+    pumpkin_plugin_world_entity_drop_borrow(entity);
+    logPluginError("Unregistered GameTest predicate");
+    return false;
+}
+#endif
 
 } // extern "C"

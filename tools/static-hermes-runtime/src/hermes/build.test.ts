@@ -13,7 +13,7 @@ import {
     saveHermesBuildCache,
     withHermesBuildLock,
 } from './build.ts';
-import { type HermesFileSystem, type HermesProcessRunner, hermesFileSystem } from './system.ts';
+import { hermesFileSystem, type HermesFileSystem, type HermesProcessRunner } from './system.ts';
 
 const directories: string[] = [];
 
@@ -119,7 +119,7 @@ it('reuses a Hermes build that another install of the same runtime prepared and 
     await buildHermes({
         ...options,
         packageRoot: earlierInstall,
-        toolchainFile: path.join(earlierInstall, 'cmake/wasi-sdk-hermes-p2.cmake'),
+        toolchainFile: path.join(earlierInstall, 'cmake/wasi-sdk-hermes-p3.cmake'),
     });
     fs.rmSync(path.dirname(earlierInstall), { recursive: true });
 
@@ -136,7 +136,7 @@ it.each([
     async (_, earlierToolchainExists) => {
         const { options, includedToolchains } = fixture();
         vi.spyOn(console, 'log').mockImplementation(() => undefined);
-        const earlierToolchain = path.join(path.dirname(options.packageRoot), 'earlier/cmake/wasi-sdk-hermes-p2.cmake');
+        const earlierToolchain = path.join(path.dirname(options.packageRoot), 'earlier/cmake/wasi-sdk-hermes-p3.cmake');
         if (earlierToolchainExists) {
             fs.mkdirSync(path.dirname(earlierToolchain), { recursive: true });
             fs.writeFileSync(earlierToolchain, 'earlier toolchain fixture');
@@ -560,9 +560,9 @@ function fixture({ failBuild = false }: { failBuild?: boolean } = {}): {
     const cacheRoot = path.join(root, 'cache');
     const source = path.join(root, 'source');
     const hostBuild = path.join(root, 'build-host');
-    const wasiBuild = path.join(root, 'build-wasip2');
+    const wasiBuild = path.join(root, 'build-wasip3');
     const wasiSdk = path.join(root, 'wasi-sdk');
-    const toolchainFile = path.join(packageRoot, 'cmake/wasi-sdk-hermes-p2.cmake');
+    const toolchainFile = path.join(packageRoot, 'cmake/wasi-sdk-hermes-p3.cmake');
     const pinFile = path.join(packageRoot, 'hermes-source.lock.json');
     const patchFile = path.join(packageRoot, 'hermes-patches/0001-fixture.patch');
 
@@ -603,7 +603,7 @@ function fixture({ failBuild = false }: { failBuild?: boolean } = {}): {
                 const compiler =
                     buildDirectory === hostBuild
                         ? 'C:/BuildTools/VC/Tools/MSVC/bin/Hostx64/x64/cl.exe'
-                        : 'C:/wasi-sdk/bin/wasm32-wasip2-clang.exe';
+                        : 'C:/wasi-sdk/bin/wasm32-wasip3-clang.exe';
                 const compilerCache =
                     optionsPlatform === 'win32'
                         ? `${[`CMAKE_C_COMPILER:FILEPATH=${compiler}`, `CMAKE_CXX_COMPILER:FILEPATH=${compiler}`].join(

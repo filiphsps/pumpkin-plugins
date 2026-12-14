@@ -13,20 +13,25 @@ catalog:
   "@pumpkin-plugins/pumpkin-api": workspace:*
   "@pumpkin-plugins/pumpkin-pie-api": workspace:*
   "@pumpkin-plugins/wasi-capabilities": workspace:*
-  "@bytecodealliance/jco": 1.36.1
+  "@bytecodealliance/jco": 1.43.0
   # Shared dev tooling versions.
-  commander: 15.0.0
-  "@commander-js/extra-typings": 15.0.0
+  commander: 15.1.0
+  "@commander-js/extra-typings": 15.1.0
   c8: 12.0.0
-  cspell: 10.3.6
-  "@types/vscode": 1.140.0
-  "@vscode/vsce": 4.0.0
-  "@vitest/coverage-v8": 5.0.4
-  fflate: 0.8.3
-  tsc-rs: 0.7.0
-  "@badisi/latest-version": 9.0.2
-  vitest: 5.0.4
-  typescript: 6.0.3
-  "@types/node": 24.19.1
+  cspell: 10.7.0
+  "@types/vscode": 1.150.0
+  "@vscode/vsce": 4.1.1
+  "@vitest/coverage-v8": 5.1.2
+  fflate: 0.8.4
+  tsc-rs: 0.8.0
+  "@badisi/latest-version": 9.0.3
+  vitest: 5.1.2
+  typescript: 7.0.2
+  "@types/node": 26.6.12
   esbuild: 0.28.2
   yaml: 2.9.1
+# The static analyzers use the JS Compiler API, which TypeScript 7 removed.
+# TypeDoc and typescript-eslint also require TypeScript 6.
+catalogs:
+  compiler-api:
+    typescript: 6.0.3

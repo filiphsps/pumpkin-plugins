@@ -142,7 +142,7 @@ export interface StaticHermesBuildPreparationOptions {
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** Compilers required from a WASI SDK by the Static Hermes C and C++ build paths. */
-const requiredWasiSdkCompilers = ['wasm32-wasip2-clang', 'wasm32-wasip2-clang++'] as const;
+const requiredWasiSdkCompilers = ['wasm32-wasip3-clang', 'wasm32-wasip3-clang++'] as const;
 const DEFAULT_WASI_SDK_CONFIG = JSON.parse(
     fs.readFileSync(path.join(packageRoot, 'wasi-sdk.lock.json'), 'utf8'),
 ) as WasiSdkConfig;

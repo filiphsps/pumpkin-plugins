@@ -1,4 +1,4 @@
-import { type ResolvedWitDocument, resolvePluginApi, resolveWasiImports, selectWasiFeatures } from './resolver.ts';
+import { resolvePluginApi, resolveWasiImports, selectWasiFeatures, type ResolvedWitDocument } from './resolver.ts';
 import type {
     ResolvedWitType,
     WitApiAdapterPlan,
@@ -88,7 +88,25 @@ export function analyzeWitUsage(resolved: ResolvedWitDocument, options: WitAnaly
     ];
     const wasi = resolveWasiImports(resolved, wasiImports, options.pluginImportOrder);
     const apiOperations = allOperations(apiPackage.interfaces, apiOperationId);
-    const apiMethods = selectMethods(apiOperations, options.apiMethods, 'Pumpkin');
+    // The SDK dispatches through get/set accessors derived from the registered event names.
+    const eventTypes = options.eventTypes && new Set(options.eventTypes);
+    const eventMethods = apiOperations
+        .filter(
+            ({ operation, resource, apiInterface }) =>
+                apiInterface.name === 'event' &&
+                resource?.name === 'event' &&
+                (!eventTypes || eventTypes.has(operation.name.replace(/^(get|set)-/, ''))),
+        )
+        .map(({ operationId }) => operationId);
+    // A fallback build cannot generate bindings for WIT futures. Explicit requests still
+    // report the unsupported result type with the exact interface and method.
+    const apiMethods = options.apiMethods
+        ? selectMethods(apiOperations, [...options.apiMethods, ...eventMethods], 'Pumpkin')
+        : apiOperations
+              .filter(
+                  ({ operationId }) => operationId !== 'gametest.test.idle' && operationId !== 'gametest.test.until',
+              )
+              .map(({ operationId }) => operationId);
     const wasiOperations = allOperations(wasi.interfaces, wasiOperationId);
     const wasiMethods = selectMethods(wasiOperations, requestedWasiMethods, 'WASI');
 

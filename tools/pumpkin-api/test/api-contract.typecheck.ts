@@ -1,12 +1,12 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { PlayerJoinEventData } from 'pumpkin:plugin/event@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { PlayerJoinEvent } from 'pumpkin:plugin/event@0.2.0';
 import {
+    Plugin,
     type AiGoal,
     type ChunkGenerator,
     type CommandHandler,
     type CommandSuggestionHandler,
     type EventHandler,
-    Plugin,
     type TaskHandler,
 } from '../src/index.ts';
 
@@ -47,10 +47,10 @@ class TypecheckPlugin extends Plugin {
     }
 
     onLoad(context: Context): void {
-        this.registerEvent(context, 'player-join-event', (_server, event: PlayerJoinEventData) => event);
+        this.registerEvent(context, 'player-join', (_server, event: PlayerJoinEvent) => event);
 
         // @ts-expect-error A join-event payload cannot handle leave events.
-        this.registerEvent(context, 'player-leave-event', (_server, event: PlayerJoinEventData) => event);
+        this.registerEvent(context, 'player-leave', (_server, event: PlayerJoinEvent) => event);
     }
 }
 

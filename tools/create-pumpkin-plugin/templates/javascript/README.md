@@ -17,5 +17,5 @@ download its pinned tools and prepare Hermes. See the [build guide](https://fili
 and [Static Hermes Runtime guide](https://filiphsps.github.io/pumpkin-plugins/tools/static-hermes-runtime/README)
 for prerequisites and cache options.
 
-The starter targets Pumpkin plugin WIT ABI `0.1.0`. The API package version and host ABI version are
+The starter targets Pumpkin plugin WIT ABI `0.2.0`. The API package version and host ABI version are
 separate; when upgrading, choose an API package whose pinned ABI is supported by your Pumpkin server.

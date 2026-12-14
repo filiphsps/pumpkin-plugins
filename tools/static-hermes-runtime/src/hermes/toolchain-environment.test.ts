@@ -6,13 +6,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { withHermesBuildLock } from './build.ts';
 import {
     fetchWasiSdkRelease,
-    type HermesToolchainSetupOptions,
     prepareStaticHermesBuild,
     publishWasiSdkDirectory,
     selectWasiSdkAsset,
     selectWasmToolsAsset,
     setupHermesToolchainEnvironment,
     verifyWasiSdkArchiveChecksum,
+    type HermesToolchainSetupOptions,
 } from './toolchain-environment.ts';
 import {
     configuredExecutablePath,
@@ -28,7 +28,7 @@ vi.mock('node:child_process', () => ({ execFileSync: mocks.execFileSync }));
 
 // A block body keeps Vitest from calling the returned mock as a cleanup hook.
 beforeEach(() => {
-    mocks.execFileSync.mockReturnValue('wit-bindgen-cli 0.62.0 (test)');
+    mocks.execFileSync.mockReturnValue(`wit-bindgen-cli ${tools['wit-bindgen']} (test)`);
 });
 
 const readJson = (file: string) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
@@ -51,8 +51,8 @@ function temporaryDirectory(prefix: string): string {
 
 function writeWasiSdk(directory: string, platform: NodeJS.Platform = process.platform): void {
     fs.mkdirSync(path.join(directory, 'bin'), { recursive: true });
-    fs.writeFileSync(wasiSdkCompilerPath(directory, 'wasm32-wasip2-clang', platform), '');
-    fs.writeFileSync(wasiSdkCompilerPath(directory, 'wasm32-wasip2-clang++', platform), '');
+    fs.writeFileSync(wasiSdkCompilerPath(directory, 'wasm32-wasip3-clang', platform), '');
+    fs.writeFileSync(wasiSdkCompilerPath(directory, 'wasm32-wasip3-clang++', platform), '');
 }
 
 /** Create a file, with its parent directories, for a tool the mocked `execFileSync` stands in for. */
@@ -78,8 +78,8 @@ it('loads the package pins and resolves only the requested workspace cache', asy
 it('rejects a configured WASI SDK that is missing the target C++ compiler', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wasi-sdk-missing-cpp-'));
     const sdk = path.join(root, 'wasi-sdk');
-    const cCompiler = wasiSdkCompilerPath(sdk, 'wasm32-wasip2-clang');
-    const cppCompiler = process.platform === 'win32' ? 'wasm32-wasip2-clang++.exe' : 'wasm32-wasip2-clang++';
+    const cCompiler = wasiSdkCompilerPath(sdk, 'wasm32-wasip3-clang');
+    const cppCompiler = process.platform === 'win32' ? 'wasm32-wasip3-clang++.exe' : 'wasm32-wasip3-clang++';
     fs.mkdirSync(path.dirname(cCompiler), { recursive: true });
     fs.writeFileSync(cCompiler, '');
     const installWasiSdk = vi.fn();
@@ -105,7 +105,7 @@ it('replaces an incomplete cached WASI SDK before installing the pinned SDK', as
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wasi-sdk-cache-recovery-'));
     const destination = path.join(root, '.cache', 'hermes', 'toolchain', 'wasi-sdk-34');
     fs.mkdirSync(path.join(destination, 'bin'), { recursive: true });
-    fs.writeFileSync(wasiSdkCompilerPath(destination, 'wasm32-wasip2-clang'), 'incomplete cache');
+    fs.writeFileSync(wasiSdkCompilerPath(destination, 'wasm32-wasip3-clang'), 'incomplete cache');
     const installWasiSdk: NonNullable<HermesToolchainSetupOptions['installWasiSdk']> = async ({ destination }) => {
         expect(fs.existsSync(destination)).toBe(false);
         writeWasiSdk(destination);
@@ -122,7 +122,7 @@ it('replaces an incomplete cached WASI SDK before installing the pinned SDK', as
         });
 
         expect(environment.STATIC_HERMES_WASI_SDK_PATH).toBe(destination);
-        expect(fs.existsSync(wasiSdkCompilerPath(destination, 'wasm32-wasip2-clang++'))).toBe(true);
+        expect(fs.existsSync(wasiSdkCompilerPath(destination, 'wasm32-wasip3-clang++'))).toBe(true);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -217,7 +217,9 @@ it('rejects a configured wit-bindgen with a version different from the pin', asy
                 includeWasiSdk: false,
                 includeWasmTools: false,
             }),
-        ).rejects.toThrow('configured wit-bindgen must be wit-bindgen-cli 0.62.0: wit-bindgen-cli 0.61.0 (test)');
+        ).rejects.toThrow(
+            `configured wit-bindgen must be wit-bindgen-cli ${tools['wit-bindgen']}: wit-bindgen-cli 0.61.0 (test)`,
+        );
         expect(mocks.execFileSync).toHaveBeenCalledWith(bindgen, ['--version'], { encoding: 'utf8' });
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
@@ -252,7 +254,7 @@ it('uses the configured WASI SDK and wit-bindgen paths when provided', async () 
 
 it('reinstalls a cached wit-bindgen when its version differs from the cache pin', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wit-bindgen-cache-'));
-    const bindgen = path.join(root, '.cache/hermes/toolchain/wit-bindgen-0.62.0/bin/wit-bindgen');
+    const bindgen = path.join(root, `.cache/hermes/toolchain/wit-bindgen-${tools['wit-bindgen']}/bin/wit-bindgen`);
     fs.mkdirSync(path.dirname(bindgen), { recursive: true });
     fs.writeFileSync(bindgen, 'old binary');
     mocks.execFileSync
@@ -260,7 +262,7 @@ it('reinstalls a cached wit-bindgen when its version differs from the cache pin'
         .mockImplementation((executable: string) =>
             fs.readFileSync(executable, 'utf8') === 'old binary'
                 ? 'wit-bindgen-cli 0.61.0 (test)'
-                : 'wit-bindgen-cli 0.62.0 (test)',
+                : `wit-bindgen-cli ${tools['wit-bindgen']} (test)`,
         );
     const installWitBindgen = vi.fn<NonNullable<HermesToolchainSetupOptions['installWitBindgen']>>(
         async ({ destination }) => {
@@ -290,7 +292,7 @@ it('reinstalls a cached wit-bindgen when its version differs from the cache pin'
 
 it('reinstalls cached wasm-tools when its version differs from the cache pin', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wasm-tools-cache-'));
-    const wasmTools = path.join(root, '.cache/hermes/toolchain/wasm-tools-1.261.0/bin/wasm-tools');
+    const wasmTools = path.join(root, '.cache/hermes/toolchain/wasm-tools-1.264.0/bin/wasm-tools');
     fs.mkdirSync(path.dirname(wasmTools), { recursive: true });
     fs.writeFileSync(wasmTools, 'old binary');
     mocks.execFileSync
@@ -298,7 +300,7 @@ it('reinstalls cached wasm-tools when its version differs from the cache pin', a
         .mockImplementation((executable: string) =>
             fs.readFileSync(executable, 'utf8') === 'old binary'
                 ? 'wasm-tools 1.0.0 (test)'
-                : 'wasm-tools 1.261.0 (test)',
+                : 'wasm-tools 1.264.0 (test)',
         );
     let installCalls = 0;
     const installWasmTools: NonNullable<HermesToolchainSetupOptions['installWasmTools']> = async ({ destination }) => {
@@ -329,12 +331,12 @@ it('reinstalls cached wasm-tools when its version differs from the cache pin', a
 
 it('reinstalls cached wasm-tools when the cached executable cannot run', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wasm-tools-corrupt-'));
-    const wasmTools = path.join(root, '.cache/hermes/toolchain/wasm-tools-1.261.0/bin/wasm-tools');
+    const wasmTools = path.join(root, '.cache/hermes/toolchain/wasm-tools-1.264.0/bin/wasm-tools');
     fs.mkdirSync(path.dirname(wasmTools), { recursive: true });
     fs.writeFileSync(wasmTools, 'corrupt binary');
     mocks.execFileSync.mockReset().mockImplementation((executable: string) => {
         if (fs.readFileSync(executable, 'utf8') === 'corrupt binary') throw new Error('not an executable');
-        return 'wasm-tools 1.261.0 (test)';
+        return 'wasm-tools 1.264.0 (test)';
     });
     let installCalls = 0;
     const installWasmTools: NonNullable<HermesToolchainSetupOptions['installWasmTools']> = async ({ destination }) => {
@@ -365,8 +367,8 @@ it('reinstalls cached wasm-tools when the cached executable cannot run', async (
 
 it('preserves a valid wasm-tools cache installed by a concurrent setup call', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wasm-tools-concurrent-'));
-    const wasmTools = path.join(root, '.cache/hermes/toolchain/wasm-tools-1.261.0/bin/wasm-tools');
-    mocks.execFileSync.mockReset().mockReturnValue('wasm-tools 1.261.0 (test)');
+    const wasmTools = path.join(root, '.cache/hermes/toolchain/wasm-tools-1.264.0/bin/wasm-tools');
+    mocks.execFileSync.mockReset().mockReturnValue('wasm-tools 1.264.0 (test)');
     let releaseInstall: (() => void) | undefined;
     let notifyInstallStarted: (() => void) | undefined;
     const installGate = new Promise<void>((resolve) => {
@@ -459,7 +461,7 @@ it('installs a missing cached wit-bindgen only once for concurrent setup calls',
 
 it('removes a partial wit-bindgen cache and retries the next setup', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wit-bindgen-partial-'));
-    const bindgen = path.join(root, '.cache/hermes/toolchain/wit-bindgen-0.62.0/bin/wit-bindgen');
+    const bindgen = path.join(root, `.cache/hermes/toolchain/wit-bindgen-${tools['wit-bindgen']}/bin/wit-bindgen`);
     let installCalls = 0;
     const installWitBindgen: NonNullable<HermesToolchainSetupOptions['installWitBindgen']> = async ({
         destination,
@@ -503,11 +505,14 @@ it('removes a partial wit-bindgen cache and retries the next setup', async () =>
 it('installs the pinned wit-bindgen when ~/.cargo/bin has a different version', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-wit-bindgen-user-'));
     const userBindgen = path.join(root, '.cargo/bin/wit-bindgen');
-    const cachedBindgen = path.join(root, '.cache/hermes/toolchain/wit-bindgen-0.62.0/bin/wit-bindgen');
+    const cachedBindgen = path.join(
+        root,
+        `.cache/hermes/toolchain/wit-bindgen-${tools['wit-bindgen']}/bin/wit-bindgen`,
+    );
     fs.mkdirSync(path.dirname(userBindgen), { recursive: true });
     fs.writeFileSync(userBindgen, '');
     mocks.execFileSync.mockImplementation((executable: string) =>
-        executable === userBindgen ? 'wit-bindgen-cli 0.61.0 (test)' : 'wit-bindgen-cli 0.62.0 (test)',
+        executable === userBindgen ? 'wit-bindgen-cli 0.61.0 (test)' : `wit-bindgen-cli ${tools['wit-bindgen']} (test)`,
     );
     const installWitBindgen = vi.fn<NonNullable<HermesToolchainSetupOptions['installWitBindgen']>>(
         async ({ destination }) => {
@@ -539,9 +544,9 @@ it('resolves Windows WASI SDK and wit-bindgen executable names', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-hermes-windows-tools-'));
     const sdk = path.join(root, 'wasi-sdk');
     const cache = path.join(root, 'cache');
-    const compiler = path.join(sdk, 'bin', 'wasm32-wasip2-clang.exe');
-    const cppCompiler = path.join(sdk, 'bin', 'wasm32-wasip2-clang++.exe');
-    const bindgen = path.join(cache, 'toolchain', 'wit-bindgen-0.62.0', 'bin', 'wit-bindgen.exe');
+    const compiler = path.join(sdk, 'bin', 'wasm32-wasip3-clang.exe');
+    const cppCompiler = path.join(sdk, 'bin', 'wasm32-wasip3-clang++.exe');
+    const bindgen = path.join(cache, 'toolchain', `wit-bindgen-${tools['wit-bindgen']}`, 'bin', 'wit-bindgen.exe');
     fs.mkdirSync(path.dirname(compiler), { recursive: true });
     fs.mkdirSync(path.dirname(bindgen), { recursive: true });
     fs.writeFileSync(compiler, '');
@@ -585,11 +590,11 @@ it('adds Windows executable suffixes when resolving tool paths', () => {
         expect(executablePath(path.join(root, 'hermes-build', 'bin'), 'shermes', 'win32')).toBe(
             path.join(root, 'hermes-build', 'bin', 'shermes.exe'),
         );
-        expect(wasiSdkCompilerPath(root, 'wasm32-wasip2-clang', 'win32')).toBe(
-            path.join(root, 'bin', 'wasm32-wasip2-clang.exe'),
+        expect(wasiSdkCompilerPath(root, 'wasm32-wasip3-clang', 'win32')).toBe(
+            path.join(root, 'bin', 'wasm32-wasip3-clang.exe'),
         );
-        expect(wasiSdkCompilerPath(root, 'wasm32-wasip2-clang++', 'win32')).toBe(
-            path.join(root, 'bin', 'wasm32-wasip2-clang++.exe'),
+        expect(wasiSdkCompilerPath(root, 'wasm32-wasip3-clang++', 'win32')).toBe(
+            path.join(root, 'bin', 'wasm32-wasip3-clang++.exe'),
         );
         expect(configuredExecutablePath(path.join(root, 'wit-bindgen'), 'win32')).toBe(
             path.join(root, 'wit-bindgen.exe'),
@@ -656,13 +661,13 @@ it('keeps an installed SDK when a later installer publishes to the same cache pa
     const destination = path.join(workspaceRoot, '.cache', 'hermes', 'toolchain', wasiSdkDirectory);
     const firstExtraction = path.join(workspaceRoot, 'first-install');
     const laterExtraction = path.join(workspaceRoot, 'later-install');
-    const compilerPath = wasiSdkCompilerPath(destination, 'wasm32-wasip2-clang');
+    const compilerPath = wasiSdkCompilerPath(destination, 'wasm32-wasip3-clang');
 
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    writeFixture(wasiSdkCompilerPath(firstExtraction, 'wasm32-wasip2-clang'), 'first SDK');
-    writeFixture(wasiSdkCompilerPath(firstExtraction, 'wasm32-wasip2-clang++'), 'first SDK C++');
-    writeFixture(wasiSdkCompilerPath(laterExtraction, 'wasm32-wasip2-clang'), 'later SDK');
-    writeFixture(wasiSdkCompilerPath(laterExtraction, 'wasm32-wasip2-clang++'), 'later SDK C++');
+    writeFixture(wasiSdkCompilerPath(firstExtraction, 'wasm32-wasip3-clang'), 'first SDK');
+    writeFixture(wasiSdkCompilerPath(firstExtraction, 'wasm32-wasip3-clang++'), 'first SDK C++');
+    writeFixture(wasiSdkCompilerPath(laterExtraction, 'wasm32-wasip3-clang'), 'later SDK');
+    writeFixture(wasiSdkCompilerPath(laterExtraction, 'wasm32-wasip3-clang++'), 'later SDK C++');
 
     expect(publishWasiSdkDirectory(firstExtraction, destination)).toBe(destination);
     expect(publishWasiSdkDirectory(laterExtraction, destination)).toBe(destination);

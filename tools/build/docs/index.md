@@ -11,8 +11,9 @@ Run `pnpm build` from a plugin package. The `pumpkinPlugin` object in its `packa
 the entry point, output file, requested WASI capabilities, and optional engine. The output is the
 configured `.wasm` component under the package's build directory.
 
-The engine defaults to `static-hermes`; set it to `quickjs` to build with QuickJS. Both engines are
-supported, and current plugin packages use Static Hermes. Static Hermes is the WASI 2 backend
+The engine defaults to `static-hermes`, which all current plugin packages use. On Pumpkin 0.3.0,
+select `quickjs` only for plugins that declare no WASI capabilities. The pinned QuickJS runtime
+still imports WASI 0.2 when a plugin requests system services. Static Hermes is the WASI 0.3 backend
 described in the [runtime guide](../../static-hermes-runtime/README.md). It uses the lean runtime
 profile and Hades garbage collection by default. Set `staticHermesRuntime` to `"full"` to retain
 runtime source compilation, or set `STATIC_HERMES_ENABLE_LEAN_ARCHIVE=0` to select the full profile
@@ -71,7 +72,7 @@ names both files if the lock's `version` differs. To move to a new WASI release,
 
 ## Build constraints
 
-Static Hermes uses the pinned Pumpkin API WIT and WASI 2. Keep the workspace's Pumpkin API version
+Static Hermes uses the pinned Pumpkin API WIT and WASI 0.3. Keep the workspace's Pumpkin API version
 aligned with the test harness server version. Declare the WASI capabilities and Pumpkin permissions
 required by the APIs your plugin uses.
 

@@ -1,9 +1,9 @@
-import { Command } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
-import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
+import { Command } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
+import type { PluginMetadata } from 'pumpkin:plugin/metadata@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import {
     API_WORKLOAD,
     measureSyntheticWorkloads,
@@ -38,7 +38,7 @@ class RuntimeBenchmarkPlugin extends Plugin {
     onLoad(context: Context): void {
         super.onLoad(context);
         for (let listener = 0; listener < EVENT_LISTENER_COUNT; listener++) {
-            this.registerEvent(context, 'server-tick-end-event', (server) => {
+            this.registerEvent(context, 'server-tick-end', (server) => {
                 this.eventDispatches++;
                 if (this.eventDispatches % EVENT_LISTENER_COUNT === 0) this.report(server);
             });

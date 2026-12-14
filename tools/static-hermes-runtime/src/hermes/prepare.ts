@@ -200,7 +200,7 @@ function configuredHermesPaths(
         wasiSdk: path.resolve(environment.STATIC_HERMES_WASI_SDK_PATH ?? ''),
         pinFile: path.join(packageRoot, 'hermes-source.lock.json'),
         patchesDirectory: path.join(packageRoot, 'hermes-patches'),
-        toolchainFile: path.join(packageRoot, 'cmake/wasi-sdk-hermes-p2.cmake'),
+        toolchainFile: path.join(packageRoot, 'cmake/wasi-sdk-hermes-p3.cmake'),
     };
 }
 

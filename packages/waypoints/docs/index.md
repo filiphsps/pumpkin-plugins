@@ -46,7 +46,7 @@ Only Java clients whose reported version exactly matches the gate below receive 
 <!-- docs:begin java-display-version -->
 <!-- Generated from src/rendering/java-version.ts. Run `pnpm readme`. -->
 
-Required Java version: `v-26-3`.
+Required Java version: `v-26-4`.
 <!-- docs:end java-display-version -->
 
 Players see each enabled waypoint they can access in the same dimension and within the optional

@@ -3,8 +3,8 @@ import { expect, it } from 'vitest';
 import { buildProbePlugin, saveEvidence } from './fixtures/probe-plugin.ts';
 
 const source = /* TypeScript */ `
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import * as logging from 'pumpkin:plugin/logging@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import * as logging from 'pumpkin:plugin/logging@0.2.0';
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
 
 Promise.resolve().then(() => logging.log('info', 'MicrotaskProbe: top-level job ran'));

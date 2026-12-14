@@ -3,7 +3,7 @@
  *
  * The pinned Pumpkin never converts item arguments for WASM plugins, so they arrive empty; see
  * `build_consumed_args_from_context` in
- * https://github.com/Pumpkin-MC/Pumpkin/blob/0.2.0%2B26.3-26.51/crates/pumpkin/src/plugin/loader/wasm/wasm_host/args.rs.
+ * https://github.com/Pumpkin-MC/Pumpkin/blob/0.3.0%2B26.4-26.70/crates/pumpkin-wasm-host/src/args.rs.
  * Remove this workaround once the pinned server passes the item through.
  */
 export function itemIconInputFromCommand(command: string): string | undefined {

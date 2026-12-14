@@ -1,5 +1,5 @@
-import type { ClientboundPacket } from 'pumpkin:plugin/java-packets@0.1.0';
-import type { Uuid } from 'pumpkin:plugin/uuid@0.1.0';
+import type { ClientboundPacket } from 'pumpkin:plugin/java-packets@0.2.0';
+import type { Uuid } from 'pumpkin:plugin/uuid@0.2.0';
 import type { Waypoint, WaypointPosition } from '../waypoints/model.ts';
 import { projectWaypointsForViewer } from '../waypoints/visibility.ts';
 import {

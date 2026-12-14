@@ -9,14 +9,15 @@ interfaces.
 This page describes the WASI path this repository builds from the version and files pinned in
 [`wasi-wit.lock.json`](../../build/wasi-wit.lock.json). The capability table below lists the
 interfaces it imports. The guide does not cover every WASI proposal or every service a Pumpkin
-server may expose. This runtime does not implement WASI 0.3's native
-`async`, `future<T>`, or `stream<T>` features.[^wasi-03] For the general plugin build flow, see
+server may expose. The JavaScript surface uses WASI 0.2.3. The component links against WASI 0.3
+through the WASI SDK and the [native adapters](../src/component/templates). The HTTP adapter maps
+outgoing GET requests and pollable responses to the host's asynchronous client, futures and streams.[^wasi-03]
+For the general plugin build flow, see
 [Building](../../../docs/building.md); for the engine comparison, see
 [Benchmarking](../../../docs/benchmarking.md).
 
-Static Hermes is the default build engine; QuickJS remains supported. Both use the plugin's
-configured WASI imports, but the JavaScript facades and JSI adapters described here are specific to
-Static Hermes. QuickJS uses a separate componentization path.
+Static Hermes is the default build engine and supports WASI 0.3 hosts. QuickJS uses a separate
+componentization path. On Pumpkin 0.3.0, use QuickJS only for plugins that declare no WASI capabilities.
 
 ## What WASI means here
 
@@ -76,22 +77,20 @@ last step leaves those imports for the Pumpkin runtime to resolve.
    WIT world and generates an ES module facade from its declarations. TypeScript call analysis
    identifies which declared operations the plugin uses.
 6. **The native adapters and component are built.** The build analyzes the source files esbuild
-   bundled to identify called WIT methods. `wit-bindgen c` generates C bindings for the plugin world;
-   the runtime generator emits JSI host functions and WASI adapters for selected operations.
-   If source analysis cannot provide Pumpkin API selections, the runtime keeps every operation in
-   the imported Pumpkin API interfaces because esbuild has already inlined their facades into the
-   IIFE bundle.
+   bundled to identify called WIT methods. `wit-bindgen c --sync all` generates C bindings for the
+   plugin world. The runtime generator emits JSI host functions and WASI adapters for selected
+   operations. If analysis cannot determine which Pumpkin API methods the plugin uses, the runtime
+   keeps every supported operation in those interfaces.
    Hermes compiles the JavaScript bundle to bytecode, and the WASI SDK compiles and links that
    bytecode, Hermes, JSI, the generated bindings, and the runtime shim into a component.
-7. **The server resolves the imports at runtime.** The component imports the declared interfaces
-   from its host. Pumpkin must provide compatible WASI imports and the plugin must have the
-   corresponding runtime permissions. The build declares and adapts interfaces; it does not grant
-   server permissions by itself.
+7. **The server resolves the imports at runtime.** The linker keeps the WASI 0.3 imports needed
+   by the native adapters. The plugin still needs the corresponding host permissions.
 
-Operation selection prunes the JavaScript-to-native adapter code; it does not remove methods from
-the imported WIT interface. The component's world still declares each selected interface with the
-functions and types in that interface. The Pumpkin runtime must resolve that component import.
-Adapter selection is a build detail, not a per-method permission boundary.
+The `build/wit/` snapshot describes guest declarations. To inspect the system imports that Pumpkin
+must resolve, run `wasm-tools component wit build/plugin.wasm` with your component's filename. The
+native adapters implement the filesystem operations used by plugin-kit, IPv4 TCP and UDP, the
+monotonic clock and outbound HTTP GET. Other operations can appear in generated declarations
+without having a native adapter. Pumpkin checks permissions at runtime.
 
 The component uses the WebAssembly Component Model,[^component-model] including WIT imports and
 the Canonical ABI. Runtime maintainers who change supported imports or adapters should follow the
@@ -160,10 +159,10 @@ The JavaScript call path is:
 
 1. The plugin calls an imported function or resource method generated from the WIT declarations.
 2. The facade calls a JSI host function installed by the Static Hermes Runtime shim.
-3. The native adapter converts JavaScript values to the WIT C representation, then calls the
-   function emitted by `wit-bindgen`.
-4. The generated binding crosses the component boundary using the Canonical ABI; the host's WASI
-   implementation performs the operation.
+3. The native adapter converts JavaScript values to the guest WIT C representation, then calls
+   the corresponding filesystem, socket, clock or HTTP implementation.
+4. The WASI SDK or generated HTTP client crosses the component boundary using WASI 0.3. The host
+   performs the operation.
 5. The adapter converts the returned WIT value into a JavaScript value. Resource handles become
    guarded JavaScript wrappers, and owned WIT allocations are freed by generated cleanup code.
 

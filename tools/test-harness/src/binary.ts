@@ -32,7 +32,10 @@ export async function resolvePumpkinBinary(): Promise<string> {
     const cacheDir = process.env.PUMPKIN_CACHE_DIR ?? path.join(REPO_ROOT, '.cache/pumpkin');
     const target = path.join(cacheDir, `${PUMPKIN_RELEASE}-${asset}`);
     const expected = PUMPKIN_RELEASE_SHA256[asset];
-    if (!expected) throw new Error(`No pinned SHA-256 for ${asset} of Pumpkin ${PUMPKIN_RELEASE}`);
+    if (!expected)
+        throw new Error(
+            `No pinned SHA-256 for ${asset} of Pumpkin ${PUMPKIN_RELEASE}. Set PUMPKIN_BIN to a local build.`,
+        );
 
     if (fs.existsSync(target)) {
         verifyChecksum(asset, fs.readFileSync(target), expected);

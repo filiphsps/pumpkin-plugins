@@ -1,5 +1,5 @@
 import * as ts from 'typescript';
-import { type Analysis, isUnknownDynamicHostCall, isUntyped, literalKeys } from './analysis.ts';
+import { isUnknownDynamicHostCall, isUntyped, literalKeys, type Analysis } from './analysis.ts';
 
 /**
  * Records the event types that one node of plugin code registers with a literal name. Marks the
@@ -48,12 +48,12 @@ function collectRegisteredEventType({ checker, report }: Analysis, call: ts.Call
         report.incompleteEventTypes = true;
         return;
     }
-    const type = checker.getTypeAtLocation(eventType);
-    if (!type.isStringLiteral()) {
+    const names = literalKeys(checker, eventType);
+    if (!names) {
         report.incompleteEventTypes = true;
         return;
     }
-    report.addEventType(type.value);
+    for (const name of names) report.addEventType(name);
 }
 
 /**

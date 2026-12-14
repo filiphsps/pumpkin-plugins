@@ -1,4 +1,3 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
@@ -6,6 +5,7 @@ import { ipcSend } from '@pumpkin-plugins/plugin-kit/ipc';
 import { taggedLogger } from '@pumpkin-plugins/plugin-kit/logger';
 import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { registerCommands } from './commands/register.ts';
 import { info } from './info.ts';
 import { PackManager } from './manager.ts';

@@ -25,7 +25,7 @@ describe('TabDisplay commands', () => {
             uuid: 'subject-uuid',
             name: 'Alex',
             edition: 'java',
-            javaVersion: 'v-26-3',
+            javaVersion: 'v-26-4',
             placeholderIds: ['player_name'],
         }));
         const handlers = commandHandlers({
@@ -35,7 +35,7 @@ describe('TabDisplay commands', () => {
                 players: 1,
                 javaPlayers: 1,
                 bedrockPlayers: 0,
-                javaVersions: ['v-26-3'],
+                javaVersions: ['v-26-4'],
                 pendingJobs: 0,
                 unresolved: ['rank'],
                 bedrock: { kind: 'unsupported', reason: 'native roster unchanged' },
@@ -49,7 +49,7 @@ describe('TabDisplay commands', () => {
             player: [{ id: 'subject-uuid', name: 'Alex' }],
         }).join('\n');
 
-        expect(status).toContain('Java versions: v-26-3');
+        expect(status).toContain('Java versions: v-26-4');
         expect(status).toContain('Unresolved placeholder IDs: rank');
         expect(status).not.toContain('resolved value');
         expect(details).toContain('UUID: subject-uuid');

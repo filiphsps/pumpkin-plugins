@@ -37,16 +37,20 @@ source first, then update the lock and server pin together.
 
 ## Check support in the selected engine
 
-QuickJS and Static Hermes use different runtime paths and have different limits; the
-[runtime caveats](../building.md#runtime-caveats) cover both. Static Hermes generates an adapter for
+Pumpkin 0.3.0 loads plugins targeting API 0.2.0 and WASI 0.3. Use Static Hermes for files, IPv4
+sockets, clocks and outbound HTTP. The pinned QuickJS runtime can load on this server only when
+the builder can stub all WASI imports. Its async IPC calls also require `await`. See the
+[runtime caveats](../building.md#runtime-caveats) before choosing an engine.
+
+Static Hermes generates an adapter for
 each Pumpkin API operation a plugin includes. When an operation has a WIT type the generator can't
 convert, the build fails and names the operation, so it doesn't fail later at runtime. Static Hermes
 also doesn't release resources during garbage collection, drops the resources passed to a callback
 when it returns, and runs promise jobs only inside the callback that queued them. The
 [Static Hermes caveats](../building.md#static-hermes) explain what to do about each.
 
-Generated TypeScript declarations come from the WIT ABI, and a successful build means the engine
-can call the operations it includes. What the server does with a call is a separate question. For
+The TypeScript declarations expose the guest interfaces. Check the engine's supported operations
+and the target server's permissions before using them. For
 example, the pinned server does not start custom WASM AI goals, even though the Static Hermes
 adapter can dispatch their callbacks. See the [Static Hermes Runtime guide](../../tools/static-hermes-runtime/docs/index.md)
 for the host details and source link.

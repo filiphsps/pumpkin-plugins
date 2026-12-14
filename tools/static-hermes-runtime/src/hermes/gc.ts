@@ -9,6 +9,6 @@ export function hermesWasiBuildDirectory(
     environment: NodeJS.ProcessEnv,
     gcVariant: HermesGcVariant,
 ): string {
-    const configured = path.resolve(environment.STATIC_HERMES_WASI_BUILD_DIR ?? path.join(cacheRoot, 'build-wasip2'));
+    const configured = path.resolve(environment.STATIC_HERMES_WASI_BUILD_DIR ?? path.join(cacheRoot, 'build-wasip3'));
     return gcVariant === 'hades' ? configured : `${configured}-malloc`;
 }

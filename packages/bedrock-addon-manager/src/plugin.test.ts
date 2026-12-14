@@ -1,4 +1,4 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface LoadedPlugin {

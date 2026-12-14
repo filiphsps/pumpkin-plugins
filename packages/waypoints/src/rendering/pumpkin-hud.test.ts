@@ -1,6 +1,6 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
 import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WaypointCatalog } from '../waypoints/catalog.ts';
 import { WaypointStore } from '../waypoints/store.ts';
@@ -22,8 +22,8 @@ const uuidMocks = vi.hoisted(() => ({
     ),
 }));
 
-vi.mock('pumpkin:plugin/uuid@0.1.0', () => uuidMocks);
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({
+vi.mock('pumpkin:plugin/uuid@0.2.0', () => uuidMocks);
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({
     TextComponent: class {
         constructor(private readonly json: string) {}
 
@@ -67,9 +67,9 @@ describe('WaypointHudService', () => {
     });
 
     it('skips a null Java handle without logging errors or blocking another player', () => {
-        const unsupported = makePlayer(restrictedId, 'v-26-3');
+        const unsupported = makePlayer(restrictedId, 'v-26-4');
         unsupported.player.asJava = () => null as unknown as ReturnType<Player['asJava']>;
-        const supported = makePlayer(viewerId, 'v-26-3');
+        const supported = makePlayer(viewerId, 'v-26-4');
         const server = {
             getAllPlayers: () => [unsupported.player, supported.player],
             getOpManager: () => ({ isOp: () => false, [Symbol.dispose]: vi.fn() }),
@@ -92,11 +92,11 @@ describe('WaypointHudService', () => {
         expect(unsupported.packets).toEqual([]);
     });
 
-    it('renders only authorized Minecraft 26.3 viewers and removes their displays on leave', () => {
+    it('renders only authorized Minecraft 26.4 viewers and removes their displays on leave', () => {
         expect(WaypointHudServiceConstructor).toBeTypeOf('function');
-        const authorized = makePlayer(viewerId, 'v-26-3');
-        const unauthorized = makePlayer(restrictedId, 'v-26-3');
-        const oldClient = makePlayer('33333333-3333-4333-8333-333333333333', 'v-26-2');
+        const authorized = makePlayer(viewerId, 'v-26-4');
+        const unauthorized = makePlayer(restrictedId, 'v-26-4');
+        const oldClient = makePlayer('33333333-3333-4333-8333-333333333333', 'v-26-3');
         const players = [authorized.player, unauthorized.player, oldClient.player];
         const opManager = { isOp: vi.fn(() => false), [Symbol.dispose]: vi.fn() };
         const server = {
@@ -136,7 +136,7 @@ describe('WaypointHudService', () => {
     });
 
     it('checks each permission node once per viewer per tick', () => {
-        const client = makePlayer(viewerId, 'v-26-3');
+        const client = makePlayer(viewerId, 'v-26-4');
         const hasPermission = vi.fn(() => true);
         client.player.hasPermission = hasPermission;
         const server = {
@@ -166,7 +166,7 @@ describe('WaypointHudService', () => {
     });
 
     it('reports a Java viewer without HUD support once until they leave', () => {
-        const oldClient = makePlayer(viewerId, 'v-26-2');
+        const oldClient = makePlayer(viewerId, 'v-26-3');
         const server = {
             getAllPlayers: () => [oldClient.player],
             getOpManager: () => ({ isOp: () => false, [Symbol.dispose]: vi.fn() }),
@@ -179,7 +179,7 @@ describe('WaypointHudService', () => {
 
         service.tick();
         service.tick();
-        expect(reports).toEqual([[viewerId, 'v-26-2']]);
+        expect(reports).toEqual([[viewerId, 'v-26-3']]);
         service.left(oldClient.player);
         service.joined(oldClient.player);
         expect(reports).toHaveLength(2);
@@ -187,8 +187,8 @@ describe('WaypointHudService', () => {
     });
 
     it('releases online displays and ignores a per-viewer send failure during unload', () => {
-        const failing = makePlayer(viewerId, 'v-26-3', true);
-        const staying = makePlayer(restrictedId, 'v-26-3');
+        const failing = makePlayer(viewerId, 'v-26-4', true);
+        const staying = makePlayer(restrictedId, 'v-26-4');
         const players = [failing.player, staying.player];
         const server = {
             getAllPlayers: () => players,
@@ -217,7 +217,7 @@ describe('WaypointHudService', () => {
     });
 
     it('moves the nearby HUD with the current eye position and refreshes its distance text', () => {
-        const client = makePlayer(viewerId, 'v-26-3');
+        const client = makePlayer(viewerId, 'v-26-4');
         const server = {
             getAllPlayers: () => [client.player],
             getOpManager: () => ({ isOp: () => false, [Symbol.dispose]: vi.fn() }),
@@ -255,7 +255,7 @@ describe('WaypointHudService', () => {
     });
 
     it('does not move or replace a HUD marker when the viewer only rotates the camera', () => {
-        const client = makePlayer(viewerId, 'v-26-3');
+        const client = makePlayer(viewerId, 'v-26-4');
         const server = {
             getAllPlayers: () => [client.player],
             getOpManager: () => ({ isOp: () => false, [Symbol.dispose]: vi.fn() }),

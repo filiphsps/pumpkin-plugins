@@ -60,6 +60,10 @@ export function generateWitOutputs(input: WitGenerationInput): WitGenerationOutp
         '/* <PUMPKIN_WIT_EVENT_RESULT> */',
         generateWitEventResultDispatch(input.apiPackage, input.analysis.eventFields),
     );
+    if (input.pluginHeader.includes('plugin_borrow_event_t'))
+        runtimeSource = `#define PUMPKIN_RESOURCE_EVENTS\n${runtimeSource}`;
+    if (input.pluginHeader.includes('exports_pumpkin_plugin_gametest_callbacks_invoke_void'))
+        runtimeSource = `#define PUMPKIN_GAME_TEST_CALLBACKS\n${runtimeSource}`;
     return {
         runtimeSource,
         apiEnumHeader: generateApiEnumHeader(input.apiPackage, input.pluginHeader),

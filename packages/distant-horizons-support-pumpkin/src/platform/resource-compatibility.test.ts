@@ -1,13 +1,13 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
 import { defaultValues } from '@pumpkin-plugins/config';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
 import { describe, expect, it, vi } from 'vitest';
 import { schema } from '../config/schema.ts';
 import { withPlayer } from './peers.ts';
 
-vi.mock('pumpkin:plugin/world@0.1.0', () => ({
+vi.mock('pumpkin:plugin/world@0.2.0', () => ({
     blockStateToInfo: () => ({ name: 'minecraft:stone', properties: [] }),
 }));
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({ TextComponent: { text: (value: string) => ({ value }) } }));
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({ TextComponent: { text: (value: string) => ({ value }) } }));
 
 describe('host resource compatibility', () => {
     it('serves terrain when host resources expose no Symbol.dispose method', () => {

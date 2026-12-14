@@ -22,8 +22,8 @@ export const documents = [
         file: 'docs/code-style.md',
         transform: (source) =>
             updateSourceLink(
-                updateSourceLink(source, 'crates/pumpkin/src/plugin/mod.rs', 1),
-                'crates/pumpkin/src/logging.rs',
+                updateSourceLink(source, 'crates/pumpkin-core/src/plugin/mod.rs', 1),
+                'crates/pumpkin-core/src/logging.rs',
                 1,
             ),
     },

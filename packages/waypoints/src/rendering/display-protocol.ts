@@ -1,15 +1,15 @@
-import type { ClientboundPacket } from 'pumpkin:plugin/java-packets@0.1.0';
-import type { Uuid } from 'pumpkin:plugin/uuid@0.1.0';
+import type { ClientboundPacket } from 'pumpkin:plugin/java-packets@0.2.0';
+import type { Uuid } from 'pumpkin:plugin/uuid@0.2.0';
 
-/** Protocol entity type IDs from Pumpkin's pinned Minecraft 26.3 registry. */
-export const TEXT_DISPLAY_ENTITY_TYPE_ID = 135;
+/** Protocol entity type IDs from Pumpkin's pinned Minecraft 26.4 registry. */
+export const TEXT_DISPLAY_ENTITY_TYPE_ID = 137;
 
 const BILLBOARD_CENTER = 3;
 const POSITION_INTERPOLATION_TICKS = 1;
 const TEXT_COMPONENT_META_TYPE = 5;
 const VAR_INT_META_TYPE = 1;
 const BYTE_META_TYPE = 0;
-// Minecraft 26.3 registers Long at serializer 2, so Float uses serializer 3.
+// Minecraft 26.4 registers Long at serializer 2, so Float uses serializer 3.
 const FLOAT_META_TYPE = 3;
 const VECTOR3_META_TYPE = 39;
 const TEXT_LINE_WIDTH = 300;
@@ -22,7 +22,7 @@ const ENTITY_DELTA_SCALE = 4096;
 const MIN_ENTITY_DELTA = -32_768;
 const MAX_ENTITY_DELTA = 32_767;
 
-/** Encodes TextDisplay metadata; 26.3 components are already network-NBT encoded by Pumpkin. */
+/** Encodes TextDisplay metadata; 26.4 components are already network-NBT encoded by Pumpkin. */
 export function encodeTextDisplayMetadata(componentNbt: Uint8Array, scale = 1, opacity = 255): Uint8Array {
     return Uint8Array.from([
         8,
@@ -60,7 +60,7 @@ export function encodeTextDisplayMetadata(componentNbt: Uint8Array, scale = 1, o
     ]);
 }
 
-/** Builds the pinned 26.3 Java packet that creates a client-only TextDisplay entity. */
+/** Builds the pinned 26.4 Java packet that creates a client-only TextDisplay entity. */
 export function createTextDisplaySpawnPacket(entityId: number, entityUuid: Uuid, position: Vec3): ClientboundPacket {
     return {
         tag: 'c-spawn-entity',

@@ -14,6 +14,12 @@ provides the TypeScript client API and does not build or bundle the provider.
 
 Its production dependency tree contains only `fflate`; consumers inject the host transport.
 
+The examples below use Static Hermes and the synchronous `ipcSend` transport. In QuickJS,
+await the API 0.2.0 host import `sendIpcMessage` from an async exported handler. Use
+`encodeRequest` and `decodeResult` around that call, as shown in the
+[consumer fixture](../test/fixtures/consumer/src/plugin.ts). See the
+[plugin kit guide](../../../plugin-kit/docs/index.md#plugin-messages) for the transport details.
+
 ## Resolve a line
 
 Use a standalone client for an occasional lookup. Call `ping()` before relying on the provider:
@@ -131,7 +137,8 @@ export function createPlaceholderApi(now: () => number) {
         refresh,
         handleIpcMessage: (sender: string, message: Uint8Array) => pie.router.handle(sender, message),
         appliedCache: () => pie.appliedCache('example'),
-        stop: () => pie.stop()
+        stop: () => pie.stop(),
+        onUnload: () => pie.stop({ unregister: false })
     };
 }
 ```
@@ -144,10 +151,15 @@ than assuming the requested TTL was accepted unchanged.
 
 Export the plugin's `handleIpcMessage(sender, message)` and delegate PIE callbacks to the returned
 adapter, passing the actual host sender. Preserve existing handlers for other IPC protocols.
-Call `stop()` on unload; it unregisters all namespaces owned by the calling plugin once when
-reachable. These adapters do not automatically register lifecycle hooks or tasks.
+Call `stop()` while the plugin is active to unregister its namespaces. During host shutdown,
+use `onUnload()` for local cleanup and skip logging the final transition. Pumpkin rejects IPC
+and logging during unload. These adapters do not automatically register lifecycle hooks or tasks.
 
 ## Expansion ownership and callback safety
+
+A Static Hermes plugin must not synchronously resolve placeholders from its own expansion.
+The pending lookup blocks the plugin from answering the provider's callback. Run that lookup
+from another plugin or compute the local value directly.
 
 Use one `PieSession` per calling plugin. Its `client` and `router` share a `CallbackGuard`; if creating
 these separately, pass the same guard to `new PieClient(send, { guard })` and
@@ -182,7 +194,8 @@ There is no second stale-value cache in this library.
 `PieClient.unregisterExpansions()` unregisters **every namespace owned by the calling plugin**.
 `ExpansionRouter.remove(namespace)` drops only a local handler map; it does not unregister remotely.
 Coordinate ownership centrally rather than letting independent components unregister each other.
-`stop()` is permanent and attempts remote unregistration once when reachable.
+`stop()` permanently ends the session. It attempts remote unregistration once when reachable
+unless called with `{ unregister: false }`.
 
 ## Scheduling, recovery and failures
 
@@ -295,26 +308,26 @@ pnpm --filter @pumpkin-plugins/pumpkin-pie-api test:integration
 <!-- Generated from protocol/session constants, test/release.ts and package.json. Run `pnpm readme`. -->
 
 Global setup downloads the exact
-[PumpkinPIE v0.2.3 release](https://github.com/Rennex07/PumpkinPIE/releases/tag/v0.2.3), never `latest`,
+[PumpkinPIE v2.0.0 release](https://github.com/Rennex07/PumpkinPIE/releases/tag/v2.0.0), never `latest`,
 and verifies its SHA-256 before loading it. The provider and server are resolved before workers start.
-The provider is cached at `.cache/pumpkin-pie/v0.2.3-pumpkin_pie_plugin.wasm`; cached bytes are also
+The provider is cached at `.cache/pumpkin-pie/v2.0.0-pumpkin_pie_plugin.wasm`; cached bytes are also
 verified on every resolution. An interrupted or rejected download never becomes the cached artifact.
 A checksum mismatch fails the run rather than silently selecting another release.
 
 | Provenance | Pin |
 | --- | --- |
 | Provider asset | `pumpkin_pie_plugin.wasm` |
-| Release tag | `v0.2.3` |
-| Provider source commit | [`b7cbb14417b397bca71a36b62efa8caa1ba72354`](https://github.com/Rennex07/PumpkinPIE/tree/b7cbb14417b397bca71a36b62efa8caa1ba72354) |
-| SHA-256 | `04c23e0ce814a461eb07efc3641457b893ad4519a073d6bad3dc5799b4d1e61f` |
+| Release tag | `v2.0.0` |
+| Provider source commit | [`fe4c011ac40cc4e58ab95110b5c01f384bf6245f`](https://github.com/Rennex07/PumpkinPIE/tree/fe4c011ac40cc4e58ab95110b5c01f384bf6245f) |
+| SHA-256 | `295b44065d6d3b88cfaa9d427752d8f7d60fe8851373eb226865c8971fb876dd` |
 | Provider license | GPL-3.0-only |
-| Target Pumpkin release | `0.2.0+26.3-26.51` |
-| Target Pumpkin source commit | `204a94ed895f041a845630d5a23c094705a0704e` |
-| Target API artifact | `@pumpkin-plugins/pumpkin-api` v0.1.1 |
+| Target Pumpkin release | `0.3.0+26.4-26.70` |
+| Target Pumpkin source commit | `6f6321a824462476d958f854b29c11bf005e6993` |
+| Target API artifact | `@pumpkin-plugins/pumpkin-api` v0.2.0 |
 | Workspace tool license | MIT |
 
-The pinned provider's [protocol contract](https://github.com/Rennex07/PumpkinPIE/blob/b7cbb14417b397bca71a36b62efa8caa1ba72354/docs/protocol.md)
-and [wire definitions](https://github.com/Rennex07/PumpkinPIE/blob/b7cbb14417b397bca71a36b62efa8caa1ba72354/crates/pumpkin-pie/src/protocol.rs)
+The pinned provider's [protocol contract](https://github.com/Rennex07/PumpkinPIE/blob/fe4c011ac40cc4e58ab95110b5c01f384bf6245f/docs/protocol.md)
+and [wire definitions](https://github.com/Rennex07/PumpkinPIE/blob/fe4c011ac40cc4e58ab95110b5c01f384bf6245f/crates/pumpkin-pie/src/protocol.rs)
 document the external protocol. No Rust implementation is translated or vendored.
 Provider artifacts stay external and ignored, outside the workspace tool's production exports and shipped source files.
 <!-- docs:end provenance -->
@@ -323,10 +336,13 @@ The fixture runs on the harness's checksum-verified pinned server (or explicit `
 override), with no ABI upgrade. It fails if the harness release pin no longer matches the provider.
 Tests prove the published provider loads, resolves `%server_online%` from the console, and preserves
 unknown tokens and their unresolved identifiers. They also verify that the valid cache is reused
-without downloading. A compiled guest fixture in `test/fixtures/consumer` uses `PieClient` and
-`ExpansionRouter` over real host IPC: it pings, resolves `%server_online%`, registers an expansion
-and resolves its own placeholder, so the provider calls back into the guest. Unit tests exercise failed downloads and corrupt cached artifacts without
-network access; `pnpm test` and coverage select only the unit project.
+without downloading. The QuickJS guest in `test/fixtures/consumer` pings, resolves
+`%server_online%`, registers an expansion and handles callbacks from the provider through
+`ExpansionRouter`. The Static Hermes guests in `test/fixtures/session` and
+`test/fixtures/session-reader` exercise `PieSession` and `PieClient` across plugin boundaries,
+including batch resolution, arguments, sender validation and session shutdown.
+Unit tests exercise failed downloads and corrupt cached artifacts without network access.
+`pnpm test` and coverage select only the unit project.
 
 Additional integration files can use `inject('pieProviderPath')` from Vitest after this global setup
 and pass it to `startPumpkin({ plugins: [providerPath, consumerPath] })`. Build any guest consumer

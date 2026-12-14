@@ -15,9 +15,16 @@ import { generateTypes } from './types.ts';
 
 const jco = vi.mocked(execFileSync);
 const dirs: string[] = [];
+let wit: string;
 
 beforeEach(() => {
+    wit = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-wit-'));
+    dirs.push(wit);
+    fs.writeFileSync(path.join(wit, 'plugin.wit'), 'world plugin { export load: async func(); }');
     jco.mockImplementation((_file, args) => {
+        const view = args?.[2];
+        if (!view) throw new Error('missing jco WIT input argument');
+        expect(fs.readFileSync(path.join(view, 'plugin.wit'), 'utf8')).toContain('export load: func(');
         const outputIndex = args?.indexOf('-o') ?? -1;
         const output = args?.[outputIndex + 1];
         if (!output) throw new Error('missing jco output argument');
@@ -54,18 +61,19 @@ describe('generateTypes', () => {
     it('runs jco through Node for Windows compatibility', () => {
         const { output } = outputAt();
 
-        generateTypes('wit', output);
+        generateTypes(wit, output);
 
         const [executable, args] = jco.mock.calls[0] ?? [];
         expect(executable).toBe(process.execPath);
         expect(args).toContain('guest-types');
-        expect(args).toContain('wit');
+        expect(args).not.toContain(wit);
+        expect(fs.readFileSync(path.join(wit, 'plugin.wit'), 'utf8')).toContain('async func(');
         expect(fs.existsSync(path.join(output, 'index.d.ts'))).toBe(true);
     });
 
     it('replaces stale generated files', () => {
         const { output } = outputAt();
-        generateTypes('wit', output);
+        generateTypes(wit, output);
         expect(fs.readdirSync(output).sort()).toEqual(['index.d.ts', 'stale.d.ts']);
 
         jco.mockImplementation((_file, args) => {
@@ -75,7 +83,7 @@ describe('generateTypes', () => {
             fs.writeFileSync(path.join(generated, 'index.d.ts'), 'export type Size = number;');
             return Buffer.alloc(0);
         });
-        generateTypes('updated-wit', output);
+        generateTypes(wit, output);
 
         expect(fs.readdirSync(output)).toEqual(['index.d.ts']);
         expect(fs.readFileSync(path.join(output, 'index.d.ts'), 'utf8')).toBe('export type Size = number;');
@@ -84,12 +92,12 @@ describe('generateTypes', () => {
 
     it('preserves the previous declarations and cleans staging files when jco fails', () => {
         const { output } = outputAt();
-        generateTypes('wit', output);
+        generateTypes(wit, output);
         jco.mockImplementation(() => {
             throw new Error('jco failed');
         });
 
-        expect(() => generateTypes('broken-wit', output)).toThrow(BuildError);
+        expect(() => generateTypes(wit, output)).toThrow(BuildError);
         expect(fs.readdirSync(output).sort()).toEqual(['index.d.ts', 'stale.d.ts']);
         expect(fs.readdirSync(path.dirname(output))).toEqual(['bindings']);
     });
@@ -100,7 +108,7 @@ describe('generateTypes', () => {
         fs.writeFileSync(path.join(output, 'index.d.ts'), 'export type Size = number;');
         failRenames(undefined, new Error('type publish failed'));
 
-        expect(() => generateTypes('wit', output)).toThrow('type publish failed');
+        expect(() => generateTypes(wit, output)).toThrow('type publish failed');
 
         expect(fs.readFileSync(path.join(output, 'index.d.ts'), 'utf8')).toBe('export type Size = number;');
         expect(fs.readdirSync(dir)).toEqual(['bindings']);
@@ -114,7 +122,7 @@ describe('generateTypes', () => {
 
         let failure: unknown;
         try {
-            generateTypes('wit', output);
+            generateTypes(wit, output);
         } catch (error) {
             failure = error;
         }

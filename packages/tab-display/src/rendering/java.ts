@@ -1,8 +1,8 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { type RgbColor, TextComponent } from 'pumpkin:plugin/text@0.1.0';
-import * as uuid from 'pumpkin:plugin/uuid@0.1.0';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { TextComponent, type RgbColor } from 'pumpkin:plugin/text@0.2.0';
+import * as uuid from 'pumpkin:plugin/uuid@0.2.0';
 import type { ApplyResult, PlayerSnapshot, RenderedLine } from '../model.ts';
 import type { TabDisplayHost } from '../service.ts';
 

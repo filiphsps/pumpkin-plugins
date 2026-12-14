@@ -1,7 +1,7 @@
-import type { CommandSender, CommandSuggestions, SuggestionRequest } from 'pumpkin:plugin/command@0.1.0';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
 import { CommandFailed, defineCommands, errorLine } from '@pumpkin-plugins/docs';
+import type { CommandSender, CommandSuggestions, SuggestionRequest } from 'pumpkin:plugin/command@0.2.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const host = vi.hoisted(() => ({
@@ -10,14 +10,14 @@ const host = vi.hoisted(() => ({
     uuidToString: vi.fn(() => 'player-uuid'),
 }));
 vi.mock('./host.ts', () => ({ onCommand: host.onCommand }));
-vi.mock('pumpkin:plugin/text@0.1.0', () => ({
+vi.mock('pumpkin:plugin/text@0.2.0', () => ({
     TextComponent: {
         text: (line: string) => ({ line, colorNamed: host.color }),
         fromLegacyString: (line: string) => ({ line, colorNamed: host.color }),
     },
 }));
-vi.mock('pumpkin:plugin/uuid@0.1.0', () => ({ toString: host.uuidToString }));
-vi.mock('pumpkin:plugin/command@0.1.0', () => {
+vi.mock('pumpkin:plugin/uuid@0.2.0', () => ({ toString: host.uuidToString }));
+vi.mock('pumpkin:plugin/command@0.2.0', () => {
     class Node {
         private consumed = false;
 
@@ -175,7 +175,7 @@ describe('registerCommands', () => {
                 },
             },
         });
-        const { ctx, registerCommand, registerPermission, server } = context();
+        const { ctx, registerCommand, registerPermission } = context();
         registerCommands(ctx, nested, { 'demo public': () => [], 'demo cache clear': () => [] });
 
         expect(registerPermission.mock.calls.map(([permission]) => permission.node)).toEqual([
@@ -211,8 +211,8 @@ describe('registerCommands', () => {
             tag: 'command-failed',
             val: { line: 'You do not have permission to use this command.' },
         });
-        expect(hasPermission).toHaveBeenNthCalledWith(1, server, 'Demo:command.demo.public');
-        expect(hasPermission).toHaveBeenNthCalledWith(2, server, 'Demo:command.demo.public');
+        expect(hasPermission).toHaveBeenNthCalledWith(1, 'Demo:command.demo.public');
+        expect(hasPermission).toHaveBeenNthCalledWith(2, 'Demo:command.demo.public');
     });
 
     it('registers the shared root-access permission once for multiple command groups', () => {

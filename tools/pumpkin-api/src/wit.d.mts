@@ -46,3 +46,6 @@ export function parsePumpkinWitPin(source: string, lockFile: string): PumpkinWit
  * @returns The lowercase hexadecimal SHA-256 digest.
  */
 export function digestWitDirectory(directory: string): string;
+
+/** Generate declarations matching the synchronous C guest bindings of the plugin world. */
+export function generateGuestTypes(witDir: string, outputDirectory: string, jco: string): void;

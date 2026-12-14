@@ -1,4 +1,4 @@
-import * as scheduler from 'pumpkin:plugin/scheduler@0.1.0';
+import * as scheduler from 'pumpkin:plugin/scheduler@0.2.0';
 import { Plugin as CorePlugin, type TaskHandler } from './core.ts';
 import { getTaskHandlerId, registerTaskHandler, releaseTaskHandler, trackTaskId } from './task-registry.ts';
 

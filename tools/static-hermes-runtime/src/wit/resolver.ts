@@ -693,6 +693,7 @@ function formatReference(
         const resourceName = formatReference(context, 'borrow' in handle ? handle.borrow : handle.own, interfaceIndex);
         return 'borrow' in handle ? `borrow<${resourceName}>` : resourceName;
     }
+    if (typeof kind === 'object' && 'future' in kind) return 'future';
     if (typeof kind === 'object' && 'list' in kind)
         return `list<${formatReference(context, kind.list, interfaceIndex)}>`;
     if (typeof kind === 'object' && 'option' in kind)

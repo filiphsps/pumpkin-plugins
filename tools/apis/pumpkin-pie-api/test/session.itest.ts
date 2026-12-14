@@ -1,22 +1,31 @@
+import { startPumpkin, type PumpkinInstance } from '@pumpkin-plugins/test-harness';
 import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { type PumpkinInstance, startPumpkin } from '@pumpkin-plugins/test-harness';
 import { afterAll, beforeAll, expect, inject, it } from 'vitest';
 
 const fixtureDir = fileURLToPath(new URL('./fixtures/session/', import.meta.url));
+const readerDir = fileURLToPath(new URL('./fixtures/session-reader/', import.meta.url));
 const buildCli = createRequire(import.meta.url).resolve('@pumpkin-plugins/build/dist/cli.js');
 
 let server: PumpkinInstance | undefined;
 beforeAll(async () => {
-    await promisify(execFile)(process.execPath, [buildCli, '--no-update-notifier'], { cwd: fixtureDir });
+    for (const cwd of [fixtureDir, readerDir]) {
+        await promisify(execFile)(process.execPath, [buildCli, '--no-update-notifier'], { cwd });
+    }
     server = await startPumpkin({
         name: 'pumpkin-pie-session',
-        plugins: [inject('pieProviderPath'), path.join(fixtureDir, 'pumpkin-pie-session-fixture.wasm')],
+        plugins: [
+            inject('pieProviderPath'),
+            path.join(fixtureDir, 'pumpkin-pie-session-fixture.wasm'),
+            path.join(readerDir, 'pumpkin-pie-session-reader-fixture.wasm'),
+        ],
     });
-    await server.waitForLog(/PieSessionFixture: (\{|provider verification failed)/, 15_000);
+    await server.waitForLog(/PieSessionFixture: ready/, 15_000);
+    server.command('readpiesession');
+    await server.waitForLog(/PieSessionReader: \{/, 15_000);
 }, 180_000);
 afterAll(async () => {
     await server?.stop();

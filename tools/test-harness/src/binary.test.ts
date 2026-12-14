@@ -84,13 +84,13 @@ describe('resolvePumpkinBinary', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('does not download an asset without a pinned checksum', async () => {
+    it('suggests a local build instead of downloading an unpinned asset', async () => {
         const cache = setupCache();
         delete pins[asset];
         const fetchMock = vi.fn<typeof fetch>();
         vi.stubGlobal('fetch', fetchMock);
 
-        await expect(resolvePumpkinBinary()).rejects.toThrow(`No pinned SHA-256 for ${asset}`);
+        await expect(resolvePumpkinBinary()).rejects.toThrow(/No pinned SHA-256.*PUMPKIN_BIN/);
         expect(fetchMock).not.toHaveBeenCalled();
         expect(fs.readdirSync(cache)).toEqual([]);
     });

@@ -1,7 +1,7 @@
-import type { CommandSender } from 'pumpkin:plugin/command@0.1.0';
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
 import { MemoryFiles, MemoryLogger } from '@pumpkin-plugins/plugin-kit/testing';
+import type { CommandSender } from 'pumpkin:plugin/command@0.2.0';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { describe, expect, it, vi } from 'vitest';
 import { WaypointCatalog } from '../waypoints/catalog.ts';
 import { WaypointStore } from '../waypoints/store.ts';
@@ -43,7 +43,7 @@ function setup(isOperator = false, pendingItemIconInput?: string, isAdmin = isOp
         asPlayer: () => player,
         isPlayer: () => true,
         isConsole: () => false,
-        hasPermission: vi.fn((_server: Server, node: string) => node !== ADMIN_PERMISSION || isAdmin),
+        hasPermission: vi.fn((node: string) => node !== ADMIN_PERMISSION || isAdmin),
     } as unknown as CommandSender;
     const consoleSender = {
         asPlayer: () => undefined,

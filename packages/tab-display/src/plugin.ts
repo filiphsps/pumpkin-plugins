@@ -1,6 +1,4 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { type ConfigStore, defaultValues } from '@pumpkin-plugins/config';
+import { defaultValues, type ConfigStore } from '@pumpkin-plugins/config';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { cancelTask, hostLogger, scheduleRepeating } from '@pumpkin-plugins/plugin-kit/host';
@@ -12,6 +10,8 @@ import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import { PieSession } from '@pumpkin-plugins/pumpkin-pie-api';
 import { strFromU8, strToU8 } from 'fflate';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { commandHandlers } from './commands/handlers.ts';
 import { commands } from './commands/spec.ts';
 import { CONFIG_FILE, configSchema, loadTabDisplayConfig, type TabDisplayConfig } from './config.ts';
@@ -45,7 +45,10 @@ class TabDisplay extends PluginBase {
             provider: config.placeholders.provider,
             send: ipcSend,
             now: monotonicMs,
-            onTransition: (state) => log.info(`PumpkinPIE provider is ${ansi.named.value(state.kind)}`),
+            onTransition: (state) => {
+                // Stopping the session also fires a transition, after the host logger is gone.
+                if (this.session) log.info(`PumpkinPIE provider is ${ansi.named.value(state.kind)}`);
+            },
         });
         const service = new TabDisplayService({
             host,
@@ -90,7 +93,9 @@ class TabDisplay extends PluginBase {
         if (this.taskId !== undefined) cancelTask(this.taskId);
         this.taskId = undefined;
         // Pumpkin may already be stopping the WASM store, so teardown must not re-enter it over IPC.
-        this.session?.stop({ unregister: false });
+        const session = this.session;
+        this.session = undefined;
+        session?.stop({ unregister: false });
 
         if (this.host !== undefined && this.service !== undefined) {
             const server = ctx.getServer();
@@ -110,7 +115,6 @@ class TabDisplay extends PluginBase {
         this.files = undefined;
         this.host = undefined;
         this.service = undefined;
-        this.session = undefined;
     }
 
     private tick(server: Server): void {

@@ -18,7 +18,7 @@ when the module initializes:
 
 ```typescript
 import { Plugin, registerPlugin } from '@pumpkin-plugins/pumpkin-api';
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
 
 class ExamplePlugin extends Plugin {
     metadata() {

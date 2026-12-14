@@ -1,13 +1,3 @@
-import type { Context } from 'pumpkin:plugin/context@0.1.0';
-import type {
-    BlockBreakEventData,
-    BlockGrowEventData,
-    BlockPlaceEventData,
-    BlockSpreadEventData,
-    PlayerCustomPayloadEventData,
-    PlayerLeaveEventData,
-} from 'pumpkin:plugin/event@0.1.0';
-import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.1.0';
 import { ansi } from '@pumpkin-plugins/minecraft-colors';
 import { WasiDataDir } from '@pumpkin-plugins/plugin-kit/data-dir';
 import { hostLogger } from '@pumpkin-plugins/plugin-kit/host';
@@ -16,6 +6,16 @@ import { PluginBase, registerPlugin } from '@pumpkin-plugins/plugin-kit/plugin';
 import { registerCommands } from '@pumpkin-plugins/plugin-kit/register-commands';
 import { monotonicMs } from '@pumpkin-plugins/plugin-kit/wasi-clock';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
+import type { Context } from 'pumpkin:plugin/context@0.2.0';
+import type {
+    BlockBreakEvent,
+    BlockGrowEvent,
+    BlockPlaceEvent,
+    BlockSpreadEvent,
+    PlayerCustomPayloadEvent,
+    PlayerLeaveEvent,
+} from 'pumpkin:plugin/event@0.2.0';
+import type { IpcMessage, PluginId } from 'pumpkin:plugin/ipc@0.2.0';
 import { commandHandlers } from './commands/handlers.ts';
 import { commands } from './commands/spec.ts';
 import { readSettings } from './config/load.ts';
@@ -65,10 +65,13 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
             sessions,
             cache,
             now: monotonicMs,
-            onTransition: (state) => log.info(`PumpkinPIE provider is ${ansi.named.value(state.kind)}`),
+            onTransition: (state) => {
+                // Stopping the session also fires a transition, after the host logger is gone.
+                if (this.placeholders) log.info(`PumpkinPIE provider is ${ansi.named.value(state.kind)}`);
+            },
         });
         registerCommands(ctx, commands, commandHandlers(sessions, cache, settings));
-        this.registerEvent(ctx, 'player-custom-payload-event', (_server, event: PlayerCustomPayloadEventData) => {
+        this.registerEvent(ctx, 'player-custom-payload', (_server, event: PlayerCustomPayloadEvent) => {
             if (event.channel !== CHANNEL) return;
             try {
                 withPlayer(event.player, settings, (peer) => sessions.receive(peer, event.data));
@@ -78,10 +81,10 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
                 log.warn(`DH message from ${ansi.named.name(name)} failed: ${String(err)}`);
             }
         });
-        this.registerEvent(ctx, 'player-leave-event', (_server, event: PlayerLeaveEventData) => {
+        this.registerEvent(ctx, 'player-leave', (_server, event: PlayerLeaveEvent) => {
             sessions.playerLeft(event.player.getName());
         });
-        this.registerEvent(ctx, 'server-tick-end-event', (server) => {
+        this.registerEvent(ctx, 'server-tick-end', (server) => {
             const peers = serverPeers(server, settings);
             try {
                 sessions.tick(peers, server.getMspt());
@@ -94,7 +97,7 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
                 log.warn(`PumpkinPIE session tick failed: ${String(err)}`);
             }
         });
-        this.registerEvent(ctx, 'block-place-event', (_server, event: BlockPlaceEventData) => {
+        this.registerEvent(ctx, 'block-place', (_server, event: BlockPlaceEvent) => {
             if (event.cancelled) return;
             const world = event.player.getWorld();
             try {
@@ -103,7 +106,7 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
                 disposeWasiResource(world);
             }
         });
-        this.registerEvent(ctx, 'block-break-event', (_server, event: BlockBreakEventData) => {
+        this.registerEvent(ctx, 'block-break', (_server, event: BlockBreakEvent) => {
             if (event.cancelled || !event.player) return;
             const world = event.player.getWorld();
             try {
@@ -112,10 +115,10 @@ class DistantHorizonsSupportPumpkin extends PluginBase {
                 disposeWasiResource(world);
             }
         });
-        this.registerEvent(ctx, 'block-grow-event', (_server, event: BlockGrowEventData) => {
+        this.registerEvent(ctx, 'block-grow', (_server, event: BlockGrowEvent) => {
             invalidateBlockGrow(sessions, event);
         });
-        this.registerEvent(ctx, 'block-spread-event', (_server, event: BlockSpreadEventData) => {
+        this.registerEvent(ctx, 'block-spread', (_server, event: BlockSpreadEvent) => {
             invalidateBlockSpread(sessions, event);
         });
         log.info(

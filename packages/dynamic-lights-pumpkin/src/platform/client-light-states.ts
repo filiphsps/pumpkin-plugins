@@ -1,4 +1,4 @@
-import * as blocks from 'pumpkin:plugin/world@0.1.0';
+import * as blocks from 'pumpkin:plugin/world@0.2.0';
 import { clientLightStates } from '../lights/client-light.ts';
 
 /** Resolves the client-only Minecraft light states through Pumpkin's block registry. */

@@ -6,7 +6,7 @@ const calls = vi.hoisted(() => ({
     requestAsync: vi.fn(),
 }));
 
-vi.mock('pumpkin:plugin/logging@0.1.0', () => ({ log: calls.log }));
+vi.mock('pumpkin:plugin/logging@0.2.0', () => ({ log: calls.log }));
 vi.mock('@pumpkin-plugins/pumpkin-api', () => ({ registerPlugin: calls.register }));
 vi.mock('./http.ts', () => ({ requestMarketJsonAsync: calls.requestAsync }));
 

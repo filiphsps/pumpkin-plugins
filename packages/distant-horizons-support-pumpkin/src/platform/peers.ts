@@ -1,9 +1,9 @@
-import type { Player } from 'pumpkin:plugin/player@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
-import { TextComponent } from 'pumpkin:plugin/text@0.1.0';
-import { blockStateToInfo } from 'pumpkin:plugin/world@0.1.0';
 import { disposeWasiResource } from '@pumpkin-plugins/plugin-kit/wasi-resource';
 import type { TerrainAccess, TerrainRegion } from '@pumpkin-plugins/terrain';
+import type { Player } from 'pumpkin:plugin/player@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
+import { TextComponent } from 'pumpkin:plugin/text@0.2.0';
+import { blockStateToInfo } from 'pumpkin:plugin/world@0.2.0';
 import type { Settings } from '../config/schema.ts';
 import { CHUNK_SIZE_BLOCKS } from '../protocol/constants.ts';
 import { CHANNEL } from '../protocol/messages.ts';

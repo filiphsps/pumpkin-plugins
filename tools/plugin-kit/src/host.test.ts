@@ -1,10 +1,10 @@
-import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.1.0';
-import type { Server } from 'pumpkin:plugin/server@0.1.0';
+import type { CommandSender, ConsumedArgs } from 'pumpkin:plugin/command@0.2.0';
+import type { Server } from 'pumpkin:plugin/server@0.2.0';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const host = vi.hoisted(() => ({ delayed: vi.fn(), repeating: vi.fn(), cancel: vi.fn() }));
-vi.mock('pumpkin:plugin/logging@0.1.0', () => ({ log: vi.fn() }));
-vi.mock('pumpkin:plugin/scheduler@0.1.0', () => ({
+vi.mock('pumpkin:plugin/logging@0.2.0', () => ({ log: vi.fn() }));
+vi.mock('pumpkin:plugin/scheduler@0.2.0', () => ({
     scheduleDelayedTask: host.delayed,
     scheduleRepeatingTask: host.repeating,
     cancelTask: host.cancel,

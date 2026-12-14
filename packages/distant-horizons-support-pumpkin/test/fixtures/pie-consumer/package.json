@@ -16,7 +16,7 @@
     "pumpkinPlugin": {
         "entry": "src/plugin.ts",
         "output": "dhs-pie-consumer-fixture.wasm",
-        "engine": "quickjs",
+        "engine": "static-hermes",
         "wasi": []
     }
 }
