@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.5](https://github.com/filiphsps/pumpkin-plugins/compare/sign-pumpkin-plugin-v0.0.4...sign-pumpkin-plugin-v0.0.5) (2026-12-23)
+
+
+### Features
+
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+
 ## [0.0.4](https://github.com/filiphsps/pumpkin-plugins/compare/sign-pumpkin-plugin-v0.0.3...sign-pumpkin-plugin-v0.0.4) (2026-10-15)
 
 
