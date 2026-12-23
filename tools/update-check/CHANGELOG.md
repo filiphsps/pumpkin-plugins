@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.3](https://github.com/filiphsps/pumpkin-plugins/compare/update-check-v0.1.2...update-check-v0.1.3) (2026-12-23)
+
+
+### Features
+
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+* **update-check:** include release notes in update logs ([37197d2](https://github.com/filiphsps/pumpkin-plugins/commit/37197d25692121238b95f45c77299330315a124a))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
 ## [0.1.2](https://github.com/filiphsps/pumpkin-plugins/compare/update-check-v0.1.1...update-check-v0.1.2) (2026-10-16)
 
 
