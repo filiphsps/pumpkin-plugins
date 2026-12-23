@@ -179,16 +179,31 @@ function drawSummaryCards(comparison: BenchmarkComparison, theme: SvgTheme): str
 function drawEngineSizes(comparison: BenchmarkComparison, theme: SvgTheme): string[] {
     const parts = [
         svgText(32, SIZE_SECTION_TOP, 'COMPONENT SIZE BY ENGINE', theme.foreground, 12, 700),
-        svgText(1088, SIZE_SECTION_TOP, 'Current build · change vs QuickJS', theme.muted, 11, 400, 'ui', 'end'),
+        svgText(
+            1088,
+            SIZE_SECTION_TOP,
+            'Current build · change vs reference engine',
+            theme.muted,
+            11,
+            400,
+            'ui',
+            'end',
+        ),
     ];
     if (comparison.engineSizes.length === 0) {
         parts.push(svgText(32, SIZE_CARDS_TOP + 20, 'Component size data unavailable', theme.muted, 12));
     }
-    const quickjsSize = comparison.engineSizes.find(({ engineId }) => engineId === 'quickjs')?.binarySizeBytes;
+    const referenceEngine = comparison.engineSizes[0];
+    const referenceSize = referenceEngine?.binarySizeBytes;
     for (const [index, engine] of comparison.engineSizes.entries()) {
         const x = 32 + (index % SIZE_CARD.columns) * (SIZE_CARD.width + SIZE_CARD.gap);
         const y = SIZE_CARDS_TOP + Math.floor(index / SIZE_CARD.columns) * (SIZE_CARD.height + SIZE_CARD.gap);
-        const delta = sizeDelta(engine.binarySizeBytes, quickjsSize, engine.engineId === 'quickjs');
+        const delta = sizeDelta(
+            engine.binarySizeBytes,
+            referenceSize,
+            engine === referenceEngine,
+            referenceEngine?.engineLabel ?? '',
+        );
         parts.push(
             svgRect(x, y, SIZE_CARD.width, SIZE_CARD.height, 8, theme.surface, theme.rule),
             svgText(x + 12, y + 21, engine.engineLabel, theme.foreground, 12, 600),
@@ -340,11 +355,16 @@ function formatBytes(value: number): string {
     return `${formatInteger(value)} B`;
 }
 
-function sizeDelta(currentBytes: number, quickjsBytes: number | undefined, isQuickjs: boolean): string {
-    if (isQuickjs) return 'QuickJS reference size';
-    if (quickjsBytes === undefined || quickjsBytes === 0) return 'QuickJS size unavailable';
-    const deltaBytes = currentBytes - quickjsBytes;
-    const deltaPercent = (deltaBytes / quickjsBytes) * 100;
+function sizeDelta(
+    currentBytes: number,
+    referenceBytes: number | undefined,
+    isReference: boolean,
+    referenceLabel: string,
+): string {
+    if (isReference) return `${referenceLabel} reference size`;
+    if (referenceBytes === undefined || referenceBytes === 0) return `${referenceLabel} size unavailable`;
+    const deltaBytes = currentBytes - referenceBytes;
+    const deltaPercent = (deltaBytes / referenceBytes) * 100;
     const direction = deltaBytes < 0 ? '−' : deltaBytes > 0 ? '+' : '';
-    return `${direction}${formatBytes(Math.abs(deltaBytes))} · ${formatSignedPercent(deltaPercent)} vs QuickJS`;
+    return `${direction}${formatBytes(Math.abs(deltaBytes))} · ${formatSignedPercent(deltaPercent)} vs ${referenceLabel}`;
 }

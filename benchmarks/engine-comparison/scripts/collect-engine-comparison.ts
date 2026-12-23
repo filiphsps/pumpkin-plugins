@@ -23,7 +23,7 @@ const results = variants.map((variant) => {
 });
 
 validateMatchingResults(results);
-const report = formatReport(results, 'quickjs');
+const report = formatReport(results, results[0]?.id ?? 'static-hermes-full-hades-js');
 fs.mkdirSync(reportDirectory, { recursive: true });
 fs.writeFileSync(path.join(reportDirectory, 'engine-comparison-results.json'), `${JSON.stringify(results, null, 2)}\n`);
 fs.writeFileSync(path.join(reportDirectory, 'report.md'), `${report}\n`);

@@ -13,7 +13,7 @@ import {
 
 const engineVariants = createEngineVariants();
 const engineComparisonMatrix = createEngineComparisonMatrix();
-const sizeBaselineEngineId = 'quickjs';
+const sizeBaselineEngineId = 'static-hermes-full-hades-js';
 const requestedVariantId = process.env.ENGINE_COMPARISON_VARIANT;
 const selectedVariant = engineVariants.find(({ id }) => id === requestedVariantId);
 const selectedMatrixEntry = engineComparisonMatrix.find(({ variant }) => variant === requestedVariantId);
