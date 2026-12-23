@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.3](https://github.com/filiphsps/pumpkin-plugins/compare/docs-v0.1.2...docs-v0.1.3) (2026-12-23)
+
+
+### Features
+
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **docs:** render paused release reasons once ([97159e4](https://github.com/filiphsps/pumpkin-plugins/commit/97159e4da1233cc84809acdddef0370322af2361))
+* **pumpkin-api:** align permission metadata and host references with pumpkin 0.3 ([9639f86](https://github.com/filiphsps/pumpkin-plugins/commit/9639f860d06885548dfd5ae761f6e776c84c7b86))
+
 ## [0.1.2](https://github.com/filiphsps/pumpkin-plugins/compare/docs-v0.1.1...docs-v0.1.2) (2026-10-16)
 
 
