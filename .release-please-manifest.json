@@ -18,7 +18,7 @@
     "tools/docs": "0.1.2",
     "tools/minecraft-colors": "0.1.1",
     "tools/plugin-kit": "0.1.1",
-    "tools/pumpkin-api": "0.2.0",
+    "tools/pumpkin-api": "0.1.1",
     "tools/static-analysis": "0.1.1",
     "tools/static-hermes-runtime": "0.1.1",
     "tools/update-check": "0.1.2",
