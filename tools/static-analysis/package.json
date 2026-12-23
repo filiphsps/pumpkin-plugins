@@ -1,6 +1,6 @@
 {
     "name": "@pumpkin-plugins/static-analysis",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Static JavaScript and TypeScript module graph analysis",
     "keywords": [
         "javascript",
