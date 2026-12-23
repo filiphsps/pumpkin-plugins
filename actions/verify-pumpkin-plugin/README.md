@@ -17,7 +17,7 @@ three values and pins the signer:
 
 ```yaml
 steps:
-  - uses: filiphsps/pumpkin-plugins/actions/verify-pumpkin-plugin@verify-pumpkin-plugin-v0.0.5
+  - uses: filiphsps/pumpkin-plugins/actions/verify-pumpkin-plugin@verify-pumpkin-plugin-v0.0.6
     with:
       wasm-file: dist/my-plugin.wasm
       expected-public-key: ${{ vars.PLUGIN_SIGNING_PUBLIC_KEY }}
@@ -25,7 +25,7 @@ steps:
       version: 1.2.3
 ```
 
-The examples use this action's current Release Please tag, `verify-pumpkin-plugin-v0.0.5`. Replace
+The examples use this action's current Release Please tag, `verify-pumpkin-plugin-v0.0.6`. Replace
 it with the release you want to use. Each action has its own release version, independent of plugin
 releases and other actions.
 
@@ -52,7 +52,7 @@ version must match its signed metadata:
 
 ```yaml
 steps:
-  - uses: filiphsps/pumpkin-plugins/actions/verify-pumpkin-plugin@verify-pumpkin-plugin-v0.0.5
+  - uses: filiphsps/pumpkin-plugins/actions/verify-pumpkin-plugin@verify-pumpkin-plugin-v0.0.6
     with:
       plugins-manifest: ${{ runner.temp }}/plugins.json
       expected-public-key: ${{ vars.PLUGIN_SIGNING_PUBLIC_KEY }}
