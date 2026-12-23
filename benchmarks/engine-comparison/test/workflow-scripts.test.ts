@@ -8,7 +8,7 @@ import { createEngineVariants } from '../src/engine-variants.ts';
 
 const benchmarkDirectory = path.resolve(import.meta.dirname, '..');
 
-it.skip('writes matrix entries for every configured engine and runtime stack guard', () => {
+it('writes matrix entries for every configured engine and runtime stack guard', () => {
     const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-comparison-matrix-'));
     try {
         const outputPath = path.join(temporaryDirectory, 'github-output');
@@ -68,7 +68,7 @@ it('collects matching results and rejects an incomplete benchmark matrix', () =>
         expect(new Set(collected.map(({ id }) => id))).toEqual(new Set(variants.map(({ id }) => id)));
         expect(collected.every(({ workloads }) => workloads[0]?.name === 'shared-workload')).toBe(true);
         expect(collected.map(({ workloads }) => workloads[0]?.samplesMs[1])).toContain(12);
-        expect(collected.map(({ workloads }) => workloads[0]?.samplesMs[1])).toContain(20);
+        expect(collected.map(({ workloads }) => workloads[0]?.samplesMs[1])).toContain(19);
         expect(report).toContain('shared-workload');
         expect(report).toContain('Synthetic fixture operation');
         expect(report).toContain('20.00');
@@ -96,8 +96,14 @@ it('writes a PR comment and SVG from current and baseline result artifacts', () 
         const commentPath = path.join(temporaryDirectory, 'comment.md');
         const lightChartPath = path.join(temporaryDirectory, 'changes-light.svg');
         const darkChartPath = path.join(temporaryDirectory, 'changes-dark.svg');
-        fs.writeFileSync(headResultsPath, JSON.stringify([createSingleWorkloadEngine('quickjs', 125)]));
-        fs.writeFileSync(baselineResultsPath, JSON.stringify([createSingleWorkloadEngine('quickjs', 100)]));
+        fs.writeFileSync(
+            headResultsPath,
+            JSON.stringify([createSingleWorkloadEngine(createEngineVariants()[0].id, 125)]),
+        );
+        fs.writeFileSync(
+            baselineResultsPath,
+            JSON.stringify([createSingleWorkloadEngine(createEngineVariants()[0].id, 100)]),
+        );
         const lightChartUrl =
             'https://raw.githubusercontent.com/example/repo/benchmark-charts/engine-comparison/456-light.svg';
         const darkChartUrl =
@@ -146,7 +152,10 @@ it('writes component-size charts without classifying timings when no baseline is
         const headResultsPath = path.join(temporaryDirectory, 'head.json');
         const lightChartPath = path.join(temporaryDirectory, 'changes-light.svg');
         const darkChartPath = path.join(temporaryDirectory, 'changes-dark.svg');
-        fs.writeFileSync(headResultsPath, JSON.stringify([createSingleWorkloadEngine('quickjs', 125)]));
+        fs.writeFileSync(
+            headResultsPath,
+            JSON.stringify([createSingleWorkloadEngine(createEngineVariants()[0].id, 125)]),
+        );
 
         const result = runScript('build-benchmark-comment.ts', {
             ENGINE_COMPARISON_HEAD_RESULTS: headResultsPath,

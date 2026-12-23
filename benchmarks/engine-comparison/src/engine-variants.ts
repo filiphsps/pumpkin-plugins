@@ -63,7 +63,8 @@ export function getEngineVariantBuildOutput(benchmarkDir: string, variantId: str
     return path.join(benchmarkDir, 'build', 'engine-comparison', `${variantId}.wasm`);
 }
 
-/** Returns QuickJS and the Cartesian product of the Static Hermes matrix axes. */
+/** Returns the Cartesian product of the Static Hermes matrix axes. QuickJS is excluded because Pumpkin does not
+ * expose quickjs plugin commands to the server console, so it cannot run the engine comparison benchmark. */
 export function createEngineVariants(): EngineVariant[] {
     const staticHermesVariants = staticHermesProfiles.flatMap((profile) =>
         staticHermesCollectors.flatMap((collector) =>
@@ -81,17 +82,7 @@ export function createEngineVariants(): EngineVariant[] {
         ),
     );
 
-    return [
-        {
-            id: 'quickjs',
-            label: 'QuickJS',
-            pluginEngine: 'quickjs',
-            parseTypeScript: false,
-            runtimeSourceCompilation: true,
-            expectedUnicodePropertyEscapes: () => true,
-        },
-        ...staticHermesVariants,
-    ];
+    return [...staticHermesVariants];
 }
 
 /** Returns all benchmark and Static Hermes stack-guard jobs for CI. */
