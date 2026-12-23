@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.5](https://github.com/filiphsps/pumpkin-plugins/compare/create-pumpkin-plugin-v0.1.4...create-pumpkin-plugin-v0.1.5) (2026-12-23)
+
+
+### Features
+
+* **generator:** improve plugin and action scaffolds ([0f9a19f](https://github.com/filiphsps/pumpkin-plugins/commit/0f9a19f94fb369682e73dd76c097450c6d366e44))
+* **generator:** parse scaffold workflows from YAML ([6511586](https://github.com/filiphsps/pumpkin-plugins/commit/65115860c6c2ada2cc8ee6c6d72f19b82cb85503))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **create-pumpkin-plugin:** parse conditional consumer matrix ([6923718](https://github.com/filiphsps/pumpkin-plugins/commit/6923718daea28349131c5f46bfa68a7db96d53e2))
+* **create-pumpkin-plugin:** sync starter tool versions ([86a0076](https://github.com/filiphsps/pumpkin-plugins/commit/86a007633a2befac7f94c1fdf284bd318d2b9064))
+* **create-pumpkin-plugin:** sync starter tool versions ([6e7e419](https://github.com/filiphsps/pumpkin-plugins/commit/6e7e419f74a02dfef71ff61569422cbdafb4ca6b))
+
 ## [0.1.4](https://github.com/filiphsps/pumpkin-plugins/compare/create-pumpkin-plugin-v0.1.3...create-pumpkin-plugin-v0.1.4) (2026-10-18)
 
 
