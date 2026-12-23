@@ -1,6 +1,6 @@
 {
     "name": "@pumpkin-plugins/minecraft-colors",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Chalk-like Minecraft text formatting for plugins",
     "keywords": [
         "minecraft",
