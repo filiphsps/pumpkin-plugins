@@ -15,7 +15,7 @@ sure it can update listings:
 
 ```yaml
 steps:
-  - uses: filiphsps/pumpkin-plugins/actions/update-pumpkin-market-listing@update-pumpkin-market-listing-v0.0.3
+  - uses: filiphsps/pumpkin-plugins/actions/update-pumpkin-market-listing@update-pumpkin-market-listing-v0.0.4
     with:
       plugin-id: ${{ vars.PUMPKIN_MARKET_PLUGIN_ID }}
       metadata-file: .github/market-metadata.json
