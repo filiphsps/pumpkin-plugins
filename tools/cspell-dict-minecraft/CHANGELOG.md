@@ -7,6 +7,13 @@
 
 * **tools:** improve shared plugin utility packages ([7a620bf](https://github.com/filiphsps/pumpkin-plugins/commit/7a620bf33c24f535b17574c5ab5290a1402018b2))
 
+## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/cspell-dict-minecraft-v0.1.0...cspell-dict-minecraft-v0.1.1) (2026-12-23)
+
+
+### Features
+
+* **tools:** improve shared plugin utility packages ([7a620bf](https://github.com/filiphsps/pumpkin-plugins/commit/7a620bf33c24f535b17574c5ab5290a1402018b2))
+
 ## 0.1.0 (2026-10-15)
 
 
