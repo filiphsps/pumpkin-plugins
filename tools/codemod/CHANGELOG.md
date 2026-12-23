@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/filiphsps/pumpkin-plugins/compare/codemod-v0.1.3...codemod-v0.1.4) (2026-12-23)
+
+
+### Features
+
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
 ## [0.1.3](https://github.com/filiphsps/pumpkin-plugins/compare/codemod-v0.1.2...codemod-v0.1.3) (2026-10-18)
 
 
