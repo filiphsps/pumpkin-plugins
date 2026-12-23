@@ -1,6 +1,6 @@
 {
     "name": "@pumpkin-plugins/pumpkin-api",
-    "version": "0.2.0",
+    "version": "0.1.1",
     "description": "TypeScript API for PumpkinMC plugins",
     "keywords": [
         "minecraft",

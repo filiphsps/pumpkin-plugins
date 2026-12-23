@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/pumpkin-api-v0.1.0...pumpkin-api-v0.1.1) (2026-12-23)
+
+
+### Features
+
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **pumpkin-api:** fetch the pinned WIT commit with its files ([eeb7ee2](https://github.com/filiphsps/pumpkin-plugins/commit/eeb7ee2d0531bd460583f3ba0709d0d1aeafaaf6))
+* **pumpkin-api:** remove WIT staging directories left by killed builds ([d03e23c](https://github.com/filiphsps/pumpkin-plugins/commit/d03e23c2ee221e4383566e114fbc43c28e3e1ecc))
+
 ## 0.1.0 (2026-10-15)
 
 
