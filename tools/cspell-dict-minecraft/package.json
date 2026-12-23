@@ -1,6 +1,6 @@
 {
     "name": "@pumpkin-plugins/cspell-dict-minecraft",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Minecraft terminology for Code Spell Checker and cspell",
     "keywords": [
         "minecraft",
