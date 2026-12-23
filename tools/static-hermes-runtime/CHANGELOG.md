@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.2](https://github.com/filiphsps/pumpkin-plugins/compare/static-hermes-runtime-v0.1.1...static-hermes-runtime-v0.1.2) (2026-12-23)
+
+
+### Features
+
+* **static-hermes-runtime:** improve component analysis and packaging ([b3b2fdc](https://github.com/filiphsps/pumpkin-plugins/commit/b3b2fdc901fd6e73bebb2c45789de23d6b9fe491))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* increase timeout ([4e92413](https://github.com/filiphsps/pumpkin-plugins/commit/4e92413cf5c6283e77cabf1d57e72d9ad1e9f4de))
+* **static-hermes-runtime:** emit declarations and keep schema packaged ([40805e9](https://github.com/filiphsps/pumpkin-plugins/commit/40805e9c1224cf93e98209b0c6cbed39304d310a))
+* **static-hermes-runtime:** keep the WASI toolchain file inside its build directory ([b647ba1](https://github.com/filiphsps/pumpkin-plugins/commit/b647ba1bc8bf32304dc5c7bb9b254ba7c3ee98bd))
+* **static-hermes-runtime:** keep toolchain checks and docs in sync ([e9bad76](https://github.com/filiphsps/pumpkin-plugins/commit/e9bad76224717db6f08141bf97a6a47ddf9057a2))
+* **static-hermes-runtime:** preserve blank patch context ([512eace](https://github.com/filiphsps/pumpkin-plugins/commit/512eace3face7fa41063b343a2d5d9182f39baec))
+* **static-hermes-runtime:** trim repository slashes in linear time ([f975ba9](https://github.com/filiphsps/pumpkin-plugins/commit/f975ba98e67f8f9a0f948a89b2fa6da8c1a95b8d))
+
 ## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/static-hermes-runtime-v0.1.0...static-hermes-runtime-v0.1.1) (2026-10-17)
 
 
