@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.6](https://github.com/filiphsps/pumpkin-plugins/compare/build-v0.1.5...build-v0.1.6) (2026-12-23)
+
+
+### Features
+
+* **build:** stage outputs safely and emit structured diagnostics ([904fcfd](https://github.com/filiphsps/pumpkin-plugins/commit/904fcfdbd45b9512c62ef1a55faa067d0ca6d891))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
 ## [0.1.5](https://github.com/filiphsps/pumpkin-plugins/compare/build-v0.1.4...build-v0.1.5) (2026-10-18)
 
 
