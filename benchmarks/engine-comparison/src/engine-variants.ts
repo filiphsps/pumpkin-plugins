@@ -82,14 +82,14 @@ export function createEngineVariants(): EngineVariant[] {
     );
 
     return [
-        {
+        /* {
             id: 'quickjs',
             label: 'QuickJS',
             pluginEngine: 'quickjs',
             parseTypeScript: false,
             runtimeSourceCompilation: true,
             expectedUnicodePropertyEscapes: () => true,
-        },
+        }, */
         ...staticHermesVariants,
     ];
 }
