@@ -118,13 +118,14 @@ function catalogEntryFor(importer, packageName) {
 
 function sourceModuleSpecifiers(file, contents) {
     const source = ts.createSourceFile(file, contents, ts.ScriptTarget.Latest, true);
-    const specifiers = new Set();
-    const add = (specifier) => {
-        if (specifier && ts.isStringLiteralLike(specifier)) specifiers.add(specifier.text);
+    const specifiers = new Map();
+    const add = (specifier, isTypeOnly = false) => {
+        if (specifier && ts.isStringLiteralLike(specifier)) specifiers.set(specifier.text, isTypeOnly);
     };
     const visit = (node) => {
-        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) add(node.moduleSpecifier);
-        if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal);
+        if (ts.isImportDeclaration(node)) add(node.moduleSpecifier, Boolean(node.importClause?.isTypeOnly));
+        else if (ts.isExportDeclaration(node)) add(node.moduleSpecifier);
+        if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal, true);
         if (
             ts.isCallExpression(node) &&
             (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
@@ -151,7 +152,16 @@ function sourceModuleOptions(root) {
     return ts.parseJsonConfigFileContent(config.config, ts.sys, root).options;
 }
 
-function collectSourceImports(file, packages, root, compilerOptions, inputs, visited, followWorkspaceImports) {
+function collectSourceImports(
+    file,
+    packages,
+    root,
+    compilerOptions,
+    inputs,
+    visited,
+    followWorkspaceImports,
+    throwOnUnresolvableWorkspaceImport = true,
+) {
     const relativeFile = workspacePath(file, root);
     const importer = relativeFile && packageForWorkspacePath(relativeFile, packages);
     if (!relativeFile || !importer || visited.has(relativeFile)) return;
@@ -160,12 +170,13 @@ function collectSourceImports(file, packages, root, compilerOptions, inputs, vis
 
     if (!SOURCE_EXTENSIONS.has(`.${relativeFile.split('.').at(-1)}`)) return;
     const contents = readFileSync(resolve(root, relativeFile), 'utf8');
-    for (const specifier of sourceModuleSpecifiers(relativeFile, contents)) {
+    for (const [specifier, isTypeOnly] of sourceModuleSpecifiers(relativeFile, contents)) {
         const packageName = packageNameFromSpecifier(specifier);
         if (packageName) {
             const catalogEntry = catalogEntryFor(importer, packageName);
             if (catalogEntry) inputs.catalogs.add(catalogEntry);
         }
+        if (isTypeOnly) continue;
         if (specifier.startsWith('node:')) continue;
         if (!followWorkspaceImports) continue;
 
@@ -177,6 +188,7 @@ function collectSourceImports(file, packages, root, compilerOptions, inputs, vis
         ).resolvedModule;
         if (!resolution) {
             if (packages.has(packageName)) {
+                if (!throwOnUnresolvableWorkspaceImport) continue;
                 throw new Error(`Cannot resolve workspace import ${specifier} from ${relativeFile}`);
             }
             continue;
@@ -188,7 +200,16 @@ function collectSourceImports(file, packages, root, compilerOptions, inputs, vis
             !packageForWorkspacePath(dependencyPath, packages)
         )
             continue;
-        collectSourceImports(resolution.resolvedFileName, packages, root, compilerOptions, inputs, visited, true);
+        collectSourceImports(
+            resolution.resolvedFileName,
+            packages,
+            root,
+            compilerOptions,
+            inputs,
+            visited,
+            true,
+            throwOnUnresolvableWorkspaceImport,
+        );
     }
 }
 
@@ -250,7 +271,7 @@ export function pluginReleaseInputs(packages, releasePath, root = DEFAULT_WORKSP
         inputs.paths.add(`${build.path}/runtime`);
         inputs.paths.add(`${build.path}/wasi-wit.lock.json`);
         for (const file of sourceFilesIn(resolve(root, build.path, 'src'))) {
-            collectSourceImports(file, packages, root, compilerOptions, inputs, visited, true);
+            collectSourceImports(file, packages, root, compilerOptions, inputs, visited, true, false);
         }
     }
     for (const name of plugin.manifest.pumpkinBundleDependencies ?? []) {

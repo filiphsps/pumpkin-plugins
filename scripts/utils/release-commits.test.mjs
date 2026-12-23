@@ -274,6 +274,52 @@ describe('bundled release commits', () => {
         }
     });
 
+    it('does not fail plugin releases when the build tool imports an unbuilt workspace dependency', async () => {
+        const root = mkdtempSync(join(tmpdir(), 'release-build-unbuilt-dep-'));
+        try {
+            const buildManifest = {
+                name: '@pumpkin-plugins/build',
+                publishConfig: { access: 'public' },
+                dependencies: { '@pumpkin-plugins/unbuilt-runtime': 'workspace:*' },
+            };
+            const unbuiltManifest = {
+                name: '@pumpkin-plugins/unbuilt-runtime',
+                publishConfig: { access: 'public' },
+                exports: {
+                    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+                },
+            };
+            const pluginManifest = {
+                name: 'plugin',
+                pumpkinPlugin: { entry: 'src/plugin.ts' },
+                devDependencies: { '@pumpkin-plugins/build': 'workspace:*' },
+            };
+            mkdirSync(join(root, 'tools/build/src'), { recursive: true });
+            mkdirSync(join(root, 'packages/plugin/src'), { recursive: true });
+            writeFileSync(
+                join(root, 'tsconfig.base.json'),
+                JSON.stringify({ compilerOptions: { module: 'ESNext', moduleResolution: 'Bundler' } }),
+            );
+            writeFileSync(join(root, 'tools/build/package.json'), JSON.stringify(buildManifest));
+            writeFileSync(join(root, 'tools/build/src/bundle.ts'), "import('@pumpkin-plugins/unbuilt-runtime');\n");
+            writeFileSync(join(root, 'packages/plugin/package.json'), JSON.stringify(pluginManifest));
+            writeFileSync(join(root, 'packages/plugin/src/plugin.ts'), 'export {};\n');
+
+            const fixturePackages = new Map([
+                ['@pumpkin-plugins/build', { path: 'tools/build', manifest: buildManifest }],
+                ['@pumpkin-plugins/unbuilt-runtime', { path: 'tools/unbuilt-runtime', manifest: unbuiltManifest }],
+                ['plugin', { path: 'packages/plugin', manifest: pluginManifest }],
+            ]);
+
+            // The build tool's own unbuilt dependencies resolve when the build tool is built
+            // and released separately; they must not block plugin releases.
+            const inputs = pluginReleaseInputs(fixturePackages, 'packages/plugin', root);
+            assert.ok(inputs.paths.has('packages/plugin/src/plugin.ts'));
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     it('selects plugin releases from imported runtime modules, builder source, and relevant catalogs', () => {
         const inputs = pluginReleaseInputs(
             workspacePackages(repositoryRoot),
