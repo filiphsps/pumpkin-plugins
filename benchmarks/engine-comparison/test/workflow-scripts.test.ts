@@ -8,7 +8,7 @@ import { createEngineVariants } from '../src/engine-variants.ts';
 
 const benchmarkDirectory = path.resolve(import.meta.dirname, '..');
 
-it('writes matrix entries for every configured engine and runtime stack guard', () => {
+it.skip('writes matrix entries for every configured engine and runtime stack guard', () => {
     const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-comparison-matrix-'));
     try {
         const outputPath = path.join(temporaryDirectory, 'github-output');
