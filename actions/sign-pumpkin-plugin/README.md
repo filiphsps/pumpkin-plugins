@@ -12,7 +12,7 @@ See the [action guide](https://filiphsps.github.io/pumpkin-plugins/actions/sign-
 
 ```yaml
 steps:
-  - uses: filiphsps/pumpkin-plugins/actions/sign-pumpkin-plugin@sign-pumpkin-plugin-v0.0.4
+  - uses: filiphsps/pumpkin-plugins/actions/sign-pumpkin-plugin@sign-pumpkin-plugin-v0.0.5
     with:
       plugin-name: MyPlugin
       version: 1.2.3
@@ -43,7 +43,7 @@ every entry:
 
 ```yaml
 steps:
-  - uses: filiphsps/pumpkin-plugins/actions/sign-pumpkin-plugin@sign-pumpkin-plugin-v0.0.4
+  - uses: filiphsps/pumpkin-plugins/actions/sign-pumpkin-plugin@sign-pumpkin-plugin-v0.0.5
     with:
       plugins-manifest: dist/plugins.json
       developer-name: My Name
