@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/filiphsps/pumpkin-plugins/compare/pumpkin-pie-api-v0.1.1...pumpkin-pie-api-v0.1.2) (2026-12-23)
+
+
+### Features
+
+* **pumpkin-pie-api:** expose reusable session test helpers ([21217b2](https://github.com/filiphsps/pumpkin-plugins/commit/21217b22014ec8a028879932c55ed53e181cbc7a))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
 ## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/pumpkin-pie-api-v0.1.0...pumpkin-pie-api-v0.1.1) (2026-10-15)
 
 

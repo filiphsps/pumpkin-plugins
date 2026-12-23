@@ -1,6 +1,6 @@
 {
     "name": "@pumpkin-plugins/pumpkin-pie-api",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "PumpkinPIE client for protocol checks and placeholder expansion",
     "keywords": [
         "minecraft",
