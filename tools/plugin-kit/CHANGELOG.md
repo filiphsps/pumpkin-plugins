@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.2](https://github.com/filiphsps/pumpkin-plugins/compare/plugin-kit-v0.1.1...plugin-kit-v0.1.2) (2026-12-23)
+
+
+### Features
+
+* **plugin-kit:** add shared WASI helpers and tagged logging ([d0e9546](https://github.com/filiphsps/pumpkin-plugins/commit/d0e9546249a7cfffe2d3c053734f7c39f7f35a5d))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **plugin-kit:** require an explicit subcommand permission grant ([83e25b4](https://github.com/filiphsps/pumpkin-plugins/commit/83e25b478cd011e4d34f236ca13d7ee7fe130224))
+
 ## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/plugin-kit-v0.1.0...plugin-kit-v0.1.1) (2026-10-15)
 
 
