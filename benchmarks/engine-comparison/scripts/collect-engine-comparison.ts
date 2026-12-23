@@ -10,7 +10,7 @@ if (!resultDirectory || !reportDirectory) {
     throw new Error('ENGINE_COMPARISON_RESULT_DIR and ENGINE_COMPARISON_REPORT_DIR are required');
 }
 
-const variants = createEngineVariants();
+const variants = createEngineVariants().filter(({ id }) => id !== 'quickjs');
 const results = variants.map((variant) => {
     const resultPath = path.join(resultDirectory, `${variant.id}.json`);
     if (!fs.existsSync(resultPath)) throw new Error(`Missing matrix result for ${variant.id}: ${resultPath}`);
