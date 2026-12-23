@@ -7,6 +7,13 @@
 
 * **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
 
+## [0.0.6](https://github.com/filiphsps/pumpkin-plugins/compare/verify-pumpkin-plugin-v0.0.5...verify-pumpkin-plugin-v0.0.6) (2026-12-23)
+
+
+### Features
+
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+
 ## [0.0.5](https://github.com/filiphsps/pumpkin-plugins/compare/verify-pumpkin-plugin-v0.0.4...verify-pumpkin-plugin-v0.0.5) (2026-10-15)
 
 
