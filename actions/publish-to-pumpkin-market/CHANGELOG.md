@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.8](https://github.com/filiphsps/pumpkin-plugins/compare/publish-to-pumpkin-market-v0.0.7...publish-to-pumpkin-market-v0.0.8) (2026-12-23)
+
+
+### Features
+
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+
 ## [0.0.7](https://github.com/filiphsps/pumpkin-plugins/compare/publish-to-pumpkin-market-v0.0.6...publish-to-pumpkin-market-v0.0.7) (2026-10-15)
 
 
