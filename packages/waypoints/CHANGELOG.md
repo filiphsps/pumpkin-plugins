@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/waypoints-v0.1.0...waypoints-v0.1.1) (2026-12-23)
+
+
+### Features
+
+* **build:** color update notice highlights ([fe868f0](https://github.com/filiphsps/pumpkin-plugins/commit/fe868f0a28a454e8ae81f80662f268005f5738f1))
+* **build:** stage outputs safely and emit structured diagnostics ([904fcfd](https://github.com/filiphsps/pumpkin-plugins/commit/904fcfdbd45b9512c62ef1a55faa067d0ca6d891))
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+* **plugin-kit:** add shared WASI helpers and tagged logging ([d0e9546](https://github.com/filiphsps/pumpkin-plugins/commit/d0e9546249a7cfffe2d3c053734f7c39f7f35a5d))
+* **pumpkin-pie-api:** expose reusable session test helpers ([21217b2](https://github.com/filiphsps/pumpkin-plugins/commit/21217b22014ec8a028879932c55ed53e181cbc7a))
+* **tools:** improve shared plugin utility packages ([7a620bf](https://github.com/filiphsps/pumpkin-plugins/commit/7a620bf33c24f535b17574c5ab5290a1402018b2))
+* **update-check:** include release notes in update logs ([37197d2](https://github.com/filiphsps/pumpkin-plugins/commit/37197d25692121238b95f45c77299330315a124a))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+* **waypoints:** point players toward accessible waypoints ([5f4090b](https://github.com/filiphsps/pumpkin-plugins/commit/5f4090bd9a13b6a691ae5d10934da0926007eb54))
+
+
+### Bug Fixes
+
+* **build:** remove duplicate update check ([06eb3d5](https://github.com/filiphsps/pumpkin-plugins/commit/06eb3d52807d146dcf3acdac5fa6a90d517b7db9))
+* **plugin-kit:** require an explicit subcommand permission grant ([83e25b4](https://github.com/filiphsps/pumpkin-plugins/commit/83e25b478cd011e4d34f236ca13d7ee7fe130224))
+* **pumpkin-api:** align permission metadata and host references with pumpkin 0.3 ([9639f86](https://github.com/filiphsps/pumpkin-plugins/commit/9639f860d06885548dfd5ae761f6e776c84c7b86))
+* **pumpkin-api:** fetch the pinned WIT commit with its files ([eeb7ee2](https://github.com/filiphsps/pumpkin-plugins/commit/eeb7ee2d0531bd460583f3ba0709d0d1aeafaaf6))
+* **waypoints:** handle name revocation and multi-player teleports on pumpkin 0.3 ([0c30e8b](https://github.com/filiphsps/pumpkin-plugins/commit/0c30e8b069f3f76f754e12685ca5d1c7b58d7b9b))
+* **waypoints:** preserve access control and waypoint state ([455cb67](https://github.com/filiphsps/pumpkin-plugins/commit/455cb67b8fac02bb1c4b0a0b8c6ce063bae6316f))
+
 ## [0.1.0](https://github.com/filiphsps/pumpkin-plugins/compare/waypoints-v0.0.4...waypoints-v0.1.0) (2026-10-17)
 
 
