@@ -306,7 +306,7 @@ export function saveHermesBuildCache(
  */
 export async function acquireHermesBuildLock(lockPath: string, options: HermesBuildLockOptions = {}): Promise<string> {
     const filesystem = options.filesystem ?? hermesFileSystem;
-    const timeoutMs = options.timeoutMs ?? 30 * 60_000;
+    const timeoutMs = options.timeoutMs ?? 30 * 180_000;
     const wait = options.wait ?? ((delayMs) => new Promise<void>((resolve) => setTimeout(resolve, delayMs)));
     const now = options.now ?? Date.now;
     const isProcessAlive = options.isProcessAlive ?? processIsAlive;
