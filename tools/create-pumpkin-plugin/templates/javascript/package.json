@@ -18,7 +18,7 @@
     },
     "dependencies": {
         "@pumpkin-plugins/build": "^0.1.5",
-        "@pumpkin-plugins/pumpkin-api": "^0.2.0"
+        "@pumpkin-plugins/pumpkin-api": "^0.1.1"
     },
     "devDependencies": {
         "typescript": "7.0.2"
