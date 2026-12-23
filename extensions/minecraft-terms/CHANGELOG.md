@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.2](https://github.com/filiphsps/pumpkin-plugins/compare/minecraft-terms-v0.0.1...minecraft-terms-v0.0.2) (2026-12-23)
+
+
+### Features
+
+* **extension:** package Minecraft dictionary data ([738b7c9](https://github.com/filiphsps/pumpkin-plugins/commit/738b7c967c0bcb5ac13760beb3e47b33040735ea))
+* **tools:** improve shared plugin utility packages ([7a620bf](https://github.com/filiphsps/pumpkin-plugins/commit/7a620bf33c24f535b17574c5ab5290a1402018b2))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **minecraft-terms:** align the VS Code engine with the installed types ([a87b62b](https://github.com/filiphsps/pumpkin-plugins/commit/a87b62b37a50b687776857401b6bd6c0d3c5a0af))
+
 ## 0.0.1 (2026-10-15)
 
 
