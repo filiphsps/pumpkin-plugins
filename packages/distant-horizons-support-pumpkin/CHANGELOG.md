@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.1.2](https://github.com/filiphsps/pumpkin-plugins/compare/distant-horizons-support-pumpkin-v0.1.1...distant-horizons-support-pumpkin-v0.1.2) (2026-12-23)
+
+
+### Features
+
+* **build:** stage outputs safely and emit structured diagnostics ([904fcfd](https://github.com/filiphsps/pumpkin-plugins/commit/904fcfdbd45b9512c62ef1a55faa067d0ca6d891))
+* **distant-horizons:** invalidate cached terrain on world events and preserve cache keys ([172022a](https://github.com/filiphsps/pumpkin-plugins/commit/172022a00582a786f22dd4d1aea9ae3959376149))
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+* **plugin-kit:** add shared WASI helpers and tagged logging ([d0e9546](https://github.com/filiphsps/pumpkin-plugins/commit/d0e9546249a7cfffe2d3c053734f7c39f7f35a5d))
+* **pumpkin-pie-api:** expose reusable session test helpers ([21217b2](https://github.com/filiphsps/pumpkin-plugins/commit/21217b22014ec8a028879932c55ed53e181cbc7a))
+* **terrain:** expose chunk sampling helpers ([8abf9c0](https://github.com/filiphsps/pumpkin-plugins/commit/8abf9c0977f09d368bfd3c1e68d473cfcdbfaf8a))
+* **tools:** improve shared plugin utility packages ([7a620bf](https://github.com/filiphsps/pumpkin-plugins/commit/7a620bf33c24f535b17574c5ab5290a1402018b2))
+* **update-check:** include release notes in update logs ([37197d2](https://github.com/filiphsps/pumpkin-plugins/commit/37197d25692121238b95f45c77299330315a124a))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **distant-horizons:** bound forced terrain checks per tick ([ab83ed1](https://github.com/filiphsps/pumpkin-plugins/commit/ab83ed124116a2791aa8dbad2c4cbaab19379df0))
+* **distant-horizons:** read dimension heights from pumpkin ([1fe21c7](https://github.com/filiphsps/pumpkin-plugins/commit/1fe21c7b430f95234e569bb29c293ec849c368ac))
+* **distant-horizons:** use terrain preparation contract ([bc4b3c7](https://github.com/filiphsps/pumpkin-plugins/commit/bc4b3c71ffe9dc6d943c9437a5a45558b20d5c7f))
+* **plugin-kit:** require an explicit subcommand permission grant ([83e25b4](https://github.com/filiphsps/pumpkin-plugins/commit/83e25b478cd011e4d34f236ca13d7ee7fe130224))
+* **pumpkin-api:** align permission metadata and host references with pumpkin 0.3 ([9639f86](https://github.com/filiphsps/pumpkin-plugins/commit/9639f860d06885548dfd5ae761f6e776c84c7b86))
+
 ## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/distant-horizons-support-pumpkin-v0.1.0...distant-horizons-support-pumpkin-v0.1.1) (2026-10-18)
 
 
