@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.1.1](https://github.com/filiphsps/pumpkin-plugins/compare/apple-skin-pumpkin-v0.1.0...apple-skin-pumpkin-v0.1.1) (2026-12-23)
+
+
+### Features
+
+* **apple-skin-pumpkin:** refresh hunger on channel registration and respawn ([3bd1271](https://github.com/filiphsps/pumpkin-plugins/commit/3bd1271b2c61efbc0b6fbb98ac87c192d2213800))
+* **build:** color update notice highlights ([fe868f0](https://github.com/filiphsps/pumpkin-plugins/commit/fe868f0a28a454e8ae81f80662f268005f5738f1))
+* **build:** stage outputs safely and emit structured diagnostics ([904fcfd](https://github.com/filiphsps/pumpkin-plugins/commit/904fcfdbd45b9512c62ef1a55faa067d0ca6d891))
+* **market:** improve publishing actions and plugin update checks ([816f393](https://github.com/filiphsps/pumpkin-plugins/commit/816f393f9a771d11f90aa1a32079ddc0304214bb))
+* **plugin-kit:** add shared WASI helpers and tagged logging ([d0e9546](https://github.com/filiphsps/pumpkin-plugins/commit/d0e9546249a7cfffe2d3c053734f7c39f7f35a5d))
+* **tools:** improve shared plugin utility packages ([7a620bf](https://github.com/filiphsps/pumpkin-plugins/commit/7a620bf33c24f535b17574c5ab5290a1402018b2))
+* **update-check:** include release notes in update logs ([37197d2](https://github.com/filiphsps/pumpkin-plugins/commit/37197d25692121238b95f45c77299330315a124a))
+* upgrade to Pumpkin 0.3.0, plugin API 0.2.0, and WASI 0.3 ([cdb1ff2](https://github.com/filiphsps/pumpkin-plugins/commit/cdb1ff2d22d3add1a709649a3b499105bd59fce0))
+
+
+### Bug Fixes
+
+* **apple-skin-pumpkin:** read regeneration before transferring world handles ([67b03b9](https://github.com/filiphsps/pumpkin-plugins/commit/67b03b90389d1fe55a97a0464af84c6cc0d802dc))
+* **build:** remove duplicate update check ([06eb3d5](https://github.com/filiphsps/pumpkin-plugins/commit/06eb3d52807d146dcf3acdac5fa6a90d517b7db9))
+* **pumpkin-api:** align permission metadata and host references with pumpkin 0.3 ([9639f86](https://github.com/filiphsps/pumpkin-plugins/commit/9639f860d06885548dfd5ae761f6e776c84c7b86))
+
+
+### Performance Improvements
+
+* **apple-skin:** avoid repeated player lookups ([a602e32](https://github.com/filiphsps/pumpkin-plugins/commit/a602e3226f899af50e2a6d338631fff5872b9fee))
+
 ## [0.1.0](https://github.com/filiphsps/pumpkin-plugins/compare/apple-skin-pumpkin-v0.0.7...apple-skin-pumpkin-v0.1.0) (2026-10-17)
 
 
